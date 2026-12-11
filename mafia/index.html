@@ -95,7 +95,7 @@ body.day .opts label{background:rgba(255,255,255,.55)}
   .mrow{display:flex;gap:6px;flex-wrap:wrap}
   .mrow input{flex:1 1 0;width:0;font:16px "Gowun Dodum",sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #4a5596;background:#0c1230;color:#fff;min-height:44px}
   body.day .mrow input{background:#fff;color:#222;border-color:#e0a040}
-  .mb{font:15px "Black Han Sans",sans-serif;color:#fff;background:linear-gradient(#e53935,#9e1b18);border:2px solid #ff9a8a;border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .mb{font:15px "Black Han Sans",sans-serif;color:#fff;background:linear-gradient(#e53935,#9e1b18);border:2px solid #ff9a8a;border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.4)}
   .mb.g{background:linear-gradient(#3b3f9e,#1c1f5c);border-color:#7c84ff}
   .mb:active{transform:translateY(2px)}
   .mstat{font-size:13px;opacity:.85;grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -104,12 +104,13 @@ body.day .opts label{background:rgba(255,255,255,.55)}
   </style>
   <div class="bottom">
     <div class="music">
-      <div class="yt"><div id="yt" class="empty">유튜브 노래<br>링크를 넣어 주세요</div></div>
+      <div class="yt"><div id="yt" class="empty">노래 파일을<br>골라 주세요</div></div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="mrow"><input id="url" placeholder="유튜브·유튜브 뮤직 노래나 재생목록 링크" inputmode="url"><button class="mb g" id="load">불러오기</button></div>
+        <div class="mrow"><label class="mb" for="files">내 노래 파일 고르기</label><input id="files" type="file" accept="audio/*" multiple hidden></div>
+        <div class="mrow"><input id="url" placeholder="(선택) 유튜브 링크" inputmode="url"><button class="mb g" id="load">불러오기</button></div>
         <div class="mrow"><button class="mb" id="pp">재생</button><button class="mb g" id="next">다음 곡</button></div>
       </div>
-      <div class="mstat"><span id="mst">노래 없음</span><a href="https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F" target="_blank" rel="noopener">유튜브 계정 로그인</a></div>
+      <div class="mstat"><span id="mst">노래 없음</span><span>유튜브 링크는 광고가 나올 수 있어요</span></div>
     </div>
     <div class="btns">
       <button class="b bn" id="night"><svg viewBox="0 0 48 48"><path d="M30 6a18 18 0 1 0 12 30A16 16 0 0 1 30 6Z" fill="#fff6c8"/></svg>밤<small>노래 멈춤 · 종 3번</small></button>
@@ -147,7 +148,7 @@ function parse(u){
 }
 function setStat(t){$('mst').textContent=t}
 window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(ytWant)build(ytWant)};
-(function(){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>setStat('유튜브를 불러오지 못했어요');document.head.appendChild(sc)})();
+(function(){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{if(mode!=='file')setStat('유튜브를 불러오지 못했어요')};document.head.appendChild(sc)})();
 function build(p){
   ytWant=p;if(!ytReady){setStat('유튜브 준비 중…');return}
   const vars={playsinline:1,rel:0,modestbranding:1};
@@ -161,14 +162,31 @@ function build(p){
       if(e.data===0&&!p.list){yt.seekTo(0);yt.playVideo()}},
     onError:e=>setStat(e.data===101||e.data===150?'이 노래는 다른 곳에서 재생이 막혀 있어요. 다른 곡을 넣어 주세요':'재생 오류 ('+e.data+')')}});
 }
-function loadUrl(){const p=parse($('url').value);if(!p){setStat('링크를 확인해 주세요');return}store.set('mafia_yt',$('url').value.trim());build(p)}
+function loadUrl(){const p=parse($('url').value);if(!p){setStat('링크를 확인해 주세요');return}store.set('mafia_yt',$('url').value.trim());loc.pause();mode='yt';build(p)}
 $('load').addEventListener('click',loadUrl);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')loadUrl()});
-$('pp').addEventListener('click',()=>{if(!yt||!yt.playVideo)return;playing?yt.pauseVideo():yt.playVideo()});
-$('next').addEventListener('click',()=>{try{yt.nextVideo()}catch(e){}});
-const saved=store.get('mafia_yt');if(saved){$('url').value=saved;const p=parse(saved);if(p)build(p)}
-function musicPause(){try{yt&&yt.pauseVideo&&yt.pauseVideo()}catch(e){}}
-function musicPlay(){try{yt&&yt.playVideo&&yt.playVideo()}catch(e){}}
+$('pp').addEventListener('click',()=>{if(mode==='file'){loc.paused?musicPlay():loc.pause();return}if(!yt||!yt.playVideo)return;playing?yt.pauseVideo():yt.playVideo()});
+$('next').addEventListener('click',()=>{if(mode==='file'){playIdx(idx+1);return}try{yt.nextVideo()}catch(e){}});
+/* ---------- 내 노래 파일 (광고 없음) ---------- */
+const loc=new Audio();let list=[],idx=0,mode=null;
+const idb={open(){return new Promise((res,rej)=>{const r=indexedDB.open('mafia',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej()})},
+  async put(fs){try{const db=await this.open();const tx=db.transaction('f','readwrite');const o=tx.objectStore('f');o.clear();fs.forEach(f=>o.put({name:f.name,blob:f}));await new Promise(r=>{tx.oncomplete=r;tx.onerror=r})}catch(e){}},
+  async all(){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('f').objectStore('f').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})}catch(e){return[]}}};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function playIdx(i){if(!list.length)return;idx=(i+list.length)%list.length;loc.src=list[idx].url;loc.play().catch(()=>setStat('재생 버튼을 눌러 주세요'));setStat(list[idx].name.replace(/\.[^.]+$/,''))}
+loc.addEventListener('ended',()=>playIdx(idx+1));
+loc.addEventListener('play',()=>{if(mode==='file')$('pp').textContent='일시정지'});
+loc.addEventListener('pause',()=>{if(mode==='file')$('pp').textContent='재생'});
+function useFiles(fs,autoplay){
+  if(!fs.length)return;try{yt&&yt.pauseVideo&&yt.pauseVideo()}catch(e){}
+  list=shuffle(fs.map(f=>({name:f.name,url:URL.createObjectURL(f.blob)})));mode='file';$('yt').className='empty';
+  $('yt').textContent=list.length+'곡 준비됨';setStat('내 노래 '+list.length+'곡 · 재생을 누르세요');
+  if(autoplay)playIdx(0);
+}
+$('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;idb.put(fs);useFiles(fs.map(f=>({name:f.name,blob:f})),true)});
+function musicPause(){if(mode==='file')loc.pause();else try{yt&&yt.pauseVideo&&yt.pauseVideo()}catch(e){}}
+function musicPlay(){if(mode==='file'){loc.src?loc.play().catch(()=>{}):playIdx(0)}else try{yt&&yt.playVideo&&yt.playVideo()}catch(e){}}
+idb.all().then(r=>{if(r.length){useFiles(r.filter(x=>x&&x.blob),false)}else{const sv=store.get('mafia_yt');if(sv){$('url').value=sv;const q=parse(sv);if(q){mode='yt';build(q)}}}});
 
 /* ---------- 밤 / 낮 ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
