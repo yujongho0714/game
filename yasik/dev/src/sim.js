@@ -1,20 +1,20 @@
 // 야식골목 규칙(화면과 분리). 밸런스 숫자는 모두 BAL 에 있음.
 export const BAL={
-  speed:4.3, radius:.23, dayLen:125,rush:[.45,.8], lives:3,
+  speed:4.8, radius:.23, dayLen:125,rush:[.45,.8], lives:3,
   mold:{a:5.5,b:5.5,burn:28}, grill:{cook:7,burn:26}, oden:{refill:7,max:4},next:150000,
   chop:1.5, wash:1.6, scrape:1.0, jug:4, plates:4, bagMax:4,
   // 날짜별: 손님 간격(초) · 참을성(초) · 주문 최대 크기
   days:[[15,80,2],[14.5,80,2],[14,78,2],[13.5,78,3],[13,75,3],[12.4,72,3],[11.8,70,3]],
-  solo:{gap:1.55,pat:1.25}, price:{'fish:bean':700,'fish:custard':900,oden:1000,bun:800,patty:1800,lettuce_c:500,tomato_c:600,cheese_c:700},
+  solo:{gap:1.75,pat:1.4}, price:{'fish:bean':700,'fish:custard':900,oden:1000,bun:800,patty:1800,lettuce_c:500,tomato_c:600,cheese_c:700},
   tip:.35, combo:.05, comboMax:8, teamBonus:.2, loveServe:20, loveTime:9,
   target:[7000,9000,11000,14000,17000,20000,23000], growth:1.12,
 };
-export const W=7,H=6,SLOTS=[1,3,5];
+export const W=9,H=7,SLOTS=[1,3,5,7];
 export const SHOPS={
   bung:{name:'붕어빵 포장마차',menu:['fish:bean'],map:{
-    '0,1':'batter','0,2':'bean','0,3':'counter','0,4':'bag','2,3':'mold','3,3':'mold','4,3':'counter','6,1':'counter','6,2':'counter','6,3':'counter','6,4':'bin'}},
+    '0,1':'batter','0,2':'bean','0,3':'counter','0,4':'counter','0,5':'bag','3,3':'mold','4,3':'mold','5,3':'counter','8,5':'bin'}},
   burger:{name:'햄버거 가게',menu:['bun','patty','lettuce_c'],map:{
-    '0,1':'bun','0,2':'pattyraw','0,3':'lettuce','0,4':'bin','2,3':'counter','3,3':'counter','4,3':'counter','6,1':'plates','6,2':'grill','6,3':'grill','6,4':'sink','2,5':'board','4,5':'counter'}},
+    '0,1':'bun','0,2':'pattyraw','0,3':'lettuce','0,4':'bin','3,3':'counter','4,3':'counter','5,3':'counter','8,1':'plates','8,2':'grill','8,3':'grill','8,5':'sink','3,6':'board'}},
 };
 export const CARDS={
   custard:{shop:'bung',t:'슈크림 붕어빵',d:'새 메뉴 · 단가 상승',g:'fish:custard',st:'custard',menu:'fish:custard'},
@@ -46,11 +46,11 @@ export function baseTiles(shop){
 export function newGame(shop,save){
   const s={shop,phase:'prep',day:1,money:0,cards:{},menu:[...SHOPS[shop].menu],tiles:baseTiles(shop),
     players:{},cust:[],time:0,rev:0,served:0,lost:0,combo:0,bestCombo:0,team:0,love:0,loveT:0,spawnT:2,nid:1,ev:[],evn:0,pick:null,ready:{},best:0,seed:(Math.random()*1e9)|0};
-  if(save){save=JSON.parse(JSON.stringify(save));if(save.w!=='7b'){delete save.tiles;const c=save.cards||{};Object.assign(s,save);for(const k in c)if(CARDS[k]&&CARDS[k].st)addStation(s,CARDS[k].st)}else Object.assign(s,save)}
+  if(save){save=JSON.parse(JSON.stringify(save));if(save.w!=='9c'){const old=Object.values(save.tiles||{}).map(t=>t.t);delete save.tiles;Object.assign(s,save);const cnt=t=>Object.values(s.tiles).filter(a=>a.t===t).length;for(const t of new Set(old)){if(t==='counter'||t==='serve'||t.startsWith('deco'))continue;const n=old.filter(o=>o===t).length;while(cnt(t)<n&&addStation(s,t));}}else Object.assign(s,save)}
   resetDay(s);return s;
 }
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]={t:a.t};if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:'7b',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,pick:s.phase==='pick'?s.pick:null}};
+  return{w:'9c',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.stat={burnt:0,wrong:0,noplate:0};
@@ -60,7 +60,7 @@ function resetDay(s){
   for(const id in s.players){s.players[id].hold=null;s.players[id].lift=null}
 }
 export function emit(s,k,o){s.ev.push({n:++s.evn,k,...o});if(s.ev.length>24)s.ev.shift()}
-export function addPlayer(s,id,look,name){s.players[id]={x:id==='h'?2.5:4.5,y:2.5,dx:0,dy:1,mv:0,hold:null,lift:null,act:0,busy:0,look,name}}
+export function addPlayer(s,id,look,name){s.players[id]={x:id==='h'?3.5:5.5,y:2.5,dx:0,dy:1,mv:0,hold:null,lift:null,act:0,busy:0,look,name}}
 export function removePlayer(s,id){const p=s.players[id];if(!p)return;
   if(p.hold&&p.hold.k==='plate')returnPlate(s);
   if(p.lift)putAnywhere(s,p.lift);delete s.players[id];delete s.ready[id]}
@@ -177,13 +177,13 @@ function liftGrab(s,id,tk){const p=s.players[id];
     s.tiles[tk]=p.lift;p.lift=null;s.ready={};return emit(s,'place',{x:p.x,y:p.y,id})}
   const a=s.tiles[tk];if(!a)return;if(a.fix)return emit(s,'bad',{x:p.x,y:p.y,id,m:'창구는 못 옮김'});
   p.lift=a;delete s.tiles[tk];s.ready={};emit(s,'lift',{x:p.x,y:p.y,id})}
-export function freeTile(s){for(const y of[2,3,4,1])for(const x of[3,4,2,5,1]){const k=key(x,y);if(s.tiles[k])continue;
+export function freeTile(s){for(const y of[3,4,2,5,1])for(const x of[6,2,5,4,3,7,1]){const k=key(x,y);if(s.tiles[k])continue;
   if(Object.values(s.players).some(q=>Math.abs(q.x-x-.5)<.85&&Math.abs(q.y-y-.5)<.85))continue;
   s.tiles[k]={t:'counter'};const ok=!layoutBad(s);delete s.tiles[k];if(ok)return k}return null}
 function putAnywhere(s,a){const k=freeTile(s);if(k){s.tiles[k]=a;return k}
   for(let y=1;y<H;y++)for(let x=0;x<W;x++)if(!s.tiles[key(x,y)]){s.tiles[key(x,y)]=a;return key(x,y)}}
 export function addStation(s,t){ // 벽 쪽 빈 조리대를 새 기구로 바꾸고, 없으면 바닥에 놓음
-  let k=null;if(t!=='counter')for(const c of['6,2','6,3','2,5','4,5','3,5','5,5','1,5','6,1','0,3'])if(s.tiles[c]&&s.tiles[c].t==='counter'){k=c;break}
+  let k=null;if(t!=='counter')for(const c of['0,3','8,2','8,3','2,6','6,6','4,6','8,4','3,6','5,6','0,4','8,1','1,6','7,6'])if(s.tiles[c]&&s.tiles[c].t==='counter'){k=c;break}
   if(!k)k=freeTile(s);if(!k)return null;s.tiles[k]={t,i:null,p:0,n:0};if(t==='mold')s.tiles[k].st='empty';if(t==='oden')s.tiles[k].n=BAL.oden.max;return k}
 export function layoutBad(s){ // 모든 기구에 손이 닿는지
   const seen={},q=[];for(const id in s.players){const p=s.players[id],k=key(Math.floor(p.x),Math.floor(p.y));seen[k]=1;q.push(k);break}

@@ -8,7 +8,7 @@ function run(shop,day,np,cards,seed,lag){const s=S.newGame(shop);s.seed=seed;s.d
   while(s.phase==='open'&&guard++<30000){
     const claimed=new Set(Object.values(B).map(b=>b.claim));
     for(const id in s.players){const p=s.players[id],b=B[id];
-      if(b.w>0){b.w-=1/30;if(b.w<=0&&b.go){const g=b.go;b.go=null;b.claim=null;const[x,y]=g.k.split(',').map(Number);p.x=Math.max(1.5,Math.min(5.5,x+.5));p.y=Math.max(1.5,Math.min(4.5,y+.5));if(g.act){p.act=1;p.tk=g.k;b.hold=g.act}else S.grab(s,id,g.k)}continue}
+      if(b.w>0){b.w-=1/30;if(b.w<=0&&b.go){const g=b.go;b.go=null;b.claim=null;const[x,y]=g.k.split(',').map(Number);p.x=Math.max(1.5,Math.min(7.5,x+.5));p.y=Math.max(1.5,Math.min(5.5,y+.5));if(g.act){p.act=1;p.tk=g.k;b.hold=g.act}else S.grab(s,id,g.k)}continue}
       if(b.hold>0){b.hold-=1/30;if(b.hold<=0)p.act=0;continue}
       claimed.delete(b.claim);const near=a=>a.filter(k=>!claimed.has(k)).sort((x,y)=>dist(p,x)-dist(p,y))[0];
       const go=(k,act)=>{if(!k)return false;b.claim=k;b.go={k,act};b.w=dist(p,k)*.8/S.spd(s)+lag;return true};

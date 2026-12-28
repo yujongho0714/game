@@ -36,8 +36,8 @@ function title(){mode='title';stopGame();W.setView('title');AU.bgm('town');
    <button class="btn y" id="dr">내 캐릭터 꾸미기</button></div></div>`);ui(t);
   on(t,'#mk',makeRoom);on(t,'#co',()=>enter(me.code));on(t,'#jn',joinPad);on(t,'#so',()=>solo());on(t,'#dr',()=>dress(title))}
 function demo(){ // 제목 뒤에 서 있는 두 사람
-  const s=S.newGame('bung',null);S.addPlayer(s,'h',me.look||M.defLook(0),'');S.addPlayer(s,'g',lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1),'');s.players.h.x=3;s.players.h.y=1.45;s.players.g.x=4.05;s.players.g.y=1.45;for(const p of Object.values(s.players))p.dy=-1;
-  s.players.h.hold={k:'bag',c:['fish:bean','fish:bean']};s.demo=1;s.cust=[{id:1,slot:0,o:['fish:bean'],p:9,pm:10,st:'wait',t:0,v:7},{id:2,slot:2,o:['fish:bean'],p:9,pm:10,st:'wait',t:0,v:31}];s.phase='demo';st=s;id='h';pos=null}
+  const s=S.newGame('bung',null);S.addPlayer(s,'h',me.look||M.defLook(0),'');S.addPlayer(s,'g',lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1),'');s.players.h.x=4;s.players.h.y=1.45;s.players.g.x=5.05;s.players.g.y=1.45;for(const p of Object.values(s.players))p.dy=-1;
+  s.players.h.hold={k:'bag',c:['fish:bean','fish:bean']};s.demo=1;s.cust=[{id:1,slot:0,o:['fish:bean'],p:9,pm:10,st:'wait',t:0,v:7},{id:2,slot:3,o:['fish:bean'],p:9,pm:10,st:'wait',t:0,v:31}];s.phase='demo';st=s;id='h';pos=null}
 async function makeRoom(){try{toast('가게 자리 알아보는 중');net=new Net;const c=await net.create();me.code=c;LS.s('code',c);await enter(c)}catch(e){console.warn(e);toast('서버에 연결하지 못했어요');net=null}}
 function joinPad(){let v='';const n=el(`<div class="mid board"><h2>가게 번호 4자리</h2><div class="paper"><div class="code">----</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'지우기',0,'입장'].map(k=>`<button class="btn ${k==='입장'?'':'w'} s" data-k="${k}">${k}</button>`).join('')}</div></div><div class="row"><button class="btn w s" id="bk">뒤로</button></div></div>`);ui(n);
   on(n,'[data-k]',async b=>{const k=b.dataset.k;if(k==='지우기')v=v.slice(0,-1);else if(k==='입장'){if(v.length<4)return toast('번호 4자리를 눌러 주세요');const t=new Net;try{if(!await t.exists(v))return toast('없는 가게 번호예요')}catch(e){return toast('서버에 연결하지 못했어요')}me.code=v;LS.s('code',v);return enter(v)}else if(v.length<4)v+=k;n.querySelector('.code').textContent=v.padEnd(4,'-')});on(n,'#bk',title)}
@@ -59,7 +59,7 @@ function host(code){id='h';startShop(alley.shops&&alley.last||'bung');
   net.watch('in',v=>{const p=st&&st.players.g;if(!p||!v)return;const a=v.split('|');p.x=+a[0];p.y=+a[1];p.dx=+a[2];p.dy=+a[3];p.mv=+a[4];p.act=+a[5];p.tk=a[6]||null});
   net.cmds(o=>run(o,'g'));net.send('hello',null)}
 let guestId=null,goneT,menuKey='';
-function fixPos(i){const p=st.players[i];for(const[x,y]of[[4.5,2.5],[3.5,1.5],[1.5,2.5],[5.5,2.5],[3.5,4.5],[1.5,4.5]])if(!S.solid(st,Math.floor(x),Math.floor(y))){p.x=x;p.y=y;return}}
+function fixPos(i){const p=st.players[i];for(const[x,y]of[[5.5,2.5],[4.5,1.5],[2.5,2.5],[6.5,2.5],[4.5,4.5],[2.5,4.5]])if(!S.solid(st,Math.floor(x),Math.floor(y))){p.x=x;p.y=y;return}}
 function guest(code){id='g';st=null;mode='wait';lastSnap=performance.now();W.setView('play');ui(el('<div class="mid board"><h2>가게로 가는 중</h2></div>'));
   const hello=()=>net&&net.send('hello',JSON.stringify({id:net.id,look:me.look,name:me.name||'여보',t:Date.now()%1e6}));hello();net.hello=hello;
   net.watch('st',v=>{if(!v)return;let o;try{o=JSON.parse(v)}catch(e){return}lastSnap=performance.now();const first=!st;st=o;if(!o.players.g){st=first?null:o;if(performance.now()-(net.hT||0)>1200){net.hT=performance.now();hello()}return}if(first||!pos){pos={...o.players.g};seenEv=o.evn;mode='play';enterPlay()}});
@@ -106,7 +106,7 @@ let revShow=0;const grp=o=>{const m=new Map;[...o].sort().forEach(k=>m.set(k,(m.
 function overlay(dt){const seen=new Set,s=st;const big=W.w>900?46:W.w<430?36:40;
   if(s&&!s.demo&&mode==='play'){
     const h=s.players[id]?.hold;
-    for(const c of s.cust){if(c.st!=='wait')continue;const X=wx(S.SLOTS[c.slot]+.5),[x,y]=W.screen(X,1.32,-3.62),f=c.p/c.pm;
+    for(const c of s.cust){if(c.st!=='wait')continue;const X=wx(S.SLOTS[c.slot]+.5),[x,y]=W.screen(X,1.32,-S.H/2-.62),f=c.p/c.pm;
       const e=ov('o'+c.id,()=>el(`<div class="ord"><div style="--is:${big}px"><span class="r">${grp(c.o).map(([k,n])=>`<span class="g">${ic(k)}<b>${n>1?'×'+n:''}</b></span>`).join('')}</span><span class="pt"><i></i></span></div></div>`),Math.max(46,Math.min(W.w-46,x)),Math.max(big+22,y),seen);
       e.querySelector('.pt i').style.transform=`scaleX(${Math.max(0,f)})`;setK(e,'f',f<.25?'low':f<.55?'mid':'',v=>e.className='ord '+v)
       const got=h&&h.k==='bag'?[...h.c].sort().join():'';setK(e,'g',got,()=>{const q=got?got.split(','):[];grp(c.o).forEach(([k,n],i)=>{e.querySelectorAll('.g')[i].classList.toggle('got',q.filter(x=>x===k).length>=n)})})}
@@ -133,7 +133,7 @@ function events(){if(!st||!st.ev)return;for(const e of st.ev){if(e.n<=seenEv)con
     case'ding':case'done':AU.p('ding',.8,e.k==='done'?1.12:1);for(let i=0;i<4;i++)W.puff(X,.8,Z,{op:.5});break;case'warn':AU.p('warn',.9);break;case'burnt':AU.p('tss',.9,.75);for(let i=0;i<8;i++)W.puff(X,.8,Z,{c:'#3a3440',op:.7,sz:.5});break;
     case'scraped':AU.p('scrape',v);break;case'bin':AU.p('bin',v);break;case'bad':if(mine){AU.p('bad',.7);if(e.m)toast(e.m)}break;case'msg':toast(e.m);AU.p('bad',.7);break;
     case'serve':{AU.k('cash',1,1+Math.min(5,e.combo-1)*.03);const[x,y]=W.screen(X,1.2,Z);fly(x,y,'+'+won(e.v)+(e.team?'<small>둘이 만든 팁</small>':e.tip?'<small>팁 '+won(e.tip)+'</small>':''),e.team?'y':'');if(e.team)W.heart(X,Z-.5);pop();if(mine&&navigator.vibrate)navigator.vibrate(20);break}
-    case'cust':AU.p('bell',.8);break;case'hurry':AU.p('warn',.8,1.15);break;case'lost':AU.p('el_lose2',.5);{const[x,y]=W.screen(wx(S.SLOTS[e.slot]+.5),1.3,-3.6);fly(x,y,'손님이 떠남')}break;
+    case'cust':AU.p('bell',.8);break;case'hurry':AU.p('warn',.8,1.15);break;case'lost':AU.p('el_lose2',.5);{const[x,y]=W.screen(wx(S.SLOTS[e.slot]+.5),1.3,-S.H/2-.6);fly(x,y,'손님이 떠남')}break;
     case'rush':banner('손님 몰려와요','둘이 한꺼번에');AU.p('bell',1);AU.p('bell',1,1,.35);break;case'love':banner('찰떡 호흡','잠깐 동안 안 타고 손님도 기다려요');AU.p('el_lvup1',.8);for(const p of Object.values(st.players))W.heart(wx(p.x),wz(p.y));break;
     case'emo':W.heart(X,Z);AU.p('el_spark1',.6);break;case'open':banner(st.day+'일째 장사','목표 '+won(S.target(st))+'원');AU.p('el_lvup1',.6);revShow=0;break;case'card':AU.p('el_spark1',.8);break;case'buy':AU.k('cash');if(e.at)setTimeout(()=>{const t=W.tiles.get(e.at);if(t)t.pop=1.5},60);break;case'lift':AU.k('take',1,.85);break;case'place':AU.k('put',1.2,.8);break;
     case'win':AU.p('el_win3',.75);break;case'lose':AU.p('el_lose2',.8);break}}}

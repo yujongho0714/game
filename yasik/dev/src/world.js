@@ -14,8 +14,8 @@ export class World{
     this.C=new T.PerspectiveCamera(30,1,.5,80);this.cp=new T.Vector3(0,8,12);this.cl=new T.Vector3();this.view='title';
     this.R.toneMapping=T.NeutralToneMapping;this.R.toneMappingExposure=1.0;{const pm=new T.PMREMGenerator(this.R);s.environment=pm.fromScene(new RoomEnvironment,.04).texture;s.environmentIntensity=.32}
     s.add(new T.HemisphereLight('#a9c0ee','#6a4f40',.8));const mo=new T.DirectionalLight('#a9bcf5',.6);mo.position.set(-6,9,-3);s.add(mo);
-    const d=this.sun=new T.SpotLight('#ffcf98',185,26,.66,.85,2);d.position.set(1.6,8.6,2.2);d.target.position.set(0,0,-.5);d.castShadow=true;d.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);d.shadow.camera.near=3;d.shadow.camera.far=16;d.shadow.normalBias=.03;d.shadow.bias=-.0004;d.shadow.radius=5;s.add(d,d.target);
-    {const p=new T.PointLight('#ffa850',30,9,1.8);p.position.set(0,2.1,-3.7);s.add(p)}
+    const d=this.sun=new T.SpotLight('#ffcf98',235,28,.74,.85,2);d.position.set(1.8,9.4,2.4);d.target.position.set(0,0,-.5);d.castShadow=true;d.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);d.shadow.camera.near=3;d.shadow.camera.far=16;d.shadow.normalBias=.03;d.shadow.bias=-.0004;d.shadow.radius=5;s.add(d,d.target);
+    {const p=new T.PointLight('#ffa850',30,9,1.8);p.position.set(0,2.1,-H/2-.7);s.add(p)}
     {const p=new T.PointLight('#ffae5c',10,6,1.8);p.position.set(-.5,2,H/2+1.6);s.add(p)}
     this.fill=new T.DirectionalLight('#ffe6cc',0);this.fill.position.set(1.5,2.2,6);s.add(this.fill);
     this.env();this.tiles=new Map;this.people=new Map;this.cust=new Map;this.puffs=[];this.tm=0;
@@ -30,26 +30,26 @@ export class World{
     const gm=new T.MeshStandardMaterial({map:al,normalMap:nm,normalScale:new T.Vector2(1.1,1.1),roughness:1});gm.onBeforeCompile=h=>{h.uniforms.tS={value:mt};h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
       h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tS;varying vec2 vW;float sn;').replace('#include <color_fragment>',`#include <color_fragment>
  {vec2 q=max(abs(vW)-vec2(${(W/2+.35).toFixed(2)},${(H/2+.35).toFixed(2)}),0.);float ds=length(q);float n=texture2D(tS,vW*.05).r*.86+texture2D(tS,vW*.16+.3).r*.14;float st=texture2D(normalMap,vNormalMapUv).b;
- float path=smoothstep(1.2,2.6,abs(vW.y+4.4));sn=smoothstep(.0,.075,n-.645+.10*smoothstep(1.5,8.,ds)*path+.11*exp(-ds*2.6)-.12*(1.-path));sn*=.9+.1*st;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.96)*(.84+.3*n),sn);}`)
+ float path=smoothstep(1.2,2.6,abs(vW.y+4.9));sn=smoothstep(.0,.075,n-.645+.10*smoothstep(1.5,8.,ds)*path+.11*exp(-ds*2.6)-.12*(1.-path));sn*=.9+.1*st;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.96)*(.84+.3*n),sn);}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(normalMap,vNormalMapUv).b,.9,sn);')
       .replace('#include <normal_fragment_maps>',T.ShaderChunk.normal_fragment_maps.replaceAll('mapN.xy *= normalScale;','mapN.z=sqrt(max(.01,1.-dot(mapN.xy,mapN.xy)));mapN.xy*=normalScale*(1.-.85*sn);'))};
     const g=new T.Mesh(new T.PlaneGeometry(68,68),gm);g.rotation.x=-Math.PI/2;g.position.y=-.01;g.receiveShadow=true;s.add(g);
     // 주방 바닥: 나무 발판
-    const f=new Mk();for(let i=0;i<18;i++)f.box(['#7d4d2c','#88552f','#744526'][i%3],W+.3,.05,.31,0,.005,-H/2+.17+i*(H/17.4),{r:.02});const fm=f.mesh();fm.castShadow=false;s.add(fm);
+    const f=new Mk();for(let i=0;i<18;i++)f.box(['#7d4d2c','#88552f','#744526'][i%3],W+.3,.05,H/17.4-.03,0,.005,-H/2+.17+i*(H/17.4),{r:.02});const fm=f.mesh();fm.castShadow=false;s.add(fm);
     // 눈 쌓인 자리
-    const sn=new Mk();for(const[x,z,q]of[[-6.2,1.6,1],[6.4,2.1,1.1],[-6.8,-4.6,1.1],[6.6,-4.4,1],[-4.6,4.9,.9],[4.9,5.6,1.2],[1.2,7.6,1],[-2.6,-8.7,1],[2.4,-9.4,1]])for(let i=0;i<7;i++)sn.sph('#eef3ff',(.4+(i*37%5)*.07)*q,x+Math.cos(i*2.1+x)*.62*q,-.06,z+Math.sin(i*1.7+z)*.46*q,{s:[1.35,.36,1.05],seg:22,seg2:14});const snm=sn.mesh();snm.castShadow=false;s.add(snm);
+    const sn=new Mk();for(const[x,z,q]of[[-7.6,1.6,1],[7.7,2.1,1.1],[-7.8,-5,1.1],[7.4,-5.2,1],[-5.4,5.6,.9],[4.9,6.2,1.2],[1.2,8.4,1],[-2.6,-8.7,1],[2.4,-9.4,1]])for(let i=0;i<7;i++)sn.sph('#eef3ff',(.4+(i*37%5)*.07)*q,x+Math.cos(i*2.1+x)*.62*q,-.06,z+Math.sin(i*1.7+z)*.46*q,{s:[1.35,.36,1.05],seg:22,seg2:14});const snm=sn.mesh();snm.castShadow=false;s.add(snm);
     // 골목 건물
     const L=['building_A_withoutBase','building_C_withoutBase','building_E_withoutBase','building_B_withoutBase','building_D_withoutBase','building_F_withoutBase'];
     L.concat(L).forEach((n,i)=>{const m=kit(n,2.1);m.position.set(-17+i*3.6,0,-11.5-(i%2)*.7);m.castShadow=false;s.add(m);(this.front=this.front||[]).push(m)});
     L.slice(0,6).forEach((n,i)=>{const side=i<3?-1:1;const m=kit(n,2);m.position.set(side*11.5,0,-6+(i%3)*4.4);m.rotation.y=-side*Math.PI/2;m.castShadow=false;s.add(m)});
     // 뒷골목(제목 화면에서 보이는 쪽)
     L.concat(L).forEach((n,i)=>{const m=kit(n,2.1);m.position.set(-18+i*3.4,0,13.2+(i%2));m.rotation.y=Math.PI;m.castShadow=false;s.add(m);this.back=(this.back||[]);this.back.push(m)});
-    const put=(n,x,z,sc,ry=0)=>{const m=kit(n,sc);m.position.set(x,0,z);m.rotation.y=ry;s.add(m);return m};
+    const put=(n,x,z,sc,ry=0)=>{const m=kit(n,sc);m.position.set(x+Math.sign(x)*1.3,0,z);m.rotation.y=ry;s.add(m);return m};
     put('streetlight',-6.3,-5.4,2.6,1.57);put('streetlight',6.3,-5.4,2.6,-1.57);put('bench',-7.6,-3.2,1.9,1.2);put('trash_A',6.3,-3.9,1.8);put('box_A',6,3.3,1.8,.4);put('box_B',6.9,2.7,1.8,-.3);put('firehydrant',-6.5,-2.2,2);put('car_hatchback',-8.6,-7.7,2.2,1.57);put('car_taxi',5.7,-8,2.2,-1.57);
     put('crate_onions',-5.9,1.3,.42,.2);put('crate',-5.95,2.4,.42,-.1);put('crate_potatoes',-5.95,2.35,.42).position.y=.34;put('pot_large',5.9,1,.5,.7);
     // 빨간 플라스틱 의자
-    for(const[x,z]of[[-6.2,.1],[6.1,-.2],[-3.3,4.2],[-2.2,4.5]]){const m=shared('pstool',()=>{const k=new Mk();k.box('#e23d2e',.5,.06,.5,0,.42,0,{r:.03}).box('#c22d20',.44,.05,.44,0,.36,0,{r:.02});for(const a of[-1,1])for(const b of[-1,1])k.box('#e23d2e',.09,.4,.09,a*.19,.2,b*.19,{r:.02,rx:b*-.1,rz:a*.1});return k});m.position.set(x,0,z);m.rotation.y=x;s.add(m)}
-    const gas=new Mk().cyl('#8f98a8',.24,.24,.6,0,.34,0).sph('#8f98a8',.24,0,.62,0,{s:[1,.5,1]}).cyl('#e8472f',.08,.08,.12,0,.8,0).mesh();gas.position.set(5.5,0,2);s.add(gas);
+    for(const[x,z]of[[-6.2,.1],[6.1,-.2],[-2.4,5],[-1.2,5.4]]){const m=shared('pstool',()=>{const k=new Mk();k.box('#e23d2e',.5,.06,.5,0,.42,0,{r:.03}).box('#c22d20',.44,.05,.44,0,.36,0,{r:.02});for(const a of[-1,1])for(const b of[-1,1])k.box('#e23d2e',.09,.4,.09,a*.19,.2,b*.19,{r:.02,rx:b*-.1,rz:a*.1});return k});m.position.set(x+Math.sign(x)*1.3,0,z);m.rotation.y=x;s.add(m)}
+    const gas=new Mk().cyl('#8f98a8',.24,.24,.6,0,.34,0).sph('#8f98a8',.24,0,.62,0,{s:[1,.5,1]}).cyl('#e8472f',.08,.08,.12,0,.8,0).mesh();gas.position.set(6.7,0,2);s.add(gas);
     // 포장마차 뼈대
     const st=this.stall=new T.Group();s.add(st);const p=new Mk(),X=W/2+.3,Z0=-H/2-.18,Z1=H/2+.2;for(const x of[-X,X]){p.cyl('#6e4426',.06,.075,2.6,x,1.3,Z0,{seg:10});p.cyl('#6e4426',.06,.07,1.5,x,.75,Z1,{seg:10});p.cyl('#6e4426',.045,.045,H+.5,x,1.42,0,{rx:Math.PI/2,seg:10});for(const z of[Z0,Z1])p.tor('#d9a35e',.075,.018,x,1.42,z,{rx:1.57})}p.cyl('#6e4426',.045,.045,2*X+.2,0,2.55,Z0,{rz:Math.PI/2,seg:10});st.add(p.mesh());
     const fold=(sx,inn)=>{const g=new T.PlaneGeometry(H+.36,1.4,72,10),a=g.attributes.position;for(let i=0;i<a.count;i++){const u=a.getX(i),v=(.7-a.getY(i))/1.4;const sc=Math.sin(u*1.05+.4)**2*.12;a.setXYZ(i,u,a.getY(i)-sc*(1-v)*.6,(1-v)*.5*(inn?-1:1)+Math.sin(u*9)*.035*(.3+v)+Math.sin(u*3.3+1)*.05*v+v*v*.16*(inn?-1:1))}g.computeVertexNormals();return g};
@@ -57,7 +57,7 @@ export class World{
     // 앞 처마(간판 천)
     const bt=canvasTex(1536,192,(c,w,h)=>{c.fillStyle='#e9502a';c.fillRect(0,0,w,h);for(let i=0;i<24;i+=2){c.fillStyle='#fff3df';c.fillRect(i*64,h-46,64,46)}c.fillStyle='#fff3df';c.font='104px Jua';c.textAlign='center';c.textBaseline='middle';[['어묵',250],['붕어빵',768],['국물 공짜',1286]].forEach(([t,x])=>c.fillText(t,x,78))});this.bt=bt;
     const bn=new T.Mesh(new T.PlaneGeometry(2*X+.1,1.15),new T.MeshBasicMaterial({map:bt,side:T.FrontSide}));bn.rotation.y=Math.PI;bn.position.set(0,2.2,Z0-.08);
-    const roof=this.roof=new T.Group(),rf=new Mk();for(let i=0;i<14;i++){const w=(2*X+.5)/14,x=-X-.25+w*(i+.5),c=i%2?'#fff3df':'#ef5a2c';rf.box(c,w+.005,.07,3.65,x,3.2,-1.68,{rx:-.3,r:.02});rf.box(c,w+.005,.07,3.65,x,3.2,1.72,{rx:.3,r:.02})}roof.add(rf.mesh(),bn);
+    const roof=this.roof=new T.Group(),rf=new Mk();for(let i=0;i<14;i++){const w=(2*X+.5)/14,x=-X-.25+w*(i+.5),c=i%2?'#fff3df':'#ef5a2c';rf.box(c,w+.005,.07,3.65,x,3.2,-1.68,{rx:-.3,r:.02});rf.box(c,w+.005,.07,3.65,x,3.2,1.72,{rx:.3,r:.02})}{const q=rf.mesh();q.scale.z=H/6;roof.add(q,bn)}
     const bp=new Mk();for(const x of[-X,X])bp.cyl('#6e4426',.06,.06,2.7,x,1.3,Z1);roof.add(bp.mesh());st.add(roof);
     // 전구 줄
     const wire=new Mk(),bulbs=new Mk();for(let i=0;i<=12;i++){const u=i/12,x=-X+u*2*X,y=2.42-Math.sin(u*Math.PI*3)**2*.16;wire.cyl('#2b2540',.015,.02,.09,x,y-.02,Z0);bulbs.sph('#ffe08a',.072,x,y-.12,Z0,{seg:12})}this.bulbs=bulbs.mesh(GLOW);st.add(wire.mesh(),this.bulbs);
@@ -74,12 +74,12 @@ export class World{
     const c=this.bt.image,g=c.getContext('2d');g.fillStyle='#e9502a';g.fillRect(0,0,1536,146);g.fillStyle='#fff3df';g.font='104px Jua';g.textAlign='center';g.textBaseline='middle';[['어묵',250],['붕어빵',768],['국물 공짜',1286]].forEach(([t,x])=>g.fillText(t,x,78));this.bt.needsUpdate=true}
   resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
-  fit(){const hw=W/2+.38,c=this.C,land=this.w>this.h*1.15,pitch=land?.78:.74,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,-3.6],[hw,0,-3.6],[-hw,0,3.2],[hw,0,3.2],[-hw+.4,1.5,-3.7],[hw-.4,1.5,-3.7]].map(p=>new T.Vector3(...p));
+  fit(){const port=this.w<this.h*.8,hw=(port?3.75:W/2)+.38,zt=-H/2-.6,zb=H/2+.2,c=this.C,land=this.w>this.h*1.15,pitch=land?.78:.74,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,zt],[hw,0,zt],[-hw,0,zb],[hw,0,zb],[-hw+.4,1.5,zt-.1],[hw-.4,1.5,zt-.1]].map(p=>new T.Vector3(...p));
     const top=land?74:Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
     for(let i=0;i<26;i++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const q=p.clone().project(c);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
       const pw=(x1-x0)/2*this.w,ph=(y1-y0)/2*this.h;box=[y0,y1];if(pw>aw||ph>ah)lo=d;else hi=d}
-    this.kd=hi;this.ps=land?1.2:1.32;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
-  target(){const t=this.view,port=this.w<this.h;if(t==='play')return[this.kdir.clone().multiplyScalar(this.kd),new T.Vector3(0,0,0),this.koff];
+    this.kd=hi;this.panMax=Math.max(0,W/2-hw+.75);this.ps=land?1.2:1.32;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
+  target(){const t=this.view,port=this.w<this.h;if(t==='play'){const x=Math.max(-this.panMax,Math.min(this.panMax,(this.fx||0)*.85));return[this.kdir.clone().multiplyScalar(this.kd).setX(x),new T.Vector3(x,0,0),this.koff]}
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
   setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
@@ -107,6 +107,7 @@ export class World{
         if(a.t==='oden'){e.g.userData.sk.forEach((m,i)=>m.visible=i<a.n);if(Math.random()<dt*2.4)this.puff(e.g.position.x,.85,e.g.position.z,{op:.28})}
         e.pop=Math.max(0,e.pop-dt*4);const q=1+Math.sin(e.pop*Math.PI)*.09;e.g.scale.set(q,2-q,q)}
     }
+    if(mePos)this.fx=wx(mePos.x);
     // 사람
     if(s&&show){for(const id in s.players){const p=s.players[id];let c=this.people.get(id);if(!c){c={ch:new Chef(p.look),x:p.x,y:p.y,r:0,h:new T.Group,lift:null};c.ch.hold.add(c.h);this.people.set(id,c);this.S.add(c.ch.root)}
         const kk=JSON.stringify(p.look);if(c.lk!==kk){c.ch.set(p.look);c.ch.hold.add(c.h);c.lk=kk}
@@ -133,7 +134,7 @@ export class World{
     if(this.mk){this.mkT-=dt;this.mk.visible=this.mkT>0;this.mk.scale.setScalar(1.5-this.mkT);this.mk.material.opacity=Math.max(0,this.mkT*2)}
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
-    const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
+    const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(this.view==='play'?.03:.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
     this.R.render(this.S,this.C)}
   pick(x,y,s){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/this.w*2-1,1-y/this.h*2),this.C);const at=h=>{const p=new T.Vector3;r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-h),p);return[p.x+W/2,p.z+H/2]};
     const a=at(.5);if(s.tiles[Math.floor(a[0])+','+Math.floor(a[1])])return a;return at(0)}
