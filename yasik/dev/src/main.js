@@ -171,7 +171,7 @@ function dress(back){mode='dress';$('#hud').hidden=$('#pad').hidden=$('#tools').
 const meIcon=()=>{const c=new M.Chef(me.look);c.anim(.01,0,0,0);return W.icon(c.root,72,{from:[.6,1.3,2.9],at:[0,.82,0]})};
 // ── 한 프레임
 let last=0,acc=0,inT=0,inStr='';
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/1000||.016);last=t;tick(dt)}
+function frame(t){requestAnimationFrame(frame);const rd=(t-last)/1000||.016,dt=Math.min(.1,rd);last=t;W.perf(rd);tick(dt)}
 function tick(dt){const s=st,playing=mode==='play'&&s&&!s.demo;let tk=null,g=null;
   if(playing&&pos){const move=(s.phase==='open'||s.phase==='prep')&&!['out','help'].includes(menuKey);const jm=joy.mv>=9||joy.id==null;let mx=(jm?joy.x:0)+(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),my=joy.y+(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
     if(l>.15)auto=null;

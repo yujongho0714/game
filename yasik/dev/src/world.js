@@ -83,7 +83,10 @@ export class World{
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
   setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
-  perf(dt){if(document.hidden||dt>.09)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pN<120)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f>.026&&!this.pL){const r=this.R.getPixelRatio();if(r>1.3){this.R.setPixelRatio(Math.max(1.3,r-.2));this.resize()}else{this.pL=1;this.sun.shadow.mapSize.set(1024,1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}}}}
+  perf(dt){if(document.hidden||dt>.6)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.25:.6,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
+    if(this.lv===1){sh.mapSize.set(1024,1024);if(sh.map){sh.map.dispose();sh.map=null}this.S.traverse(o=>{if(o.isPointLight&&o.position.z>0)o.visible=false});if(px>1.5e6)this.R.setPixelRatio(Math.max(lo,Math.sqrt(1.5e6/(this.w*this.h))))}
+    else if(r>lo+.02)this.R.setPixelRatio(Math.max(lo,r*(f>.05?.7:.85)));else if(this.lv<12&&!this.lite){this.lite=1;this.sun.castShadow=false;this.S.traverse(o=>{if(o.isPointLight)o.visible=false})}
+    this.R.setSize(this.w,this.h,false)}
   tileMesh(k,a){let e=this.tiles.get(k);if(e&&e.t===a.t)return e;if(e)this.S.remove(e.g);const g=stationMesh(a.t),[x,y]=k.split(',').map(Number);g.position.set(wx(x+.5),0,wz(y+.5));this.S.add(g);e={t:a.t,g,it:new T.Group,pop:0};e.it.position.y=TOP;g.add(e.it);this.tiles.set(k,e);return e}
   shade(s){const k=Object.keys(s.tiles).sort().join();if(k===this.shK)return;this.shK=k;const Q=32,w=(W+2)*Q,h=(H+2)*Q;if(!this.shC){this.shC=document.createElement('canvas');this.shC.width=w;this.shC.height=h;this.shT=new T.CanvasTexture(this.shC);const m=new T.Mesh(new T.PlaneGeometry(W+2,H+2),new T.MeshBasicMaterial({map:this.shT,transparent:true,depthWrite:false,color:'#120608'}));m.rotation.x=-Math.PI/2;m.position.y=.036;this.S.add(m);this.shM=m}
     const c=this.shC.getContext('2d');c.clearRect(0,0,w,h);c.shadowColor='rgba(0,0,0,.95)';c.shadowBlur=Q*.55;c.shadowOffsetX=5000;c.fillStyle='#000';for(const t in s.tiles){const[x,y]=t.split(',').map(Number);c.fillRect((x+1)*Q-5000,(y+1)*Q,Q,Q)}this.shT.needsUpdate=true}
@@ -91,7 +94,7 @@ export class World{
   puff(x,y,z,o={}){const p=this.puffs.find(p=>p.t>=p.l);if(!p)return;p.t=0;p.l=o.l||1.3;p.sz=o.sz||.35;p.op=o.op||.4;p.m.material.color.set(o.c||'#ffffff');p.m.position.set(x+(Math.random()-.5)*.25,y,z+(Math.random()-.5)*.2);p.v.set((Math.random()-.5)*.25,o.v||.55,0);p.m.visible=true}
   foot(root){const m=new T.Mesh(this.ftG||(this.ftG=new T.PlaneGeometry(.95,.72)),this.ftM||(this.ftM=new T.MeshBasicMaterial({map:this.pt,color:'#0a0408',transparent:true,opacity:.55,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.y=.012;root.add(m);root.userData.ft=m}
   heart(x,z){for(let i=0;i<4;i++){const h=this.hearts.find(p=>p.t>=p.l);if(!h)return;h.t=-i*.09;h.l=1.2;h.m.position.set(x+(Math.random()-.5)*.6,1.1,z);h.v.set((Math.random()-.5)*.5,.9,0)}}
-  sync(s,me,mePos,dt,tk,g){this.tm+=dt;this.perf(dt);
+  sync(s,me,mePos,dt,tk,g){this.tm+=dt;
     const lv=[3,5,7];this.deco.forEach((d,i)=>d.visible=(this.view!=='dress')&&!!s&&s.day>=lv[i]);
     const show=this.view!=='dress';
     if(s)this.shade(s);if(this.shM)this.shM.visible=show;
