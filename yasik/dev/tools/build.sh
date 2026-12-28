@@ -1,5 +1,5 @@
 set -e
-cd $(dirname "$0")/..
+cd /home/claude/foodstreet
 python3 - <<'P'
 import re,subprocess,glob
 t=''.join(open(f,encoding='utf8').read() for f in glob.glob('src/*.js')+['dist/index.html'])

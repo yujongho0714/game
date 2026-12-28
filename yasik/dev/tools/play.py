@@ -6,7 +6,7 @@ try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':300,'height':500},device_scale_factor=1).new_page()
   g.on('console',lambda m:None if 'GL Driver' in m.text else print('LOG',m.text[:300]));g.on('pageerror',lambda e:print('ERR',e))
-  g.add_init_script('('+JS+')()');g.goto('http://localhost:8125/');g.wait_for_function('window.__g',timeout=90000)
+  g.add_init_script('('+JS+')()');g.goto('http://localhost:8125/');g.wait_for_function('window.__g',timeout=90000,polling=200)
   g.evaluate("__step(3,.03)");g.click('#so');g.evaluate("__step(2,.03)");g.click('.shop');g.evaluate("__step(3,.03)")
   r=g.evaluate("""async(days)=>{ // 화살표 도우미만 따라 하는 사람: 키보드로만 조작
     const G=__g,S=G.S,out=[];const key=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c}));const dn={};const set=(c,d)=>{if(!!dn[c]!==!!d){dn[c]=d;key(c,d)}};G.W.R.render=()=>{};
@@ -21,5 +21,5 @@ try:
     return {out,tiles:Object.values(G.st.tiles).map(t=>t.t).filter(t=>t!=='counter').join(),cards:G.st.cards,coin:G.me.coin,save:localStorage.yasik_solo.length}}""",int(sys.argv[1]))
   for o in r['out']:print(o)
   print({k:v for k,v in r.items() if k!='out'})
-  g.reload();g.wait_for_function('window.__g',timeout=90000);g.evaluate("__step(3,.03)");g.click('#so');g.evaluate("__step(2,.03)");print(g.inner_text('.shop small'));g.click('.shop');g.evaluate("__step(3,.03)");print(g.evaluate("[__g.st.day,__g.st.money,__g.st.phase]"))
+  g.reload();g.wait_for_function('window.__g',timeout=90000,polling=200);g.evaluate("__step(3,.03)");g.click('#so');g.evaluate("__step(2,.03)");print(g.inner_text('.shop small'));g.click('.shop');g.evaluate("__step(3,.03)");print(g.evaluate("[__g.st.day,__g.st.money,__g.st.phase]"))
 finally:s.kill()

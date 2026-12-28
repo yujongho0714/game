@@ -2,6 +2,13 @@ import * as T from 'three';
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import idx from './kit.json';
+import blx from './bl.json';
+let blBuf=null;const blG={};
+// 블렌더로 만든 모형. pal 을 주면 붕어빵처럼 익은 정도(0~1)를 두 색 사이로 칠함
+export function blGeo(n,pal){const key=n+(pal||'');if(blG[key])return blG[key];const d=blx[n],g=new T.BufferGeometry,N=new Float32Array(d.v*3),C=new Float32Array(d.v*3),n8=new Int8Array(blBuf,d.n,d.v*3),q=new Uint8Array(blBuf,d.q,d.v*3),k=new Float32Array(d.v),k8=new Uint8Array(blBuf,d.k,d.v),c=new T.Color,a=pal&&new T.Color(pal[0]),b=pal&&new T.Color(pal[1]);
+  for(let i=0;i<d.v;i++){k[i]=k8[i];for(let j=0;j<3;j++)N[i*3+j]=n8[i*3+j]/127;if(pal)c.copy(a).lerp(b,q[i*3]/255);else c.setRGB(q[i*3]/255,q[i*3+1]/255,q[i*3+2]/255,T.SRGBColorSpace);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array(blBuf.slice(d.p,d.p+d.v*12)),3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('k',new T.BufferAttribute(k,1));g.setIndex(new T.BufferAttribute(new Uint16Array(blBuf.slice(d.i,d.i+d.c*2)),1));return blG[key]=g}
+export const bl=(n,pal)=>{const m=new T.Mesh(blGeo(n,pal),VM);m.castShadow=m.receiveShadow=true;return m};
 // 재질 하나로 찰흙·나무·쇠·천·무쇠·윤기 나는 음식을 표현(점마다 번호 k)
 export const VM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
 const U={tM:{value:null}};
@@ -22,7 +29,7 @@ kset(1,'b9733c c47f45 8f5328 7c4521 c98b4a d9a35e e2a45f a8744b b27d52 a06d45 8a
 kset(5,'ef5a2c c73f1b fff3df e8472f f0912d f5c93b 6fb552 2f9c8c 3b82d0 6a5bd0 d95c96 f4f1ea 3a3d4d 4a5070 f4ead6 e9dcc0');kset(6,'2b2f38 1d2027 363b46 454a55 3b404c');kset(7,'d98b3a a8601f efb04a cf8327 5a2430 6e2f3c 7d3a48 f7c948 ffdc6b ffe693 f3dfae c98a3d fbeec9 f0d9a4');
 export const GLOW=new T.MeshBasicMaterial({vertexColors:true});
 const kitMat={};let kitBuf=null;const kitGeo={};
-export async function loadKit(base){U.tM.value=await new T.TextureLoader().loadAsync(base+'mat.png');U.tM.value.wrapS=U.tM.value.wrapT=T.RepeatWrapping;U.tM.value.anisotropy=4;const[b,r,c]=await Promise.all([fetch(base+'kit.bin').then(r=>r.arrayBuffer()),...['r','c'].map(t=>new T.TextureLoader().loadAsync(base+'tex_'+t+'.png'))]);
+export async function loadKit(base){blBuf=await fetch(base+'bl.bin?'+blx.fish.v+blx.st_mold.v).then(r=>r.arrayBuffer());U.tM.value=await new T.TextureLoader().loadAsync(base+'mat.png');U.tM.value.wrapS=U.tM.value.wrapT=T.RepeatWrapping;U.tM.value.anisotropy=4;const[b,r,c]=await Promise.all([fetch(base+'kit.bin').then(r=>r.arrayBuffer()),...['r','c'].map(t=>new T.TextureLoader().loadAsync(base+'tex_'+t+'.png'))]);
   kitBuf=b;for(const[k,t]of[['r',r],['c',c]]){t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;kitMat[k]=new T.MeshStandardMaterial({map:t,roughness:.72})}
   kitMat.c.color.set('#b9b6cf')}
 export function kit(n,s=.5){const d=idx[n];if(!kitGeo[n]){const g=new T.BufferGeometry();
@@ -50,18 +57,13 @@ const cache={};export function shared(k,f){if(!cache[k])cache[k]=f().geo();const
 function fishShape(){const s=new T.Shape();s.moveTo(-.2,.0);s.bezierCurveTo(-.2,.1,-.1,.135,.0,.125);s.bezierCurveTo(.02,.17,.08,.165,.09,.115);s.bezierCurveTo(.13,.09,.15,.06,.165,.045);
   s.bezierCurveTo(.2,.11,.27,.13,.285,.1);s.bezierCurveTo(.27,.05,.25,.02,.25,0);s.bezierCurveTo(.25,-.02,.27,-.05,.285,-.1);s.bezierCurveTo(.27,-.13,.2,-.11,.165,-.045);
   s.bezierCurveTo(.12,-.1,.02,-.135,-.05,-.125);s.bezierCurveTo(-.14,-.115,-.2,-.08,-.2,0);return s}
-export function fishMk(m,x=0,y=0,z=0,o={}){const raw=o.raw,b=o.burnt,c=b?'#3a2a22':raw?'#f3dfae':o.f==='custard'?'#efb04a':'#d98b3a',d=b?'#241a16':raw?'#e2c78c':o.f==='custard'?'#cf8327':'#a8601f';const k=o.k||1,ry=o.ry||0,tilt=o.tilt||0;
-  const sub=new Mk();
-  sub.add(new T.ExtrudeGeometry(fishShape(),{depth:.045,bevelEnabled:true,bevelThickness:.035,bevelSize:.03,bevelSegments:4,curveSegments:14}),c,0,0,-.022);
-  sub.sph(d,.021,-.125,.03,.062,{s:[1,1,.6]});sub.tor(d,.07,.009,-.1,0,.058,{arc:1.9,rz:-.95});
-  for(const[a,bx]of[[0,.02],[.045,.09],[-.045,.09],[0,.14]])sub.tor(d,.036,.0085,bx-.03,a,.058,{arc:2.2,rz:-1.1,seg:10});
-  for(const t of[-.05,0,.05])sub.box(d,.05,.009,.012,.225,t,.055,{rz:t*3,r:.004});
-  sub.box(d,.03,.008,.012,-.195,-.02,.045,{r:.003,rz:.3});
-  const g=sub.geo();g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(-Math.PI/2+tilt,0,ry,'YXZ')));g.scale(k,k,k);g.translate(x,y,z);m.g.push(g);return m}
+const FP={bean:['#8a4312','#e09a3e'],custard:['#a35c14','#f3bb55'],raw:['#e3c78c','#f8e9c2'],burnt:['#120c0a','#3d2c24']};
+export function fishMk(m,x=0,y=0,z=0,o={}){const g=blGeo('fish',FP[o.raw?'raw':o.burnt?'burnt':o.f==='custard'?'custard':'bean']).toNonIndexed(),k=o.k||1;
+  g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(o.tilt||0,0,o.ry||0,'YXZ')));g.scale(k*.86,k*.86,k*.86);g.translate(x,y,z);m.g.push(g);return m}
 
 // ── 손에 드는 것
 const FISH=c=>c.slice(5);
-export function itemMesh(it){const key=it.k+(it.c?'|'+[...it.c].sort().join():'')+(it.f||'');
+export function itemMesh(it){if(it.k==='batter'){const g=bl('kettle');g.scale.setScalar(.92);return g}if(it.k==='bag'){const G=new T.Group;G.add(bl('bag'));if(it.c.length)G.add(shared('bagc_'+[...it.c].sort().join(),()=>{const m=new Mk();it.c.forEach((c,i)=>{const x=(i-(it.c.length-1)/2)*.075,h=.24;if(c==='oden'){m.cap('#d9a35e',.009,.3,x,h+.1,.02,{rz:-x});for(const q of[.05,.11])m.box('#f0d9a4',.058,.05,.035,x,h+q,.02,{r:.016})}else fishMk(m,x,h+.03,(i%2)*.04-.02,{f:c.slice(5),k:.78,ry:1.35+x*2,tilt:1.45})});return m}));return G}const key=it.k+(it.c?'|'+[...it.c].sort().join():'')+(it.f||'');
   return shared('it_'+key,()=>{const m=new Mk();
     switch(it.k){
       case'batter':m.cyl('#d9dde2',.13,.15,.2,0,.1,0).cyl('#f2f4f6',.135,.135,.02,0,.205,0).cyl('#f3dfae',.115,.115,.012,0,.217,0).cyl('#d9dde2',.022,.035,.17,.18,.15,0,{rz:-.75}).tor('#8a4b2a',.085,.018,-.15,.12,0,{arc:4.2,rz:1.05});break;
@@ -77,9 +79,11 @@ export function itemMesh(it){const key=it.k+(it.c?'|'+[...it.c].sort().join():''
 const STEEL='#c3c9d2',STEEL2='#9aa3b0',WOOD='#8f5f36',WOOD2='#8f5328',TARP='#ef5a2c',TARP2='#c73f1b';
 function cart(m,top=STEEL,skirt=TARP){m.box(skirt,.96,.4,.96,0,.22,0,{r:.04});m.box(TARP2,.97,.04,.97,0,.05,0,{r:.015});m.box(top,1,.07,1,0,.455,0,{r:.022})}
 export const TOP=.49;
+const ARM={picker:['arm_pick',.8],flipper:['arm_flip',.77]};
+export function flipKit(){const g=new T.Group;g.add(shared('flipkit',()=>new Mk().box('#3f6fa6',.2,.2,.2,0,.1,0,{r:.03}).cyl('#ffd23e',.085,.085,.06,0,.23,0).sph('#5fd06a',.018,.05,.1,.105)));const a=bl('arm_flip');a.scale.set(.75,.8,.8);a.position.y=.27;g.add(a);g.userData.arm=a;return g}
 export function stationMesh(t){const g=new T.Group();
-  const base=shared('st_'+t,()=>{const m=new Mk();
-    if(t==='counter'||t.startsWith('deco')){m.box(WOOD2,.94,.4,.94,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?WOOD:'#9c6a42',.245,.07,1,-.375+i*.25,.455,0,{r:.018});for(const x of[-.3,0,.3])m.box('#7c4521',.02,.32,.95,x,.23,0,{r:.005});
+  const base=blx['st_'+t]?bl('st_'+t):shared('st_'+t,()=>{const m=new Mk();
+    if(t.startsWith('deco')){m.g.push(blGeo('st_counter').toNonIndexed());if(0){m.box(WOOD2,.94,.4,.94,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?WOOD:'#9c6a42',.245,.07,1,-.375+i*.25,.455,0,{r:.018});for(const x of[-.3,0,.3])m.box('#7c4521',.02,.32,.95,x,.23,0,{r:.005});}
       if(t==='deco0'){m.box('#6b3d22',.34,.05,.34,.05,.515,0,{r:.02}).box('#6b3d22',.38,.06,.38,.05,.94,0,{r:.025}).tor('#2b2f38',.09,.014,.05,1.03,0);for(const a of[-1,1])for(const b of[-1,1])m.box('#6b3d22',.035,.4,.035,.05+a*.14,.73,b*.14,{r:.01})}
       if(t==='deco1'){m.cyl('#c98b4a',.36,.27,.16,0,.57,.02,{seg:22}).tor('#a8744b',.355,.03,0,.65,.02,{rx:1.57}).cyl('#f4ead6',.33,.33,.02,0,.645,.02,{seg:22});for(let i=0;i<7;i++)fishMk(m,Math.cos(i*2.4)*.15*(i>4?.4:1),.7+(i>4?.09:0)+i*.004,.02+Math.sin(i*2.4)*.13*(i>4?.4:1),{f:i%3?'bean':'custard',ry:i*1.3,k:.9})}
       if(t==='deco2'){for(const[x,z,h,c]of[[-.2,-.16,.42,'#e9dcc0'],[.14,-.2,.36,'#f4ead6'],[-.02,.14,.32,'#e9dcc0']]){m.cap(c,.15,h-.2,x,.49+h/2,z,{s:[1.15,1,1]}).tor('#a8744b',.075,.02,x,.49+h-.03,z,{rx:1.57}).cap(c,.05,.04,x,.5+h+.03,z)}}
@@ -93,16 +97,17 @@ export function stationMesh(t){const g=new T.Group();
     else if(t==='oden'){cart(m);m.box('#8d96a3',.84,.24,.74,0,.6,0,{r:.04}).box('#c3c9d2',.88,.04,.78,0,.72,0,{r:.015}).box('#c98a3d',.76,.02,.66,0,.735,0,{r:.01}).box('#c3c9d2',.03,.05,.66,0,.735,0,{r:.01});for(const[x,z]of[[-.2,.1],[.22,-.12],[.15,.2]])m.cyl('#f5efd9',.085,.085,.05,x,.75,z).cyl('#e7ddb8',.05,.05,.052,x,.751,z)}
     else if(t==='bin'){m.cyl('#4e9a63',.36,.3,.52,0,.28,0,{seg:20}).cyl('#3d7f50',.39,.39,.07,0,.56,0,{seg:20}).cyl('#23392b',.3,.3,.02,0,.595,0).box('#fff3df',.26,.2,.02,0,.32,.335,{rx:-.11,r:.01}).tor('#4e9a63',.05,.014,0,.32,.348)}
     return m});
-  g.add(base);if(t==='deco0'){const l=new Mk().box('#ffd890',.2,.34,.2,.05,.73,0,{r:.05}).mesh(GLOW);g.add(l)}
+  g.add(base);if(ARM[t]){const a=bl(ARM[t][0]);a.position.y=ARM[t][1];a.rotation.y=-.8;g.add(a);g.userData.arm=a}if(t==='warmer'){g.userData.food=new T.Group;g.add(g.userData.food)}if(0&&t==='deco0'){const l=new Mk().box('#ffd890',.2,.34,.2,.05,.73,0,{r:.05}).mesh(GLOW);g.add(l)}
   if(t==='mold'){ // 움직이는 부품
-    g.userData.cav=shared('moldcav',()=>{const m=new Mk();m.box('#1d2027',.9,.03,.74,0,.51,.02,{r:.012});for(const z of[-.16,.2])m.box('#363b46',.72,.012,.31,0,.526,z,{r:.05});return m});g.add(g.userData.cav);
-    const lid=new T.Group();lid.position.set(0,.53,-.36);lid.add(shared('moldlid',()=>{const m=new Mk();m.box('#2b2f38',.92,.07,.74,0,.04,.37,{r:.03}).box('#3b404c',.8,.02,.6,0,.08,.37,{r:.02});fishMk(m,0,.09,.2,{burnt:1,k:1.15});fishMk(m,0,.09,.54,{burnt:1,k:1.15});m.cap('#8a4b2a',.03,.14,0,.05,.8,{rx:1.57});return m}));lid.rotation.x=-1.75;g.add(lid);g.userData.lid=lid;
+    g.userData.cav=bl('moldcav');g.add(g.userData.cav);
+    const lid=new T.Group();lid.position.set(0,.53,-.36);lid.add(bl('moldlid'));lid.rotation.x=-1.75;g.add(lid);g.userData.lid=lid;
     const fl=new Mk();for(let i=0;i<7;i++)fl.cyl(i%2?'#6fc6ff':'#ffb14a',.0,.035,.1,-.3+i*.1,.38,.44,{seg:7});g.userData.fire=fl.mesh(GLOW);g.userData.fire.visible=false;g.add(g.userData.fire);g.userData.food=new T.Group();g.add(g.userData.food)}
   if(t==='oden'){g.userData.sk=[];for(let i=0;i<4;i++){const s=shared('skewer',()=>{const m=new Mk();m.cap('#d9a35e',.011,.42,0,.1,0);for(let j=0;j<3;j++)m.box('#f0d9a4',.09,.055,.05,(j%2)*.014-.007,.02+j*.06,0,{r:.022});return m});s.position.set(-.28+i*.18,.75,-.02+(i%2)*.1);s.rotation.set(-.35,0,.12*(i-1.5));g.add(s);g.userData.sk.push(s)}}
   return g}
+export function warmFood(c){return shared('wf_'+c.join(),()=>{const m=new Mk();c.forEach((f,i)=>fishMk(m,-.31+(i%4)*.205,.56+(i>3?.0:0),i<4?.2:-.13,{f,k:.66,ry:1.4+(i%3)*.12,tilt:.35}));return m})}
 export function moldFood(st,f){if(st==='empty')return null;return shared('mf_'+st+f,()=>{const m=new Mk();for(const z of[-.16,.2]){
-    if(st==='flip2')fishMk(m,0,.55,z,{f,k:1.12});else if(st==='batter'||st==='fill'||st==='a'){fishMk(m,.0,.53,z,{raw:1,k:st==='a'?1.12:.98});if(st==='fill')m.sph(f==='bean'?'#5a2430':'#ffd257',.07,-.01,.57,z,{s:[1.4,.5,.8]})}
-    else fishMk(m,0,.55,z,{f,k:1.12,burnt:st==='burnt'})}return m})}
+    if(st==='flip2')fishMk(m,0,.525,z,{f,k:1.32});else if(st==='batter'||st==='fill'||st==='a'){fishMk(m,.0,.5,z,{raw:1,k:st==='a'?1.3:1.2});if(st==='fill')m.sph(f==='bean'?'#5a2430':'#ffd257',.07,-.01,.57,z,{s:[1.4,.5,.8]})}
+    else fishMk(m,0,.525,z,{f,k:1.32,burnt:st==='burnt'})}return m})}
 
 // ── 캐릭터
 export const SKIN=['#ffdfc4','#f7c9a0','#e8ac7c','#c4865a','#8d5a3a'];
@@ -197,7 +202,7 @@ export function randLook(v){let a=v>>>0;const r=n=>{a=(Math.imul(a,1664525)+1013
 
 export function iconModel(g){
   if(g.startsWith('fish:'))return itemMesh({k:'fish',f:g.slice(5)});if(['bag','batter','bean','custard'].includes(g))return itemMesh({k:g,c:g==='bag'?['fish:bean','fish:bean']:undefined});
-  if(g==='mold'){const m=stationMesh('mold');m.userData.food.add(moldFood('done','bean'));return m}if(g==='counter')return stationMesh('counter');
+  if(g==='mold'){const m=stationMesh('mold');m.userData.food.add(moldFood('done','bean'));return m}if(g==='warmer'){const m=stationMesh(g);m.userData.food.add(warmFood(['bean','bean','custard','bean','bean','custard']));return m}if(['counter','flipper','picker','belt','pourer','filler','packer'].includes(g))return stationMesh(g);if(g==='stool')return bl('stool');if(g.startsWith('size')){const n=+g[4];return shared('ic_'+g,()=>{const m=new Mk();const w=.5+n*.16;for(let i=0;i<5+n*2;i++)m.box(i%2?'#ffd23e':'#e23b22',w/(5+n*2)+.002,.03,.36,-w/2+w/(5+n*2)*(i+.5),.42,0,{r:.008,rx:.25});m.box('#ee6a1f',w,.17,.3,0,.09,0,{r:.02}).box('#d3d8df',w+.02,.025,.32,0,.185,0,{r:.01});for(const x of[-1,1])m.cyl('#c3c9d2',.012,.012,.26,x*(w/2-.02),.3,.1);return m})}
   return shared('ic_'+g,()=>{const m=new Mk();switch(g){
     case'oden':m.cap('#d9a35e',.014,.5,0,.05,0,{rz:-.5});for(let j=0;j<3;j++)m.box('#f0d9a4',.15,.085,.07,(j-1)*.055+.03,.02+(j-1)*.1+.04,0,{r:.035,rz:-.5});break;
     case'coin':for(const[x,y,z]of[[0,0,0],[.02,.05,.01],[-.01,.1,0]])m.cyl('#f5b93b',.17,.17,.04,x,y,z,{seg:26}).cyl('#ffd970',.12,.12,.044,x,y,z,{seg:26});break;

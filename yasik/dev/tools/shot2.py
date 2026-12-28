@@ -7,7 +7,7 @@ try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':W,'height':H},has_touch=True,device_scale_factor=float(sys.argv[3]) if len(sys.argv)>3 else 1).new_page()
   g.on('console',lambda m:None if 'GL Driver' in m.text else print('LOG',m.text[:300]));g.on('pageerror',lambda e:print('ERR',e))
-  g.add_init_script('('+JS+')()');t=time.time();g.goto('http://localhost:8124/');g.wait_for_function('window.__g',timeout=90000);print('load',round(time.time()-t,1))
+  g.add_init_script('('+JS+')()');t=time.time();g.goto('http://localhost:8124/');g.wait_for_function('window.__g',timeout=90000,polling=200);print('load',round(time.time()-t,1))
   def st(n=1,dt=.033): g.evaluate('([n,d])=>__step(n,d)',[n,dt])
   def shot(n): g.wait_for_timeout(500);st(1);g.screenshot(path=f'/tmp/{pre}_{n}.png');print(n)
   st(3);shot('title')

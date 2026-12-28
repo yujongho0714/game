@@ -1,0 +1,344 @@
+# 블렌더(bpy)로 포장마차 물건 만들기 → dist/a/bl.bin + src/bl.json. 좌표는 게임 기준(y가 위)으로 쓰고 여기서 바꿔 줌
+import bpy,bmesh,math,json,numpy as np,random
+from mathutils import Vector,Matrix,Euler
+from mathutils.bvhtree import BVHTree
+random.seed(3)
+KIND=dict(clay=0,woodx=1,woodz=2,woody=3,metal=4,fabric=5,iron=6,gloss=7)
+def srgb(h):h=h.lstrip('#');return [int(h[i:i+2],16)/255 for i in(0,2,4)]
+class M:
+    def __init__(s):s.o=[]
+    def push(s,me,col,kind,mat=None,dec=0,bev=0,seg=2,smooth=True,sub=0,ang=40):
+        ob=bpy.data.objects.new('x',me);bpy.context.collection.objects.link(ob)
+        if mat is not None:me.transform(mat)
+        if bev:
+            m=ob.modifiers.new('b','BEVEL');m.width=bev;m.segments=seg;m.limit_method='ANGLE';m.angle_limit=math.radians(32);m.harden_normals=False
+        if dec:m=ob.modifiers.new('d','DECIMATE');m.ratio=dec
+        if sub:
+            m=ob.modifiers.new('s','SUBSURF');m.levels=sub
+        for p in me.polygons:p.use_smooth=smooth
+        if bev:m=ob.modifiers.new('w','WEIGHTED_NORMAL');m.keep_sharp=False
+        dg=bpy.context.evaluated_depsgraph_get();ev=ob.evaluated_get(dg);e=ev.to_mesh();e.calc_loop_triangles()
+        P=np.array([v.co[:] for v in e.vertices]);N=np.array([c.vector[:] for c in e.corner_normals]);T=np.array([t.loops[:] for t in e.loop_triangles]);L=np.array([l.vertex_index for l in e.loops])
+        c=np.array([a.color[:3] for a in e.color_attributes[0].data]) if e.color_attributes else None
+        pos=P[L[T.ravel()]];nor=N[T.ravel()]
+        colr=np.tile(srgb(col),(len(pos),1)) if col else None
+        if c is not None:cc=c[L[T.ravel()]] if len(c)==len(P) else c[T.ravel()];colr=cc if colr is None else colr*cc
+        s.o.append((pos,nor,colr,np.full(len(pos),KIND[kind])));ev.to_mesh_clear();bpy.data.objects.remove(ob);return s
+    # 게임 좌표 상자
+    def box(s,col,w,h,d,x,y,z,kind='clay',bev=.012,rx=0,ry=0,rz=0,taper=1,jit=0,seg=2):
+        bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+        for v in bm.verts:
+            v.co=Vector((v.co.x*w*(taper if v.co.y>0 else 1),v.co.y*h,v.co.z*d*(taper if v.co.y>0 else 1)))
+            if jit:v.co+=Vector((random.uniform(-jit,jit),random.uniform(-jit,jit),random.uniform(-jit,jit)))
+        me=bpy.data.meshes.new('b');bm.to_mesh(me);bm.free()
+        return s.push(me,col,kind,Matrix.Translation((x,y,z))@Euler((rx,ry,rz)).to_matrix().to_4x4(),0,bev,seg)
+    # 돌려 만드는 그릇: [(반지름,높이)...]
+    def lathe(s,col,prof,x=0,y=0,z=0,kind='metal',n=36,rx=0,ry=0,rz=0,sc=(1,1,1),ang=50):
+        if prof[0][0]<1e-5 and prof[0][1]>prof[-1][1]:prof=prof[::-1]
+        bm=bmesh.new();rings=[]
+        for r,h in prof:
+            rings.append([bm.verts.new((r*math.cos(2*math.pi*i/n),h,r*math.sin(2*math.pi*i/n))) for i in range(n)] if r>1e-5 else [bm.verts.new((0,h,0))])
+        for a,b in zip(rings,rings[1:]):
+            for i in range(n):
+                j=(i+1)%n
+                try:
+                    if len(a)==1:bm.faces.new((a[0],b[i],b[j]))
+                    elif len(b)==1:bm.faces.new((a[i],b[0],a[j]))
+                    else:bm.faces.new((a[i],b[i],b[j],a[j]))
+                except ValueError:pass
+        for e in bm.edges:
+            pass
+        bm.normal_update();me=bpy.data.meshes.new('l');bm.to_mesh(me);bm.free();me.update()
+        return s.push(me,col,kind,Matrix.Translation((x,y,z))@Euler((rx,ry,rz)).to_matrix().to_4x4()@Matrix.Diagonal((*sc,1)))
+    def ball(s,col,r,x,y,z,kind='clay',sc=(1,1,1),noise=0,sub=3,seed=0,rz=0):
+        bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=r)
+        if noise:
+            from mathutils import noise as nz
+            for v in bm.verts:v.co*=1+noise*nz.noise(v.co*(7/r*.12)+Vector((seed*3.1,seed,0)))
+        me=bpy.data.meshes.new('s');bm.to_mesh(me);bm.free()
+        return s.push(me,col,kind,Matrix.Translation((x,y,z))@Matrix.Rotation(rz,4,'Z')@Matrix.Diagonal((*sc,1)))
+    def tube(s,col,pts,r,kind='metal',n=10,cap=True):
+        cu=bpy.data.curves.new('c','CURVE');cu.dimensions='3D';cu.bevel_depth=r;cu.bevel_resolution=3;cu.use_fill_caps=cap;cu.resolution_u=8
+        sp=cu.splines.new('NURBS');sp.points.add(len(pts)-1)
+        for p,q in zip(sp.points,pts):p.co=(*q,1)
+        sp.use_endpoint_u=True;sp.order_u=min(4,len(pts))
+        ob=bpy.data.objects.new('t',cu);bpy.context.collection.objects.link(ob);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(ob.evaluated_get(dg));bpy.data.objects.remove(ob);return s.push(me,col,kind)
+    def grid(s,col,X,Y,Z,C,kind,mask=None,dec=0,flip=False):
+        ny,nx=X.shape;idx=-np.ones(X.shape,int);ok=np.ones(X.shape,bool) if mask is None else mask;idx[ok]=np.arange(ok.sum());V=np.stack([X[ok],Y[ok],Z[ok]],1);F=[]
+        for j in range(ny-1):
+            for i in range(nx-1):
+                q=[idx[j,i],idx[j,i+1],idx[j+1,i+1],idx[j+1,i]];q=[a for a in q if a>=0]
+                if len(q)>2:F.append(q[::-1] if flip else q)
+        me=bpy.data.meshes.new('g');me.from_pydata(V.tolist(),[],F);me.update()
+        if C is not None:
+            a=me.color_attributes.new('c','FLOAT_COLOR','POINT');c=C[ok];
+            for i,d in enumerate(a.data):d.color=(*c[i],1)
+        return s.push(me,col,kind,None,dec)
+    def done(s,ao=.34,floor=True,strength=.72):
+        p=np.concatenate([a[0] for a in s.o]);n=np.concatenate([a[1] for a in s.o]);c=np.concatenate([a[2] for a in s.o]).astype(float);k=np.concatenate([a[3] for a in s.o])
+        key=np.round(np.concatenate([p*5000,n*60],1)).astype(int);u,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel()
+        if ao:
+            V=[Vector(v) for v in p];T=[(i,i+1,i+2) for i in range(0,len(p),3)]
+            if floor:b=len(V);V+=[Vector(v) for v in[(-3,-.002,-3),(3,-.002,-3),(3,-.002,3),(-3,-.002,3)]];T+=[(b,b+1,b+2),(b,b+2,b+3)]
+            bv=BVHTree.FromPolygons(V,T,epsilon=0);R=[]
+            g=math.pi*(3-5**.5)
+            for i in range(28):r=math.sqrt((i+.5)/28);R.append((r*math.cos(i*g),r*math.sin(i*g),math.sqrt(1-r*r)))
+            A=np.ones(len(ix))
+            for q,i in enumerate(ix):
+                N=Vector(n[i]).normalized();t=N.orthogonal().normalized();b=N.cross(t);o=Vector(p[i])+N*.004;h=0
+                for x,y,z in R:
+                    d=bv.ray_cast(o,t*x+b*y+N*z,ao)[3]
+                    if d is not None:h+=1-d/ao*.7
+                A[q]=1-h/28
+            c=c*(1-strength+strength*np.clip(A,0,1)[inv])[:,None]
+        return p[ix],n[ix],c[ix],k[ix],inv.reshape(-1,3)
+OUT={}
+def save(name,m,**kw):OUT[name]=m.done(**kw);print(name,len(OUT[name][0]),'verts',len(OUT[name][4]),'tris',flush=True)
+W1=['#9c6a42','#8f5f36','#a67549','#87592f'];STL,STD='#c3c9d2','#9aa3b0'
+# ── 붕어 모양 높이판(진짜 틀에서 나온 것처럼: 테두리 날개, 비늘, 눈, 꼬리 주름)
+def fishfield(nx,ny,L=.6,H=.36):
+    x=np.linspace(-L/2,L/2,nx);y=np.linspace(-H/2,H/2,ny);X,Y=np.meshgrid(x,y)
+    bx=np.clip((X+.235)/.40,0,1);up=.128*np.sin(np.pi*np.clip(bx,0,1)**.62)**.62+.014;lo=.118*np.sin(np.pi*np.clip(bx,0,1)**.6)**.62+.014
+    body=np.where(Y>0,up-Y,lo+Y);body=np.where((X<-.235)|(X>.165),-1,body)
+    d1=body/.14
+    t=(X-.12)/.155;fan=.03+.115*np.clip(t,0,1)**1.15;notch=.05*np.clip(1-np.abs(Y)/.05,0,1)
+    tail=np.where((t>0)&(t<1.0-notch/.155),(fan-np.abs(Y))/.085,-1)
+    fin=(.052-np.hypot((X+.015)/1.35,(Y-.135)/.75))/.06;fin2=(.036-np.hypot((X-.02)/1.2,(Y+.128)/.8))/.055
+    d=np.maximum.reduce([d1,tail*.75,fin*.6,fin2*.6])
+    h=np.sqrt(np.clip(d,0,1))**.9
+    rel=np.zeros_like(X);R=.043
+    for r in range(-4,5):
+        for c in range(0,7):
+            cx=-.075+c*.036+(r%2)*.018;cy=r*.031
+            q=np.hypot(X-cx,Y-cy);ring=np.exp(-((q-R*.62)/.0055)**2)*(X>cx-.004)*np.clip((.0-(np.abs(Y-cy)-.030))/.012,0,1);rel=np.maximum(rel,ring*((X>-.07)&(X<.135)))
+    gill=np.exp(-((np.hypot(X+.21,(Y)*.8)-.105)/.0075)**2)*(np.abs(Y)<.095)*(X>-.16)
+    eye=np.clip(1-np.hypot(X+.158,Y-.036)/.019,0,1)**.5;er=np.exp(-((np.hypot(X+.158,Y-.036)-.027)/.005)**2)
+    mouth=np.exp(-((Y+.012+(X+.2)*.35)/.005)**2)*(X<-.195)
+    ribs=np.clip(np.sin((np.arctan2(Y,X-.07))*26)*.5+.5,0,1)**2*(X>.175)*(tail>0);fr=np.clip(np.sin((X+.01)*230)*.5+.5,0,1)*((fin>0)&(Y>up-.012))
+    det=np.clip(rel*.9+gill+eye*1.3+er*.6+ribs*.8+fr*.7-mouth,-1,1.4)*np.clip(d*6,0,1)
+    return X,Y,d,h,det
+def fish(m,scale=1):
+    X,Y,d,h,det=fishfield(200,124);ms=d>-.02
+    # 가장자리 점을 테두리로 당김
+    Z=.012+.058*h+.0085*det
+    tone=np.clip(.62-.30*h-.55*np.clip(det,0,1)+.42*np.clip(-(h-.25)*2,0,.5),0,1);tone=np.where(d<.10,.42,tone);C=np.repeat(tone[...,None],3,2)
+    m.grid(None,X,Z,-Y,C,'gloss',ms,dec=.045);m.grid(None,X,-Z,-Y,C,'gloss',ms,dec=.014,flip=True)
+    # 바삭한 날개
+    from scipy.ndimage import binary_dilation
+    ms2=binary_dilation(ms,iterations=4);C2=np.full(X.shape+(3,),.30)
+    m.grid(None,X,np.full(X.shape,.007),-Y,C2,'gloss',ms2,dec=.012);m.grid(None,X,np.full(X.shape,-.007),-Y,C2,'gloss',ms2,dec=.012,flip=True)
+f=M();fish(f);save('fish',f,ao=0)
+# ── 붕어빵 틀: 진짜 물고기 홈이 파인 무쇠판
+def plate(m,sgn,y0,zc,nx=120,ny=100,w=.9,dz=.74):
+    x=np.linspace(-w/2,w/2,nx);z=np.linspace(-dz/2,dz/2,ny);Xg,Zg=np.meshgrid(x,z);H=np.zeros_like(Xg);D=np.zeros_like(Xg)
+    from scipy.interpolate import RegularGridInterpolator as RI
+    X,Y,d,h,det=fishfield(150,92)
+    k=1.16
+    for cz in(-.18,.18):
+        fn=RI((Y[:,0],X[0]),h*.05-.006*det,bounds_error=False,fill_value=0);fd=RI((Y[:,0],X[0]),d,bounds_error=False,fill_value=-1)
+        q=np.stack([-(Zg-cz)/k,Xg/k],-1);H+=fn(q);D=np.maximum(D,fd(q))
+    E=np.minimum(np.minimum(Xg+w/2,w/2-Xg),np.minimum(Zg+dz/2,dz/2-Zg));edge=np.clip(1-E/.02,0,1)**2*.02;lip=np.exp(-((D-.0)/.05)**2)*.006*(D>-.5)
+    Yg=y0+sgn*(-H*1.0+lip-edge) if sgn>0 else y0+H*1.0+lip-edge
+    sh=np.clip(.62+.5*lip/.006-.9*H/.05*(sgn>0),.5,1.2);C=np.repeat(sh[...,None],3,2);m.grid('#4a4f5a',Xg,Yg,Zg+zc,C,'iron',flip=sgn>0,dec=.22)
+mold=M()
+mold.box('#4b515d',.94,.27,.9,0,.265,0,'iron',.03).box('#343842',.98,.05,.94,0,.405,0,'iron',.014)
+for x in(-.38,.38):
+    for z in(-.36,.36):mold.lathe('#2d3038',[(0,0),(.05,0),(.05,.02),(.035,.03),(.032,.15),(0,.15)],x,0,z,'iron',14)
+for i in range(6):mold.box('#22252c',.075,.012,.02,-.29+i*.085,.33,.452,'iron',.004)
+for x in(-.26,-.06):mold.lathe('#d9402a',[(0,.04),(.026,.04),(.042,.032),(.046,0),(.05,-.006),(0,-.006)],x,.225,.455,'gloss',22,rx=math.pi/2).box('#fff3df',.01,.034,.008,x,.225,.498,'clay',.002)
+mold.box('#3a6ea8',.2,.1,.018,.24,.225,.455,'metal',.01).box('#e8ecf2',.14,.05,.012,.24,.228,.466,'clay',.006)
+for x in(-.2,.2):mold.lathe(STL,[(.03,-.02),(.034,0),(.03,.035),(.024,.04)],x,.47,.40,'metal',16,rx=1.45).lathe('#8a4b2a',[(0,0),(.022,0),(.03,.02),(.034,.09),(.028,.16),(.033,.2),(.026,.225),(0,.23)],x,.475,.435,'woody',18,rx=1.45)
+mold.box('#2b2f38',.93,.03,.77,0,.442,.02,'iron',.01)
+def rim(m,y,h,zc,col='#2b2f38'):
+    for sx in(-1,1):m.box(col,.03,h,.77,sx*.455,y,zc,'iron',.01)
+    for sz in(-1,1):m.box(col,.93,h,.03,0,y,zc+sz*.375,'iron',.01)
+rim(mold,.475,.075,.02);save('st_mold',mold)
+c=M();plate(c,1,.512,.02);save('moldcav',c,ao=.12,floor=False,strength=.5)
+l=M();l.box('#3a3f4a',.92,.035,.76,0,.082,.37,'iron',.014);rim(l,.045,.08,.37,'#3a3f4a');plate(l,-1,.012,.37);l.lathe('#8a4b2a',[(0,0),(.024,0),(.032,.03),(.035,.1),(.028,.16),(.034,.2),(0,.215)],0,.035,.74,'woody',18,rx=1.5).lathe(STL,[(.036,-.03),(.04,0),(.036,.02)],0,.035,.735,'metal',16,rx=1.5)
+for x in(-.33,.33):l.lathe(STD,[(0,-.05),(.022,-.05),(.022,.05),(0,.05)],x,.02,.0,'metal',14,rz=math.pi/2)
+save('moldlid',l,ao=.12,floor=False)
+# ── 나무 조리대
+def counter(m,top=True):
+    for i in range(4):m.box(W1[(i*3+1)%4],.243,.066+random.uniform(-.004,.004),1.0,-.375+i*.25,.455+random.uniform(-.004,.004),0,'woodz',.012,jit=.0025)
+    m.box('#6b4426',.96,.05,.05,0,.40,.455,'woodx',.01).box('#6b4426',.96,.05,.05,0,.40,-.455,'woodx',.01)
+    for sx in(-1,1):
+        for sz in(-1,1):m.box('#74492a',.085,.42,.085,sx*.44,.21,sz*.44,'woody',.014)
+    for i in range(5):
+        a=-.352+i*.176
+        for s_ in(-1,1):m.box(W1[(i+(s_>0))%4],.166,.31,.026,a,.225,s_*.445,'woody',.008,jit=.002);m.box(W1[(i+2+(s_>0))%4],.026,.31,.166,s_*.445,.225,a,'woody',.008,jit=.002)
+    m.box('#6b4426',.9,.04,.9,0,.055,0,'woodx',.008);return m
+random.seed(5);save('st_counter',counter(M()))
+# ── 손님 창구: 천을 덮은 상
+random.seed(9);s=counter(M());nx,nz=34,60;u=np.linspace(-.41,.41,nx);v=np.linspace(0,1,nz);U,Vv=np.meshgrid(u,v)
+Lz=.56+.5+.56;q=Vv*(1.06+.30*2);zf=np.clip(q-.30,0,1.06)-.53;hang_f=np.clip(q-1.36,0,.3);hang_b=np.clip(.30-q,0,.3)
+wav=np.sin(U*27)*.012;Zc=zf+np.where(hang_f>0,.012+wav*hang_f/.3+hang_f*.06,0)-np.where(hang_b>0,.012+wav*hang_b/.3+hang_b*.06,0);Yc=.496-hang_f-hang_b-.012*np.clip((np.abs(zf)-.49)/.04,0,1)+.0025*np.sin(U*40+zf*9)
+sc=.5-.0*U;Yc-=(hang_f>0)*np.abs(np.sin(U*math.pi/.205+math.pi/2))*0
+st_=(np.floor((U+.41)/.137).astype(int)%2==0);red=np.array(srgb('#e8472f'));cr=np.array(srgb('#f7ead0'));top_=(hang_f+hang_b)<.012;border=(np.abs(U)>.36)|(np.abs(zf)>.46)
+C=np.where(top_[...,None],np.where(border[...,None],red*.96,cr),np.where(st_[...,None],red,cr));s.grid(None,U,Yc,Zc,C,'fabric',flip=True)
+s.box('#c58a4e',.4,.022,.3,0,.512,.12,'woodx',.01).box('#a06a38',.34,.006,.24,0,.524,.12,'woodx',.003)
+s.box('#fff8e8',.17,.12,.012,.24,.56,-.25,'clay',.004,rx=-.28).box('#e8472f',.13,.02,.004,.24,.585,-.236,'clay',.001,rx=-.28).box('#8f5f36',.13,.012,.004,.24,.552,-.245,'clay',.001,rx=-.28);save('st_serve',s)
+# ── 쇠 상판 조리대
+def steel(m):
+    m.box('#cfd5de',1.0,.045,1.0,0,.468,0,'metal',.014).box('#aab2bf',.94,.03,.94,0,.435,0,'metal',.006)
+    for sx in(-1,1):
+        for sz in(-1,1):m.lathe(STD,[(0,0),(.034,0),(.034,.03),(.026,.035),(.026,.43),(0,.43)],sx*.43,0,sz*.43,'metal',14)
+    nx,ny=60,8
+    for a in range(4):
+        t=np.linspace(-.44,.44,nx);h=np.linspace(0,1,ny);T,Hh=np.meshgrid(t,h);w=np.sin(T*38+a)*.018*(.35+Hh)+np.sin(T*15+a*2)*.012*Hh;Y=.425-Hh*.35;out=.44+w+.012*Hh
+        X,Z=[(T,out),(out,-T),(-T,-out),(-out,T)][a];col=np.where((np.floor((T+.44)/.11).astype(int)%2==0)[...,None],np.array(srgb('#ef5a2c')),np.array(srgb('#f7e6c6')));m.grid(None,X,Y,Z,col,'fabric',flip=True)
+    return m
+pot=steel(M());pot.lathe('#dfe4ea',[(0,.49),(.27,.49),(.31,.50),(.335,.53),(.345,.70),(.375,.715),(.383,.728),(.375,.74),(.35,.735),(.328,.72),(.318,.66)],kind='metal',n=44)
+r=np.linspace(0,.325,16);a=np.linspace(0,2*np.pi,49);R_,A_=np.meshgrid(r,a);Yb=.692+.007*np.sin(R_*70-A_*2)*np.clip(1-R_/.32,0,1)+.006*np.clip((R_-.3)/.03,0,1);pot.grid('#f6e3b2',R_*np.cos(A_),Yb,R_*np.sin(A_),None,'gloss',flip=True)
+for sx in(-1,1):pot.tube(STD,[(sx*.34,.64,-.075),(sx*.41,.645,-.07),(sx*.425,.645,0),(sx*.41,.645,.07),(sx*.34,.64,.075)],.014)
+pot.tube(STL,[(.06,.69,.05),(.1,.75,.03),(.17,.9,-.03),(.21,.985,-.06),(.225,1.0,-.075)],.013).lathe('#8a4b2a',[(0,0),(.016,.0),(.022,.03),(.02,.12),(0,.13)],.205,.955,-.055,'woody',12,rz=-.38,rx=-.25);save('st_batter',pot)
+def bowl(cols,name,cust):
+    m=steel(M());m.lathe('#dfe4ea',[(0,.49),(.17,.49),(.19,.50),(.29,.57),(.355,.66),(.375,.668),(.38,.68),(.37,.69),(.345,.676),(.30,.62)],kind='metal',n=44)
+    m.ball(cols[0],.325,0,.635,0,'gloss',(1,.46,1),.12,4,1)
+    rng=random.Random(4)
+    if not cust:
+        for i in range(70):
+            a=i*2.39996;rr=.30*math.sqrt((i+.5)/70);y=.635+.15*math.sqrt(max(0,1-(rr/.33)**2));m.ball(cols[1+i%2],rng.uniform(.026,.036),rr*math.cos(a),y,rr*math.sin(a),'gloss',(1.25,.85,.9),0,2,i,rng.uniform(-.5,.5))
+    else:
+        for i in range(3):
+            t=np.linspace(0,1,1)
+        pts=[(math.cos(t*2.3*2*math.pi)*.2*(1-t)+.0,.755+.12*t,math.sin(t*2.3*2*math.pi)*.2*(1-t)) for t in np.linspace(0,1,40)];m.tube(cols[1],pts,.048,'gloss')
+    m.tube('#a86f3c',[(.08,.70,.06),(.16,.78,.08),(.27,.93,.12),(.33,1.0,.14)],.019,'woody').ball('#a86f3c',.055,.075,.70,.055,'woody',(1,.6,.8));save(name,m)
+bowl(['#5a2430','#6e2f3c','#7f3a49'],'st_bean',0);bowl(['#f7c948','#ffdf78','#ffe693'],'st_custard',1)
+# ── 종이봉투
+def bagmesh(m,x,y,z,w=.3,h=.25,d=.15,open_=True,ry=0,seed=0,lay=False):
+    nx=48;ny=14;t=np.linspace(0,1,nx);v=np.linspace(0,1,ny);T,Vv=np.meshgrid(t,v);per=2*(w+d);q=T*per
+    def pt(q):
+        X=np.where(q<w,-w/2+q,np.where(q<w+d,w/2,np.where(q<2*w+d,w/2-(q-w-d),-w/2)));Z=np.where(q<w,d/2,np.where(q<w+d,d/2-(q-w),np.where(q<2*w+d,-d/2,-d/2+(q-2*w-d))));return X,Z
+    X,Z=pt(q);rng=np.random.default_rng(seed)
+    side=((q>w)&(q<w+d))|(q>2*w+d);mid=np.where(q<2*w,np.abs(q-w-d/2),np.abs(q-2*w-1.5*d));pinch=side*np.clip(1-mid/(d/2),0,1)*.35*Vv
+    X=X*(1+.03*Vv)-np.sign(X)*pinch*d*.5;Y=h*Vv+(np.where(np.abs(np.mod(q/.022,1)-.5)>.25,.007,0))*(Vv>.99);n=np.sin(X*31+Vv*9+seed)*.0035+np.sin(X*63-Vv*21)*.002;Z=Z*(1+.12*Vv*(1-Vv))+n*np.clip(Vv*3,0,1)
+    if lay:Y,Z=.03+(Z+d/2)*.25,h/2-Y
+    ca,sa=math.cos(ry),math.sin(ry);X,Z=X*ca+Z*sa,-X*sa+Z*ca
+    cream=np.array(srgb('#f3e4c4'));redc=np.array(srgb('#e2492f'));band=(np.abs(Vv-.42)<.13);dots=(np.hypot((np.mod(q/.05,1)-.5),(Vv-.42)*5)<.32);C=np.where(band[...,None],redc,cream);C=np.where((band&dots)[...,None],cream,C)
+    m.grid(None,X+x,Y+y,Z+z,C,'fabric')
+    if not lay:m.grid(None,X*.985+x,Y+y,Z*.985+z,np.broadcast_to(cream*.8,X.shape+(3,)),'fabric',flip=True)
+    if not lay:m.box('#e6d3ad',w*.97,.008,d*.95,x,y+.006,z,'fabric',.002,ry=ry)
+    return m
+b=counter(M());b.box('#7a4c2b',.76,.05,.62,0,.505,0,'woodx',.014)
+for sx in(-1,1):b.box('#8f5f36',.03,.09,.62,sx*.375,.54,0,'woodz',.008);b.box('#8f5f36',.76,.09,.03,0,.54,sx*.305,'woodx',.008)
+for i in range(5):bagmesh(b,random.uniform(-.015,.015),.525+i*.03,random.uniform(-.02,.02),.34,.42,.12,lay=True,ry=random.uniform(-.07,.07),seed=i)
+bagmesh(b,.0,.70,.0,.28,.25,.14,ry=.25,seed=7);save('st_bag',b)
+it=M();bagmesh(it,0,0,0,.32,.25,.17,seed=2);save('bag',it,ao=.2,floor=False)
+# ── 쓰레기통
+t=M();P=[(0,.02),(.27,.02),(.285,.03),(.30,.14),(.312,.145),(.314,.165),(.304,.17),(.335,.40),(.347,.405),(.35,.425),(.34,.43),(.355,.55),(.385,.555),(.39,.575),(.38,.59),(.345,.585),(.33,.5),(.29,.1),(0,.09)]
+t.lathe('#43905a',P,kind='clay',n=44)
+for sx in(-1,1):t.lathe('#c9ced6',[(0,-.02),(.026,-.02),(.026,.02),(0,.02)],sx*.372,.52,0,'metal',14,rz=math.pi/2)
+t.tube('#c9ced6',[(-.385,.52,0),(-.40,.60,.12),(-.28,.60,.36),(0,.58,.44),(.28,.60,.36),(.40,.60,.12),(.385,.52,0)],.011)
+for i in range(5):t.ball(['#f3e4c4','#e9dcc0','#d8c6a0'][i%3],.085,math.cos(i*2.4)*.15,.36+.02*i,math.sin(i*2.4)*.14,'fabric',(1.1,.8,1),.5,3,i)
+save('st_bin',t)
+# ── 어묵 통
+o=steel(M());o.box('#c9d0d9',.86,.03,.76,0,.505,0,'metal',.01)
+for sx in(-1,1):o.box('#d6dce4',.03,.24,.76,sx*.415,.61,0,'metal',.01);o.box('#d6dce4',.86,.24,.03,0,.61,sx*.365,'metal',.01)
+o.box('#b9c1cc',.02,.2,.7,0,.6,0,'metal',.004).box('#c48a3e',.8,.02,.7,0,.695,0,'gloss',.003)
+for x,z,q in[(-.24,.17,0),(.26,-.18,1),(.17,.2,2)]:o.lathe('#f3ecd2',[(0,.03),(.075,.03),(.088,.02),(.088,-.02),(0,-.02)],x,.71,z,'gloss',24).lathe('#ddd0a4',[(0,.033),(.045,.033),(.045,.02)],x,.71,z,'gloss',18)
+for x,z in[(-.1,-.22),(.32,.05)]:o.box('#3f5a3a',.12,.012,.09,x,.712,z,'gloss',.004,ry=x*4)
+save('st_oden',o)
+# ── 플라스틱 의자
+s=M();s.box('#e0382a',.46,.045,.46,0,.43,0,'clay',.02,seg=3).box('#c22a1e',.4,.035,.4,0,.395,0,'clay',.01).lathe('#7d1710',[(0,.002),(.055,.002),(.06,0)],0,.4535,0,'clay',24)
+for sx in(-1,1):
+    for sz in(-1,1):s.box('#e0382a',.095,.40,.095,sx*.195,.2,sz*.195,'clay',.018,rx=sz*-.1,rz=sx*.1,taper=.82)
+for k_ in range(4):
+    a=k_*math.pi/2;s.box('#d23226',.32,.05,.028,math.sin(a)*.215,.2,math.cos(a)*.215,'clay',.01,ry=a)
+save('stool',s)
+# ── 등불, 반죽 주전자
+g=counter(M());g.box('#5a371d',.3,.035,.3,.05,.508,0,'woodx',.01).box('#5a371d',.34,.03,.34,.05,.905,0,'woodx',.012,taper=.7).box('#5a371d',.2,.04,.2,.05,.935,0,'woodx',.012,taper=.6)
+for sx in(-1,1):
+    for sz in(-1,1):g.box('#6b4426',.03,.4,.03,.05+sx*.125,.71,sz*.125,'woody',.006)
+g.box('#6b4426',.26,.02,.02,.05,.71,.128,'woodx',.004).box('#6b4426',.26,.02,.02,.05,.71,-.128,'woodx',.004).tube('#2b2f38',[(-.03,.95,0),(-.04,1.02,0),(.05,1.08,0),(.14,1.02,0),(.13,.95,0)],.01,'iron');save('st_deco0',g)
+k_=M();k_.lathe('#e3e8ee',[(0,.0),(.12,.0),(.145,.012),(.155,.05),(.145,.13),(.118,.19),(.112,.205),(.122,.212),(.12,.22),(.105,.215),(.10,.19)],kind='metal',n=36).lathe('#f6e3b2',[(0,.202),(.06,.2),(.102,.196)],kind='gloss',n=30)
+k_.tube('#d5dbe3',[(.12,.08,0),(.18,.10,0),(.215,.16,0),(.25,.225,0),(.28,.235,0)],.021).tube('#8a4b2a',[(-.11,.19,0),(-.17,.25,0),(-.1,.34,0),(0,.36,0),(.1,.34,0),(.15,.25,0),(.11,.19,0)],.013,'woody');save('kettle',k_,ao=.16,floor=False)
+
+# ══ 진짜 붕어빵 포장마차(주황 철판 손수레 · 은색 파이프 · 노랑 빨강 물결 차양 · 초록 천막과 투명 비닐)
+OR,OR2,SV='#ee6a1f','#c94f12','#c3c9d2'
+def cart(m):
+    m.box('#d3d8df',1.0,.04,1.0,0,.47,0,'metal',.012).box('#aab2bf',.985,.03,.985,0,.44,0,'metal',.006)
+    m.box(OR,.965,.36,.965,0,.255,0,'clay',.016)
+    for k in range(4):
+        a=k*math.pi/2;sx,cx=math.sin(a),math.cos(a)
+        m.box(OR2,.80,.24,.012,sx*.484,.265,cx*.484,'clay',.005,ry=a).box('#f57c30',.75,.19,.012,sx*.489,.265,cx*.489,'clay',.005,ry=a)
+        for t in(-.43,.43):
+            for h in(.12,.39):m.lathe('#e8ebef',[(0,0),(.012,0),(.009,.007),(0,.009)][::-1],sx*.484+cx*t,h,cx*.484-sx*t,'metal',8,rx=math.pi/2*0+math.pi/2,ry=0) if k in(0,) else None
+    m.box('#3a3f4a',.93,.06,.93,0,.05,0,'iron',.01);return m
+random.seed(5);save('st_counter',cart(M()))
+s=cart(M())
+nx,nz=34,60;u=np.linspace(-.41,.41,nx);v=np.linspace(0,1,nz);U,Vv=np.meshgrid(u,v);q=Vv*(1.06+.22*2);zf=np.clip(q-.22,0,1.06)-.53;hf=np.clip(q-1.28,0,.22);hb=np.clip(.22-q,0,.22);wav=np.sin(U*27)*.012
+Zc=zf+np.where(hf>0,.012+wav*hf/.22+hf*.05,0)-np.where(hb>0,.012+wav*hb/.22+hb*.05,0);Yc=.503-hf-hb-.012*np.clip((np.abs(zf)-.49)/.04,0,1)+.002*np.sin(U*40+zf*9)
+red=np.array(srgb('#e23b22'));ye=np.array(srgb('#ffd23e'));top_=(hf+hb)<.012;st_=(np.floor((U+.41)/.137).astype(int)%2==0);bd=(np.abs(U)>.36)|(np.abs(zf)>.46)
+s.grid(None,U,Yc,Zc,np.where(top_[...,None],np.where(bd[...,None],red,ye),np.where(st_[...,None],red,ye)),'fabric',flip=True)
+s.box('#d3d8df',.44,.02,.32,0,.518,.12,'metal',.009).box('#b4bcc8',.39,.006,.27,0,.529,.12,'metal',.002)
+s.box('#fff8e8',.17,.12,.012,.24,.57,-.25,'clay',.004,rx=-.28).box('#e2492f',.13,.02,.004,.24,.595,-.236,'clay',.001,rx=-.28).box('#8f5f36',.13,.012,.004,.24,.562,-.245,'clay',.001,rx=-.28);save('st_serve',s)
+random.seed(4);b=cart(M());b.box('#4d6fa8',.76,.03,.62,0,.50,0,'clay',.01)
+for sx in(-1,1):b.box('#5c82c2',.03,.10,.62,sx*.375,.54,0,'clay',.01);b.box('#5c82c2',.76,.10,.03,0,.54,sx*.305,'clay',.01)
+for i in range(5):bagmesh(b,random.uniform(-.015,.015),.52+i*.03,random.uniform(-.02,.02),.34,.42,.12,lay=True,ry=random.uniform(-.07,.07),seed=i)
+bagmesh(b,.0,.695,.0,.28,.25,.14,ry=.25,seed=7);save('st_bag',b)
+# 손전등 대신 알전구 등(모서리 장식)
+g=cart(M());g.box('#2f7d4a',.36,.30,.30,.02,.64,0,'clay',.03).box('#f0f3f6',.38,.07,.32,.02,.82,0,'clay',.025).tube('#e8ebef',[(-.12,.84,0),(-.12,.94,0),(.16,.94,0),(.16,.84,0)],.012).box('#fff3df',.2,.1,.01,.02,.65,.153,'clay',.004);save('st_deco0',g)
+# 바퀴: 고무 타이어 + 파란 휠
+w=M();w.lathe('#23262d',[(.20,-.05),(.27,-.055),(.30,-.03),(.305,0),(.30,.03),(.27,.055),(.20,.05)],kind='fabric',n=36,rz=math.pi/2);w.lathe('#1f6fb8',[(0,-.035),(.05,-.05),(.07,-.02),(.17,-.015),(.205,-.045),(.205,.045),(.17,.015),(.07,.02),(.05,.05),(0,.035)],kind='clay',n=30,rz=math.pi/2)
+for i in range(6):
+    a=i*math.pi/3
+    for sx in(-1,1):w.box('#1a5a96',.02,.10,.03,sx*.02,math.cos(a)*.12,math.sin(a)*.12,'clay',.006,rx=a)
+save('wheel',w,ao=.12,floor=False)
+# 가스통, 아이스박스
+g=M();g.lathe('#8d95a1',[(0,0),(.17,0),(.19,.02),(.20,.05),(.21,.10),(.212,.55),(.20,.64),(.15,.70),(.06,.725),(0,.73)],kind='metal',n=32).lathe('#e8ebef',[(.213,.30),(.214,.30),(.214,.42),(.213,.42)],kind='clay',n=32)
+for i in range(3):a=i*2.1;g.box('#767e8b',.02,.12,.05,math.sin(a)*.12,.77,math.cos(a)*.12,'metal',.006,ry=a)
+g.lathe('#767e8b',[(.115,.82),(.125,.80),(.135,.82),(.125,.84)],kind='metal',n=24).lathe('#c9a13b',[(0,.73),(.035,.73),(.03,.80),(0,.81)][::1],kind='metal',n=12).box('#d9402a',.1,.03,.03,.02,.82,0,'clay',.01).tube('#e0672a',[(.05,.77,0),(.22,.75,.05),(.30,.45,.12),(.28,.08,.2),(.5,.02,.3)],.013,'clay');save('gas',g)
+# ── 자동화 기계
+def base2(m,c='#3f6fa6',c2='#2f5683'):
+    m.box(c,.94,.38,.94,0,.215,0,'clay',.035).box('#d3d8df',.98,.04,.98,0,.42,0,'metal',.014).box(c2,.7,.16,.014,0,.24,.472,'clay',.006)
+    for x,cc in[(-.2,'#ffd23e'),(-.1,'#5fd06a')]:m.ball(cc,.022,x,.24,.482,'gloss',(1,1,.6),0,2)
+    for x in(-.38,.38):
+        for z in(-.38,.38):m.lathe('#23262d',[(0,0),(.06,0),(.06,.03),(0,.03)],x,0,z,'iron',14)
+    return m
+# 보온 진열대: 노란 불빛 유리장
+w=base2(M(),'#d9402a','#a92c1a');w.box('#3a3f4a',.86,.03,.7,0,.455,0,'iron',.008)
+for sx in(-1,1):
+    for z in(-.36,.36):w.box('#d3d8df',.035,.42 if z<0 else .10,.035,sx*.42,.66 if z<0 else .50,z,'metal',.008)
+w.box('#d3d8df',.92,.05,.24,0,.885,-.29,'metal',.018).box('#ffd23e',.80,.09,.02,0,.835,-.16,'clay',.008).box('#e8ebef',.86,.012,.012,0,.5,.40,'metal',.003)
+for i in range(9):w.lathe('#c3c9d2',[(0,-.33),(.008,-.33),(.008,.33),(0,.33)],-.36+i*.09,.485,0,'metal',8,rx=math.pi/2)
+save('st_warmer',w)
+# 자동 뒤집개: 기둥 + 회전 팔
+f=base2(M());f.lathe('#c3c9d2',[(0,.44),(.16,.44),(.17,.46),(.12,.5),(.09,.52),(.09,.74),(.0,.75)],kind='metal',n=28).lathe('#ffd23e',[(0,.70),(.14,.70),(.16,.72),(.16,.80),(.13,.83),(0,.83)],kind='clay',n=28);save('st_flipper',f)
+a=M();a.box('#e8ebef',.50,.05,.09,.22,.0,0,'metal',.02).box('#2b2f38',.05,.05,.30,.46,-.02,0,'iron',.012)
+for z in(-.12,-.04,.04,.12):a.tube('#c3c9d2',[(.46,-.03,z),(.52,-.06,z),(.60,-.07,z)],.012)
+save('arm_flip',a,ao=.1,floor=False)
+# 집게 로봇
+r=base2(M(),'#e0a021','#b07a10');r.lathe('#3a3f4a',[(0,.44),(.20,.44),(.21,.47),(.16,.50),(0,.5)],kind='iron',n=28).box('#e8ebef',.16,.34,.16,0,.64,0,'clay',.04).lathe('#3a3f4a',[(0,-.11),(.075,-.11),(.075,.11),(0,.11)],0,.80,0,'iron',22,rz=math.pi/2);save('st_picker',r)
+a=M();a.box('#e8ebef',.42,.085,.10,.19,.0,0,'clay',.03).ball('#3a3f4a',.06,.40,0,0,'iron').box('#3a3f4a',.05,.12,.06,.40,-.08,0,'iron',.012)
+for z in(-1,1):a.tube('#d9402a',[(.40,-.13,z*.03),(.40,-.16,z*.10),(.40,-.24,z*.09),(.40,-.28,z*.04)],.018,'clay')
+save('arm_pick',a,ao=.1,floor=False)
+# 벨트
+b=M();b.box('#4a515d',.90,.30,.98,0,.20,0,'clay',.02)
+for sx in(-1,1):b.box('#ffd23e',.07,.12,1.0,sx*.455,.43,0,'clay',.016)
+b.box('#23262d',.82,.05,1.0,0,.43,0,'fabric',.004)
+for i in range(3):
+    for sx in(-1,1):b.box('#ffd23e',.30,.012,.06,sx*.115,.458,-.27+i*.33,'clay',.003,ry=-sx*.62)
+save('st_belt',b)
+# 반죽 기계: 투명해 보이는 흰 통 + 꼭지
+d=base2(M(),'#e9e4d6','#cfc6b0');d.box('#c3c9d2',.12,.40,.12,-.30,.62,0,'metal',.02).lathe('#f4efe2',[(0,.60),(.08,.60),(.10,.62),(.27,.76),(.29,.80),(.29,1.02),(.30,1.03),(.30,1.05),(.27,1.05),(.26,1.0)],.04,0,0,'clay',36).lathe('#f3dfae',[(.265,.985),(.15,.995),(0,.99)][::-1],.04,0,0,'gloss',30)
+d.lathe('#c3c9d2',[(0,.49),(.03,.49),(.035,.52),(.035,.60),(0,.60)],.04,0,0,'metal',16).box('#d9402a',.14,.025,.03,.04,.565,.05,'clay',.008).box('#6e9fd0',.02,.17,.10,.34,.9,0,'clay',.004);save('st_pourer',d)
+# 속 넣는 기계: 두 칸 통
+d=base2(M(),'#7b4a8a','#5d3569')
+for x,c1,c2 in[(-.2,'#5a2430','#6e2f3c'),(.2,'#f7c948','#ffe693')]:
+    d.lathe('#e8ebef',[(0,.60),(.05,.60),(.06,.62),(.15,.72),(.165,.75),(.165,.93),(.175,.94),(.175,.955),(.15,.955),(.145,.92)],x,0,0,'metal',28).ball(c1,.14,x,.91,0,'gloss',(1,.42,1)).ball(c2,.05,x+.03,.955,.03,'gloss').lathe('#c3c9d2',[(0,.50),(.022,.50),(.028,.60),(0,.60)],x,0,0,'metal',12)
+d.box('#c3c9d2',.60,.05,.10,0,.68,-.14,'metal',.015).box('#c3c9d2',.08,.26,.08,0,.56,-.2,'metal',.015);save('st_filler',d)
+# 자동 포장기
+k=base2(M(),'#2f8f78','#22705d');k.box('#e8ebef',.80,.10,.22,0,.98,-.28,'clay',.03)
+for sx in(-1,1):k.box('#c3c9d2',.05,.55,.05,sx*.36,.70,-.30,'metal',.01)
+k.box('#3a3f4a',.60,.02,.50,0,.45,.08,'iron',.008).lathe('#ffd23e',[(0,-.05),(.09,-.05),(.09,.05),(0,.05)],0,.98,-.14,'clay',24,rx=math.pi/2)
+bagmesh(k,-.24,1.03,-.28,.18,.13,.1,seed=3);bagmesh(k,.24,1.03,-.28,.18,.13,.1,seed=4);save('st_packer',k)
+# ── 파일로
+B=[];J={};off=0
+def add(a):
+    global off
+    b=a.tobytes();b+=b'\0'*(-len(b)%4);B.append(b);o=off;off+=len(b);return o
+for n,(p,nn,c,k,t) in OUT.items():
+    ln=np.linalg.norm(nn,axis=1,keepdims=True);nn=nn/np.maximum(ln,1e-6)
+    J[n]=dict(v=len(p),c=t.size,p=add(p.astype('<f4')),n=add(np.round(nn*127).astype('i1')),q=add(np.clip(np.round(c*255),0,255).astype('u1')),k=add(k.astype('u1')),i=add(t.astype('<u2')))
+    assert len(p)<65536,n
+open('dist/a/bl.bin','wb').write(b''.join(B));json.dump(J,open('src/bl.json','w'));print('bytes',off)

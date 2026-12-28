@@ -7,7 +7,7 @@ try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':412,'height':883},has_touch=True).new_page()
   g.on('console',lambda m:print('LOG',m.text[:300]) if m.type=='error' else None);g.on('pageerror',lambda e:print('ERR',e))
-  g.add_init_script('('+JS+')()');g.goto('http://localhost:8126/');g.wait_for_function('window.__g',timeout=90000)
+  g.add_init_script('('+JS+')()');g.goto('http://localhost:8126/');g.wait_for_function('window.__g',timeout=90000,polling=200)
   st=lambda n=1:g.evaluate('n=>__step(n,.033)',n)
   tile=lambda k:g.evaluate('k=>__g.W.tileXY(k,__g.st.tiles[k]?.5:0)',k)
   def tap(k):x,y=tile(k);g.touchscreen.tap(x,y);st(60)
