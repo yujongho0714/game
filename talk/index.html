@@ -25,13 +25,14 @@ header{position:sticky;top:0;z-index:2;background:var(--mat);color:#fff}
 header button{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--deep)}header button:active{box-shadow:inset 0 3px 0 #9fb2d8}
 #stop{background:var(--red);color:#fff;box-shadow:0 4px 0 #8c1414}
 [aria-pressed=true],[aria-selected=true]{background:#ffe23d!important;color:var(--ink)}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 4px}
 nav button{background:var(--deep);color:#fff;box-shadow:none;padding:4px;font-size:16px;line-height:1.15}
-@media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{min-height:44px}}
-@media(max-height:480px){#mini{height:84px}nav{grid-template-columns:repeat(6,minmax(0,1fr))}header{position:static}}
+@media(max-width:600px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{min-height:44px;font-size:15px}nav button:last-child{grid-column:span 2}}
+@media(max-height:480px){#mini{height:84px}nav{grid-template-columns:repeat(7,minmax(0,1fr))}nav button:last-child{grid-column:auto}header{position:static}}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:12px;padding-top:6px}
 .words button{min-height:82px;font-size:20px;line-height:1.28;word-break:keep-all;overflow-wrap:anywhere}
 .words button.on{background:var(--red);color:#fff;box-shadow:inset 0 3px 0 #8c1414}
+.words .hold{grid-column:1/-1;min-height:104px;font-size:24px;background:var(--mat);color:#fff;box-shadow:0 4px 0 var(--deep);touch-action:none}
 .words.del button{background:var(--red);color:#fff}
 h2{font:400 25px/1.1 'Do Hyeon',sans-serif;margin:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 8px}
 textarea{display:block;width:100%;height:92px;padding:12px;font-size:20px;border:2px solid var(--mat);border-radius:6px;background:#fff;resize:none}
@@ -63,12 +64,12 @@ textarea{display:block;width:100%;height:92px;padding:12px;font-size:20px;border
 </div></div>
 </main>
 <div id="full" hidden role="button" aria-label="누르면 돌아가요"><div class="board" id="big"><b></b></div></div>
-<script src="clips.js"></script>
+<script src="clips.js"></script><script src="whistle.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),synth=window.speechSynthesis,CL=window.CLIPS||{},K='talk1';
-const W=Object.keys(CL),at=t=>W.indexOf(t),cut=(a,b)=>W.slice(at(a),at(b)+1);
-const TABS=[['수업',cut('모두 모이세요!','오늘 수업은 여기까지! 수고했어요!')],['구령',cut('차렷! 경례!','그만! 제자리로 돌아가세요!')],['칭찬 안전',cut('아주 잘했어요!','관장님한테 오세요!')],['차량',cut('차 타는 친구들 나오세요!','조심히 들어가세요!')],['대화 전화',cut('안녕하세요!','안녕히 가세요!')],['직접 쓰기',null]];
+const $=i=>document.getElementById(i),synth=window.speechSynthesis,CL=window.CLIPS||{},WH=window.WHISTLE||{},K='talk1';
+const W=Object.keys(CL);Object.assign(CL,WH);const at=t=>W.indexOf(t),cut=(a,b)=>W.slice(at(a),at(b)+1);
+const TABS=[['수업',cut('모두 모이세요!','오늘 수업은 여기까지! 수고했어요!')],['구령',cut('차렷! 경례!','그만! 제자리로 돌아가세요!')],['호각',Object.keys(WH)],['칭찬 안전',cut('아주 잘했어요!','관장님한테 오세요!')],['차량',cut('차 타는 친구들 나오세요!','조심히 들어가세요!')],['대화 전화',cut('안녕하세요!','안녕히 가세요!')],['직접 쓰기',null]];
 const LED=[['#ffe23d','노랑'],['#ff4b3e','빨강'],['#4dff6a','초록'],['#ffffff','하양']];
 let S={tab:0,mode:'subs',rate:1,led:LED[0][0],auto:false,side:null,hist:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
@@ -87,8 +88,8 @@ function paint(x){
 const paintAll=()=>{document.documentElement.style.setProperty('--led',S.led);paint($('mini'));if(!$('full').hidden)paint($('big'))};
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function halt(){run++;au.pause();if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();synth.resume()}stopWait?.();stopWait=null;onKey?.classList.remove('on');onKey=null}
-const clip=t=>new Promise((ok,no)=>{stopWait=ok;au.onended=ok;au.onerror=no;au.src='data:audio/mpeg;base64,'+CL[t];au.playbackRate=au.defaultPlaybackRate=S.rate;au.play().catch(e=>e.name==='AbortError'?ok():no(e))});
+function halt(){run++;unblow();au.pause();if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();synth.resume()}stopWait?.();stopWait=null;onKey?.classList.remove('on');onKey=null}
+const clip=t=>new Promise((ok,no)=>{stopWait=ok;au.onended=ok;au.onerror=no;au.src='data:audio/mpeg;base64,'+CL[t];au.playbackRate=au.defaultPlaybackRate=WH[t]?1:S.rate;au.play().catch(e=>e.name==='AbortError'?ok():no(e))});
 const phone=t=>new Promise((ok,no)=>{
  if(!synth)return no('none');stopWait=ok;
  const u=ref=new SpeechSynthesisUtterance(t.replace(/([.,!?])?[ \t]{2,}/g,(m,p)=>p?p+' ':', ')),v=synth.getVoices().filter(v=>/^ko/i.test(v.lang));
@@ -117,10 +118,23 @@ addEventListener('popstate',()=>{$('full').hidden=true});
 $('full').onclick=()=>big(false);
 
 const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b};
+/* 누르고 있는 동안만 우는 호각 */
+let ac=null,blow=null;
+function hold(){
+ const b=mk('누르는 동안 삐이익',()=>{});b.className='hold';
+ const on=e=>{e.preventDefault?.();if(blow)return;halt();now='삐이익!';paintAll();
+  try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),m=ac.createOscillator(),d=ac.createGain(),g=ac.createGain();
+  o.type=m.type='square';o.frequency.value=3000;m.frequency.value=32;d.gain.value=250;m.connect(d).connect(o.frequency);
+  g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+.008);o.connect(g).connect(ac.destination);o.start();m.start();blow={o,m,g};b.classList.add('on');b.setPointerCapture?.(e.pointerId)}catch{}};
+ b.onpointerdown=on;b.onpointerup=b.onpointercancel=b.onlostpointercapture=unblow;b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)on(e)};b.onkeyup=b.onblur=unblow;return b;
+}
+function unblow(){if(!blow)return;const {o,m,g}=blow,t=ac.currentTime;blow=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.9,t);g.gain.linearRampToValueAtTime(0,t+.02);o.stop(t+.03);m.stop(t+.03);document.querySelector('.hold')?.classList.remove('on')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)unblow()});
 function tab(i){
- S.tab=i;save();const ws=TABS[i][1];$('me').hidden=!!ws;$('words').hidden=!ws;
+ unblow();S.tab=i;save();const ws=TABS[i][1];$('me').hidden=!!ws;$('words').hidden=!ws;
  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',i===j));
- if(ws)$('words').replaceChildren(...ws.map(t=>mk(t,b=>say(t,b))));
+ if(ws)$('words').replaceChildren(...(TABS[i][0]==='호각'?[hold()]:[]),...ws.map(t=>mk(t,b=>say(t,b))));
  scrollTo(0,0);
 }
 $('tabs').append(...TABS.map(([n],i)=>{const b=mk(n,()=>tab(i));b.setAttribute('role','tab');return b}));
