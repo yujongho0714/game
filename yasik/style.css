@@ -92,3 +92,5 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 
 .grab{width:118px;height:118px;bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));font-size:23px}.grab.go{animation:go .5s infinite alternate}.act{right:max(146px,calc(env(safe-area-inset-right) + 138px));bottom:max(34px,calc(env(safe-area-inset-bottom) + 26px));width:78px;height:78px;font-size:18px}.mini{bottom:max(170px,calc(env(safe-area-inset-bottom) + 162px))}
 .sfx{display:grid;gap:6px;padding:12px!important}.sfx div{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:7px;align-items:center;font-size:18px}.sfx button{height:40px;border-radius:9px;background:#e6cfa3;font-size:18px;box-shadow:inset 0 -4px 0 #c9ae83}.sfx .on{background:var(--or);color:var(--cr);box-shadow:inset 0 -4px 0 var(--or2)}
+
+#cv+#ov:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 46%,#0000 48%,#070b22c4 100%)}

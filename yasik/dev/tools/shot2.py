@@ -5,7 +5,7 @@ W,H=(int(x) for x in sys.argv[1].split('x'));pre=sys.argv[2]
 JS="""()=>{const r=window.requestAnimationFrame;window.__raf=r;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.__step=(n,dt)=>{for(let i=0;i<n;i++){window.__now=(window.__now||performance.now())+dt*1000;const a=q;q=[];a.forEach(f=>f(window.__now))}}}"""
 try:
  with P() as p:
-  b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':W,'height':H},has_touch=True,device_scale_factor=1).new_page()
+  b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':W,'height':H},has_touch=True,device_scale_factor=float(sys.argv[3]) if len(sys.argv)>3 else 1).new_page()
   g.on('console',lambda m:None if 'GL Driver' in m.text else print('LOG',m.text[:300]));g.on('pageerror',lambda e:print('ERR',e))
   g.add_init_script('('+JS+')()');t=time.time();g.goto('http://localhost:8124/');g.wait_for_function('window.__g',timeout=90000);print('load',round(time.time()-t,1))
   def st(n=1,dt=.033): g.evaluate('([n,d])=>__step(n,d)',[n,dt])

@@ -2,12 +2,29 @@ import * as T from 'three';
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import idx from './kit.json';
-export const VM=new T.MeshLambertMaterial({vertexColors:true});
+// 재질 하나로 찰흙·나무·쇠·천·무쇠·윤기 나는 음식을 표현(점마다 번호 k)
+export const VM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
+const U={tM:{value:null}};
+export const patchMat=m=>{m.onBeforeCompile=sh=>{sh.uniforms.tM=U.tM;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float k;varying float vK;varying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=k;vOP=position;vON=normal;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D tM;varying float vK;varying vec3 vOP;varying vec3 vON;float gD;
+float tri(int c,float sc){vec3 a=pow(abs(vON),vec3(4.));a/=a.x+a.y+a.z;vec3 X=texture2D(tM,vOP.zy*sc).rgb,Y=texture2D(tM,vOP.xz*sc).rgb,Z=texture2D(tM,vOP.xy*sc).rgb;vec3 q=X*a.x+Y*a.y+Z*a.z;return c==0?q.r:q.b;}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+ float kd=floor(vK+.5);if(kd>.5&&kd<3.5){vec3 p=vOP;vec3 a=abs(vON);float g=kd<1.5?p.x:kd<2.5?p.z:p.y;float c=kd<1.5?(a.y>.5?p.z:p.y):kd<2.5?(a.y>.5?p.x:p.y):p.x+p.z;gD=texture2D(tM,vec2(g*.38+c*.05,c*.95)).g;diffuseColor.rgb*=.46+1.0*gD;}
+ else if(kd>4.5&&kd<5.5){gD=tri(1,.9);diffuseColor.rgb*=.84+.32*gD;}else if(kd<.5||kd>6.5){gD=tri(0,1.3);diffuseColor.rgb*=.95+.10*gD;}else{gD=tri(0,2.2);diffuseColor.rgb*=.8+.4*gD;}`)
+  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=kd<.5?.78:kd<3.5?.62+.2*(1.-gD):kd<4.5?.3+.18*gD:kd<5.5?.92:kd<6.5?.42+.25*gD:.34+.12*gD;`)
+  .replace('#include <metalnessmap_fragment>',`float metalnessFactor=kd>3.5&&kd<4.5?.75:kd>5.5&&kd<6.5?.45:0.;`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float hh=gD*(kd<.5?.0012:kd<3.5?.012:kd<4.5?.001:kd<5.5?.005:.004);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr);}`)};return m};patchMat(VM);
+const KIND={};const kset=(k,l)=>l.split(' ').forEach(c=>KIND['#'+c]=k);
+kset(1,'b9733c c47f45 8f5328 7c4521 c98b4a d9a35e e2a45f a8744b b27d52 a06d45 8a4b2a 6b3d22 4a2b1a 7d4d2c 88552f 744526 6e4426 a5713f 8f5f36 9c6a42');kset(4,'c3c9d2 9aa3b0 aeb5c0 e8ebef d9dde2 c9ced6 d5d9e2 f2f4f6 8d96a3 8f98a8');
+kset(5,'ef5a2c c73f1b fff3df e8472f f0912d f5c93b 6fb552 2f9c8c 3b82d0 6a5bd0 d95c96 f4f1ea 3a3d4d 4a5070 f4ead6 e9dcc0');kset(6,'2b2f38 1d2027 363b46 454a55 3b404c');kset(7,'d98b3a a8601f efb04a cf8327 5a2430 6e2f3c 7d3a48 f7c948 ffdc6b ffe693 f3dfae c98a3d fbeec9 f0d9a4');
 export const GLOW=new T.MeshBasicMaterial({vertexColors:true});
 const kitMat={};let kitBuf=null;const kitGeo={};
-export async function loadKit(base){const[b,r,c]=await Promise.all([fetch(base+'kit.bin').then(r=>r.arrayBuffer()),...['r','c'].map(t=>new T.TextureLoader().loadAsync(base+'tex_'+t+'.png'))]);
-  kitBuf=b;for(const[k,t]of[['r',r],['c',c]]){t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;kitMat[k]=new T.MeshLambertMaterial({map:t})}
-  kitMat.c.color.set('#8b8fb8')}
+export async function loadKit(base){U.tM.value=await new T.TextureLoader().loadAsync(base+'mat.png');U.tM.value.wrapS=U.tM.value.wrapT=T.RepeatWrapping;U.tM.value.anisotropy=4;const[b,r,c]=await Promise.all([fetch(base+'kit.bin').then(r=>r.arrayBuffer()),...['r','c'].map(t=>new T.TextureLoader().loadAsync(base+'tex_'+t+'.png'))]);
+  kitBuf=b;for(const[k,t]of[['r',r],['c',c]]){t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;kitMat[k]=new T.MeshStandardMaterial({map:t,roughness:.72})}
+  kitMat.c.color.set('#b9b6cf')}
 export function kit(n,s=.5){const d=idx[n];if(!kitGeo[n]){const g=new T.BufferGeometry();
     g.setAttribute('position',new T.BufferAttribute(new Float32Array(kitBuf,d.p,d.v*3),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(kitBuf,d.n,d.v*3),3,true));
     g.setAttribute('uv',new T.BufferAttribute(new Float32Array(kitBuf,d.u,d.v*2),2));g.setIndex(new T.BufferAttribute(new Uint16Array(kitBuf,d.i,d.c),1));kitGeo[n]=g}
@@ -18,7 +35,8 @@ export class Mk{constructor(){this.g=[];this.m=new T.Matrix4()}
     const e=new T.Euler(o.rx||0,o.ry||0,o.rz||0),s=o.s?(Array.isArray(o.s)?o.s:[o.s,o.s,o.s]):[1,1,1];
     g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(e),new T.Vector3(...s)));
     const c=new T.Color(col),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}
-    g.setAttribute('color',new T.BufferAttribute(a,3));this.g.push(g);return this}
+    g.setAttribute('color',new T.BufferAttribute(a,3));let kd=o.kd??KIND[col]??0;if(kd===1){g.computeBoundingBox();const z=g.boundingBox.getSize(new T.Vector3);kd=z.x>=z.z&&z.x>=z.y?1:z.z>=z.y?2:3}
+    g.setAttribute('k',new T.BufferAttribute(new Float32Array(n).fill(kd),1));this.g.push(g);return this}
   box(col,w,h,d,x,y,z,o={}){const r=Math.min(o.r??.03,w/2.01,h/2.01,d/2.01);return this.add(new RoundedBoxGeometry(w,h,d,2,r),col,x,y,z,o)}
   cyl(col,r1,r2,h,x,y,z,o={}){return this.add(new T.CylinderGeometry(r1,r2,h,o.seg||18),col,x,y,z,o)}
   sph(col,r,x,y,z,o={}){return this.add(new T.SphereGeometry(r,o.seg||16,o.seg2||12),col,x,y,z,o)}
@@ -56,13 +74,17 @@ export function itemMesh(it){const key=it.k+(it.c?'|'+[...it.c].sort().join():''
       default:m.box('#888',.2,.2,.2,0,.1,0)}
     return m})}
 // ── 기구
-const STEEL='#c3c9d2',STEEL2='#9aa3b0',WOOD='#b9733c',WOOD2='#8f5328',TARP='#ef5a2c',TARP2='#c73f1b';
+const STEEL='#c3c9d2',STEEL2='#9aa3b0',WOOD='#8f5f36',WOOD2='#8f5328',TARP='#ef5a2c',TARP2='#c73f1b';
 function cart(m,top=STEEL,skirt=TARP){m.box(skirt,.96,.4,.96,0,.22,0,{r:.04});m.box(TARP2,.97,.04,.97,0,.05,0,{r:.015});m.box(top,1,.07,1,0,.455,0,{r:.022})}
 export const TOP=.49;
 export function stationMesh(t){const g=new T.Group();
   const base=shared('st_'+t,()=>{const m=new Mk();
-    if(t==='counter'){m.box(WOOD2,.94,.4,.94,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?WOOD:'#c47f45',.245,.07,1,-.375+i*.25,.455,0,{r:.018});for(const x of[-.3,0,.3])m.box('#7c4521',.02,.32,.95,x,.23,0,{r:.005})}
-    else if(t==='serve'){m.box(TARP,.98,.42,.96,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?'#fff3df':TARP,.246,.3,.02,-.375+i*.25,.24,.485,{r:.004});m.box('#e2a45f',1.02,.08,1.04,0,.46,0,{r:.025}).box('#fff3df',.5,.012,.34,0,.505,.18,{r:.004}).box('#f0b429',.44,.014,.28,0,.506,.18,{r:.004}).box('#fff3df',.38,.016,.22,0,.507,.18,{r:.004})}
+    if(t==='counter'||t.startsWith('deco')){m.box(WOOD2,.94,.4,.94,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?WOOD:'#9c6a42',.245,.07,1,-.375+i*.25,.455,0,{r:.018});for(const x of[-.3,0,.3])m.box('#7c4521',.02,.32,.95,x,.23,0,{r:.005});
+      if(t==='deco0'){m.box('#6b3d22',.34,.05,.34,.05,.515,0,{r:.02}).box('#6b3d22',.38,.06,.38,.05,.94,0,{r:.025}).tor('#2b2f38',.09,.014,.05,1.03,0);for(const a of[-1,1])for(const b of[-1,1])m.box('#6b3d22',.035,.4,.035,.05+a*.14,.73,b*.14,{r:.01})}
+      if(t==='deco1'){m.cyl('#c98b4a',.36,.27,.16,0,.57,.02,{seg:22}).tor('#a8744b',.355,.03,0,.65,.02,{rx:1.57}).cyl('#f4ead6',.33,.33,.02,0,.645,.02,{seg:22});for(let i=0;i<7;i++)fishMk(m,Math.cos(i*2.4)*.15*(i>4?.4:1),.7+(i>4?.09:0)+i*.004,.02+Math.sin(i*2.4)*.13*(i>4?.4:1),{f:i%3?'bean':'custard',ry:i*1.3,k:.9})}
+      if(t==='deco2'){for(const[x,z,h,c]of[[-.2,-.16,.42,'#e9dcc0'],[.14,-.2,.36,'#f4ead6'],[-.02,.14,.32,'#e9dcc0']]){m.cap(c,.15,h-.2,x,.49+h/2,z,{s:[1.15,1,1]}).tor('#a8744b',.075,.02,x,.49+h-.03,z,{rx:1.57}).cap(c,.05,.04,x,.5+h+.03,z)}}
+      if(t==='deco3'){m.cyl('#c3c9d2',.2,.2,.34,-.12,.66,-.12,{seg:22}).cyl('#9aa3b0',.21,.21,.04,-.12,.84,-.12,{seg:22}).sph('#2b2f38',.035,-.12,.88,-.12);for(let i=0;i<5;i++)m.cyl(i%2?'#fff3df':'#e8472f',.085,.07,.07,.22,.53+i*.045,.1,{seg:16});m.cyl('#fff3df',.085,.07,.13,.02,.555,.26,{seg:16}).cyl('#c98a3d',.075,.075,.01,.02,.618,.26,{seg:16})}}
+    else if(t==='serve'){m.box(TARP,.98,.42,.96,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?'#fff3df':TARP,.246,.3,.02,-.375+i*.25,.24,.485,{r:.004});m.box('#b27d52',1.02,.08,1.04,0,.46,0,{r:.025}).box('#f4ead6',.8,.02,1.05,0,.502,0,{r:.008}).box('#f5b93b',.52,.014,.52,0,.51,0,{r:.004}).box('#fff3df',.46,.016,.46,0,.511,0,{r:.004})}
     else if(t==='batter'){cart(m);m.cyl('#e8ebef',.36,.33,.26,0,.6,0).cyl('#aeb5c0',.37,.37,.03,0,.73,0).cyl('#f3dfae',.33,.33,.02,0,.745,0).cap('#aeb5c0',.018,.34,.16,.86,-.05,{rz:-.5}).cyl('#fbeec9',.09,.09,.012,-.08,.758,.08)}
     else if(t==='bean'||t==='custard'){const a=t==='bean'?['#5a2430','#6e2f3c','#7d3a48']:['#f7c948','#ffdc6b','#ffe693'];cart(m);m.cyl('#e8ebef',.38,.3,.2,0,.57,0).cyl('#aeb5c0',.39,.39,.025,0,.67,0).sph(a[0],.35,0,.66,0,{s:[1,.42,1]});
       for(let i=0;i<11;i++)m.sph(a[1+i%2],.06+(i%3)*.012,Math.cos(i*2.4)*.055*(i**.6),.8-.012*i,Math.sin(i*2.4)*.055*(i**.6),{seg:9,seg2:7});m.cap('#c98b4a',.022,.34,.2,.86,.04,{rz:-.6})}
@@ -71,7 +93,7 @@ export function stationMesh(t){const g=new T.Group();
     else if(t==='oden'){cart(m);m.box('#8d96a3',.84,.24,.74,0,.6,0,{r:.04}).box('#c3c9d2',.88,.04,.78,0,.72,0,{r:.015}).box('#c98a3d',.76,.02,.66,0,.735,0,{r:.01}).box('#c3c9d2',.03,.05,.66,0,.735,0,{r:.01});for(const[x,z]of[[-.2,.1],[.22,-.12],[.15,.2]])m.cyl('#f5efd9',.085,.085,.05,x,.75,z).cyl('#e7ddb8',.05,.05,.052,x,.751,z)}
     else if(t==='bin'){m.cyl('#4e9a63',.36,.3,.52,0,.28,0,{seg:20}).cyl('#3d7f50',.39,.39,.07,0,.56,0,{seg:20}).cyl('#23392b',.3,.3,.02,0,.595,0).box('#fff3df',.26,.2,.02,0,.32,.335,{rx:-.11,r:.01}).tor('#4e9a63',.05,.014,0,.32,.348)}
     return m});
-  g.add(base);
+  g.add(base);if(t==='deco0'){const l=new Mk().box('#ffd890',.2,.34,.2,.05,.73,0,{r:.05}).mesh(GLOW);g.add(l)}
   if(t==='mold'){ // 움직이는 부품
     g.userData.cav=shared('moldcav',()=>{const m=new Mk();m.box('#1d2027',.9,.03,.74,0,.51,.02,{r:.012});for(const z of[-.16,.2])m.box('#363b46',.72,.012,.31,0,.526,z,{r:.05});return m});g.add(g.userData.cav);
     const lid=new T.Group();lid.position.set(0,.53,-.36);lid.add(shared('moldlid',()=>{const m=new Mk();m.box('#2b2f38',.92,.07,.74,0,.04,.37,{r:.03}).box('#3b404c',.8,.02,.6,0,.08,.37,{r:.02});fishMk(m,0,.09,.2,{burnt:1,k:1.15});fishMk(m,0,.09,.54,{burnt:1,k:1.15});m.cap('#8a4b2a',.03,.14,0,.05,.8,{rx:1.57});return m}));lid.rotation.x=-1.75;g.add(lid);g.userData.lid=lid;
@@ -106,7 +128,7 @@ function face(kind,mood,skin){const k=kind+mood+skin;if(faceTex[k])return faceTe
   if(mood==='angry'){g.moveTo(114,my+10);g.quadraticCurveTo(128,my-4,142,my+10);g.stroke()}else if(mood==='sad'){g.moveTo(116,my+8);g.quadraticCurveTo(128,my,140,my+8);g.stroke()}
   else if(mood==='happy'){g.fillStyle='#8a3a33';g.moveTo(106,my-4);g.quadraticCurveTo(128,my+36,150,my-4);g.closePath();g.fill();g.fillStyle='#ff8f86';g.beginPath();g.ellipse(128,my+12,10,5,0,0,7);g.fill()}
   else if(kind==='proud'){g.moveTo(114,my);g.quadraticCurveTo(134,my+12,146,my-6);g.stroke()}else{g.moveTo(114,my);g.quadraticCurveTo(128,my+14,142,my);g.stroke()}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return faceTex[k]=new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false})}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return faceTex[k]=new T.MeshStandardMaterial({map:t,roughness:.8,transparent:true,depthWrite:false})}
 const HR=.3; // 머리 반지름
 const HEADS=[1.08,1,1.0];
 export class Chef{

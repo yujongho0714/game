@@ -39,17 +39,18 @@ export function baseTiles(shop){
   for(let x=0;x<W;x++){t[key(x,0)]={t:'counter',fix:1};t[key(x,H-1)]={t:'counter'};}
   for(let y=1;y<H-1;y++){t[key(0,y)]={t:'counter'};t[key(W-1,y)]={t:'counter'};}
   SLOTS.forEach((x,i)=>t[key(x,0)]={t:'serve',slot:i,fix:1});
+  [[0,0],[W-1,0],[0,H-1],[W-1,H-1]].forEach(([x,y],i)=>t[key(x,y)]={t:'deco'+i,fix:1});
   for(const k in SHOPS[shop].map)t[k]={t:SHOPS[shop].map[k]};
   return t;
 }
 export function newGame(shop,save){
   const s={shop,phase:'prep',day:1,money:0,cards:{},menu:[...SHOPS[shop].menu],tiles:baseTiles(shop),
     players:{},cust:[],time:0,rev:0,served:0,lost:0,combo:0,bestCombo:0,team:0,love:0,loveT:0,spawnT:2,nid:1,ev:[],evn:0,pick:null,ready:{},best:0,seed:(Math.random()*1e9)|0};
-  if(save){save=JSON.parse(JSON.stringify(save));if(save.w!==W){delete save.tiles;const c=save.cards||{};Object.assign(s,save);for(const k in c)if(CARDS[k]&&CARDS[k].st)addStation(s,CARDS[k].st)}else Object.assign(s,save)}
+  if(save){save=JSON.parse(JSON.stringify(save));if(save.w!=='7b'){delete save.tiles;const c=save.cards||{};Object.assign(s,save);for(const k in c)if(CARDS[k]&&CARDS[k].st)addStation(s,CARDS[k].st)}else Object.assign(s,save)}
   resetDay(s);return s;
 }
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]={t:a.t};if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:W,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,pick:s.phase==='pick'?s.pick:null}};
+  return{w:'7b',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.stat={burnt:0,wrong:0,noplate:0};
@@ -86,7 +87,7 @@ export function move(s,p,mx,my,dt){
 // 앞에 있는 기구 찾기(손가락 조작 보정: 가까움 + 바라보는 방향)
 export function aim(s,p,empty,id){let best=null,bs=-9;const cx=Math.floor(p.x),cy=Math.floor(p.y);
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){
-    if(x<0||y<0||x>=W||y>=H)continue;const k=key(x,y),has=!!s.tiles[k];if(empty?has:!has)continue;if(empty&&x===cx&&y===cy)continue;
+    if(x<0||y<0||x>=W||y>=H)continue;const k=key(x,y),has=!!s.tiles[k];if(empty?has:!has)continue;if(has&&s.tiles[k].t.startsWith('deco'))continue;if(empty&&x===cx&&y===cy)continue;
     const ex=x+.5-p.x,ey=y+.5-p.y,d=Math.hypot(ex,ey);if(d>(empty?1.7:1.42))continue;
     const c=(ex*p.dx+ey*p.dy)/d;if(c<(empty?.2:-.15))continue;const sc=c*1.1-d+(!empty&&id&&s.phase==='open'&&hint(s,id,k).g?.9:0);if(sc>bs){bs=sc;best=k}}
   return best}
@@ -189,7 +190,7 @@ export function layoutBad(s){ // 모든 기구에 손이 닿는지
   if(!q.length){q.push('3,2');seen['3,2']=1}
   while(q.length){const[x,y]=q.pop().split(',').map(Number);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=key(x+a,y+b);if(x+a<0||y+b<0||x+a>=W||y+b>=H||seen[k]||s.tiles[k])continue;seen[k]=1;q.push(k)}}
   for(const id in s.players){const p=s.players[id];if(!seen[key(Math.floor(p.x),Math.floor(p.y))])return'둘이 서로 막혀 있음'}
-  for(const k in s.tiles){if(s.tiles[k].t==='counter')continue;const[x,y]=k.split(',').map(Number);if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>seen[key(x+a,y+b)]))return'손이 안 닿는 기구가 있음'}
+  for(const k in s.tiles){if(s.tiles[k].t==='counter'||s.tiles[k].fix)continue;const[x,y]=k.split(',').map(Number);if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>seen[key(x+a,y+b)]))return'손이 안 닿는 기구가 있음'}
   return null}
 export function setReady(s,id){if(s.phase!=='prep')return;if(Object.values(s.players).some(p=>p.lift))return emit(s,'msg',{m:'든 기구를 먼저 내려놓기'});
   const b=layoutBad(s);if(b)return emit(s,'msg',{m:b});s.ready[id]=!s.ready[id];

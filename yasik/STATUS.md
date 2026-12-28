@@ -16,3 +16,9 @@
 
 ## 에셋 출처
 - KayKit Restaurant Bits, City Builder Bits (CC0, Kay Lousberg) · Jua 글꼴 (OFL) · 효과음: npm game-sound-effects · @fastmotion/sfx (CC0 녹음), el_* 종호 님 제작 · 배경음악 attack 저장소 것
+
+## v2 (2026-12-29 새벽) 종호 님 지적 "타는 시간이 너무 빨라 · 놓기는 안돼고 · 그래픽 구리고 · 조작감 · 소리 안 어울림"
+- 놓기: 어디서든 됨(조리대 → 바닥). 시험 test/put.mjs 실패 0% (전: 준비 54%, 장사 79%)
+- 타는 시간 9→28초 · 속도 3.5→4.3 · 주방 9칸→7칸(캐릭터 크게) · 창구 3개 · 버튼 하나 + 놓기 · 톡 눌러 걸어가기
+- 소리: 전부 녹음 소리로. 소리 창에서 3개 중 고르면 yasik/sfxpick 에도 저장됨(읽어서 기본값으로 삼기)
+- 그래픽: 재질 셰이더(models.js patchMat, 점마다 번호 k) · 돌바닥/나무결 tools/tex.py · 밤 조명. 목표 시안 A(미니어처 디오라마), 다른 안 B(손그림 동화) — 종호 님이 고르는 중
