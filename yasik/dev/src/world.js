@@ -61,11 +61,11 @@ export class World{
     const c=this.bt.image,g=c.getContext('2d');g.fillStyle='#e9502a';g.fillRect(0,0,1536,146);g.fillStyle='#fff3df';g.font='104px Jua';g.textAlign='center';g.textBaseline='middle';[['어묵',250],['붕어빵',768],['국물 공짜',1286]].forEach(([t,x])=>g.fillText(t,x,78));this.bt.needsUpdate=true}
   resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
-  fit(){const c=this.C,land=this.w>this.h*1.15,pitch=land?.9:.86,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-4.95,0,-3.6],[4.95,0,-3.6],[-4.95,0,3.25],[4.95,0,3.25],[-4.5,1.35,-3.7],[4.5,1.35,-3.7]].map(p=>new T.Vector3(...p));
+  fit(){const c=this.C,land=this.w>this.h*1.15,pitch=land?.9:.98,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-4.95,0,-3.6],[4.95,0,-3.6],[-4.95,0,3.25],[4.95,0,3.25],[-4.5,1.5,-3.7],[4.5,1.5,-3.7]].map(p=>new T.Vector3(...p));
     const top=land?74:Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
     for(let i=0;i<26;i++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const q=p.clone().project(c);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
       const pw=(x1-x0)/2*this.w,ph=(y1-y0)/2*this.h;box=[y0,y1];if(pw>aw||ph>ah)lo=d;else hi=d}
-    this.kd=hi;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
+    this.kd=hi;this.ps=land?1.1:1.24;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
   target(){const t=this.view,port=this.w<this.h;if(t==='play')return[this.kdir.clone().multiplyScalar(this.kd),new T.Vector3(0,0,0),this.koff];
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
@@ -90,7 +90,7 @@ export class World{
     if(s&&show){for(const id in s.players){const p=s.players[id];let c=this.people.get(id);if(!c){c={ch:new Chef(p.look),x:p.x,y:p.y,r:0,h:new T.Group,lift:null};c.ch.hold.add(c.h);this.people.set(id,c);this.S.add(c.ch.root)}
         const kk=JSON.stringify(p.look);if(c.lk!==kk){c.ch.set(p.look);c.ch.hold.add(c.h);c.lk=kk}
         const P=id===me&&mePos?mePos:p,kq=id===me?1:1-Math.pow(.00002,dt);const ox=c.x,oy=c.y;if(Math.hypot(P.x-c.x,P.y-c.y)>2.5){c.x=P.x;c.y=P.y}c.x+=(P.x-c.x)*kq;c.y+=(P.y-c.y)*kq;c.r=lerpA(c.r,Math.atan2(P.dx,P.dy),1-Math.pow(.00001,dt));
-        c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
+        c.ch.root.scale.setScalar(this.view==='play'?this.ps:1);c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
         this.setItem(c.h,p.hold);if(!!p.lift!==!!c.lift){if(c.lift){c.ch.root.remove(c.lift);c.lift=null}if(p.lift){c.lift=stationMesh(p.lift.t);c.lift.scale.setScalar(.72);c.lift.position.set(0,1.12,.12);c.ch.root.add(c.lift)}}
         const win=s.phase==='result'&&s.ok;c.ch.setMood(win||s.loveT>0?'happy':s.phase==='result'&&!s.ok?'sad':'');c.ch.anim(dt,mv,!!p.hold,p.lift||win?4:p.busy||0)}
       for(const[id,c]of this.people)if(!s.players[id]){this.S.remove(c.ch.root);this.people.delete(id)}
@@ -99,7 +99,7 @@ export class World{
         e.seen=this.tm;const R=e.ch.root,Z=-H/2-.62;let mv=0;if(c.st==='come'){const u=Math.min(1,c.t/1.1),q=1-(1-u)*(1-u);R.position.set(X+e.side*(1-q)*2.2,0,Z-(1-q)*3.4);R.rotation.y=lerpA(e.r??0,u<.85?Math.atan2(-e.side*2.2,3.4):0,1);mv=u<.9?1:0}
         else if(c.st==='wait'){R.position.set(X,0,Z);R.rotation.y=lerpA(R.rotation.y,0,.2);const f=c.p/c.pm;e.ch.setMood(f<.3?'angry':f<.6?'':'happy');if(f<.25)R.position.x=X+Math.sin(this.tm*26)*.012}
         else{const u=c.t;if(c.st==='happy'){this.setItem(e.h,{k:'bag',c:c.o});e.ch.setMood('happy')}else e.ch.setMood('angry');const w=c.st==='happy'?.55:.2;if(u>w){const q=(u-w)*2.4;R.position.set(X-e.side*q*.9,0,Z-q*1.3);R.rotation.y=lerpA(R.rotation.y,Math.atan2(-e.side*.9,-1.3),.2);mv=1}else if(c.st==='happy')R.position.y=Math.abs(Math.sin(u*14))*.12}
-        R.visible=true;e.ch.anim(dt,mv,c.st==='happy',0)}
+        R.scale.setScalar(this.view==='play'?this.ps:1);R.visible=true;e.ch.anim(dt,mv,c.st==='happy',0)}
       for(const[id,e]of this.cust)if(e.seen!==this.tm){this.S.remove(e.ch.root);this.cust.delete(id)}
     }else{for(const c of this.people.values())c.ch.root.visible=false;for(const c of this.cust.values())c.ch.root.visible=false}
     // 표시

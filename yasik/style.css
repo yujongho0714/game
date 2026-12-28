@@ -83,3 +83,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .card,.gd,.shop,.help,.tipbox,.dim2{word-break:keep-all}
 
 @media(orientation:landscape) and (max-height:620px){#sales{left:calc(max(10px,env(safe-area-inset-left)) + 108px);transform:none}#love{left:calc(max(10px,env(safe-area-inset-left)) + 112px);transform:none;top:calc(max(8px,env(safe-area-inset-top)) + 62px)}.title .logo{align-self:flex-end}.goods{top:max(56px,calc(env(safe-area-inset-top) + 52px));bottom:auto;display:flex}.goods.L{top:116px;bottom:auto;display:flex}}
+
+.ord .g{display:inline-flex;align-items:center}.ord .g>b{font-weight:400;font-size:18px;color:#5b2413;margin:0 3px 0 -1px}.ord .g+.g{margin-left:3px}.ord .g.got{opacity:.3}.ord>div{padding:3px 6px 13px}.pt{height:7px}
+.ring>div{width:28px;height:28px}.ring b{width:18px;height:18px;line-height:18px;font-size:12px}.ring.lab>div{font-size:14px}
+#coach{background:#2b1a18d9;color:var(--cr);box-shadow:none;border-radius:20px;font-size:17px;bottom:max(196px,calc(env(safe-area-inset-bottom) + 188px))}
+.sw button{flex-basis:38px;height:38px}.it img{width:80px;height:80px;max-width:100%}
+@media(orientation:landscape) and (max-height:620px){#coach{bottom:12px}}
