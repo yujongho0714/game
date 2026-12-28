@@ -15,4 +15,4 @@
 - 햄버거 규칙은 sim.js 에 이미 있음(화면·모형은 아직)
 
 ## 에셋 출처
-- KayKit Restaurant Bits, City Builder Bits (CC0, Kay Lousberg) · Jua 글꼴 (OFL) · 효과음 ElevenLabs(n_* 이번에 제작, el_* 종호 님 제작) · 배경음악 attack 저장소 것
+- KayKit Restaurant Bits, City Builder Bits (CC0, Kay Lousberg) · Jua 글꼴 (OFL) · 효과음: npm game-sound-effects · @fastmotion/sfx (CC0 녹음), el_* 종호 님 제작 · 배경음악 attack 저장소 것

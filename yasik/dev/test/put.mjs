@@ -1,0 +1,5 @@
+import * as S from '../src/sim.js';
+const T=(nm,f)=>{let bad=0,n=0;for(let i=0;i<4000;i++){const s=S.newGame('bung');S.addPlayer(s,'h');const p=s.players.h;p.x=1.3+Math.random()*4.4;p.y=1.3+Math.random()*3.4;if([[.23,.23],[-.23,.23],[.23,-.23],[-.23,-.23]].some(([a,b])=>S.solid(s,Math.floor(p.x+a),Math.floor(p.y+b))))continue;const a=Math.random()*6.28;p.dx=Math.cos(a);p.dy=Math.sin(a);n++;if(!f(s,p))bad++}console.log(nm,'실패',(bad/n*100).toFixed(1)+'%')};
+T('준비 때 기구 놓기',(s,p)=>{p.lift={t:'mold'};S.grab(s,'h',S.aim(s,p,true,'h'));const r=S.BAL.radius;return !p.lift&&![[r,r],[-r,r],[r,-r],[-r,-r]].some(([a,b])=>S.solid(s,Math.floor(p.x+a*.99),Math.floor(p.y+b*.99)))});
+for(const k of['bean','batter','fish','bag'])T('장사 중 '+k+' 놓기 버튼',(s,p)=>{S.setReady(s,'h');Object.values(s.tiles).forEach(t=>t.st&&(t.st='a'));p.hold=k==='bag'?{k,c:['fish:bean']}:{k,f:'bean'};S.drop(s,'h');return !p.hold});
+T('떨어뜨린 봉투 다시 잡기',(s,p)=>{S.setReady(s,'h');for(const k in s.tiles)if(s.tiles[k].t==='counter')s.tiles[k].i={k:'bun'};p.hold={k:'bag',c:['fish:bean']};S.drop(s,'h');if(!s.floor.length)return false;S.grab(s,'h',null);return p.hold&&p.hold.k==='bag'&&!s.floor.length});

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
-import {W,H} from './sim.js';
+import {W,H,SLOTS} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
 function canvasTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
@@ -61,7 +61,7 @@ export class World{
     const c=this.bt.image,g=c.getContext('2d');g.fillStyle='#e9502a';g.fillRect(0,0,1536,146);g.fillStyle='#fff3df';g.font='104px Jua';g.textAlign='center';g.textBaseline='middle';[['어묵',250],['붕어빵',768],['국물 공짜',1286]].forEach(([t,x])=>g.fillText(t,x,78));this.bt.needsUpdate=true}
   resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
-  fit(){const c=this.C,land=this.w>this.h*1.15,pitch=land?.9:.98,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-4.95,0,-3.6],[4.95,0,-3.6],[-4.95,0,3.25],[4.95,0,3.25],[-4.5,1.5,-3.7],[4.5,1.5,-3.7]].map(p=>new T.Vector3(...p));
+  fit(){const hw=W/2+.38,c=this.C,land=this.w>this.h*1.15,pitch=land?.9:.98,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,-3.6],[hw,0,-3.6],[-hw,0,3.2],[hw,0,3.2],[-hw+.4,1.5,-3.7],[hw-.4,1.5,-3.7]].map(p=>new T.Vector3(...p));
     const top=land?74:Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
     for(let i=0;i<26;i++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const q=p.clone().project(c);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
       const pw=(x1-x0)/2*this.w,ph=(y1-y0)/2*this.h;box=[y0,y1];if(pw>aw||ph>ah)lo=d;else hi=d}
@@ -95,7 +95,7 @@ export class World{
         const win=s.phase==='result'&&s.ok;c.ch.setMood(win||s.loveT>0?'happy':s.phase==='result'&&!s.ok?'sad':'');c.ch.anim(dt,mv,!!p.hold,p.lift||win?4:p.busy||0)}
       for(const[id,c]of this.people)if(!s.players[id]){this.S.remove(c.ch.root);this.people.delete(id)}
       // 손님
-      for(const c of s.cust){let e=this.cust.get(c.id);const X=wx([1,3,5,7][c.slot]+.5);if(!e){e={ch:new Chef(randLook(c.v)),h:new T.Group,side:c.v%2?1:-1};e.ch.hold.add(e.h);this.cust.set(c.id,e);this.S.add(e.ch.root)}
+      for(const c of s.cust){let e=this.cust.get(c.id);const X=wx(SLOTS[c.slot]+.5);if(!e){e={ch:new Chef(randLook(c.v)),h:new T.Group,side:c.v%2?1:-1};e.ch.hold.add(e.h);this.cust.set(c.id,e);this.S.add(e.ch.root)}
         e.seen=this.tm;const R=e.ch.root,Z=-H/2-.62;let mv=0;if(c.st==='come'){const u=Math.min(1,c.t/1.1),q=1-(1-u)*(1-u);R.position.set(X+e.side*(1-q)*2.2,0,Z-(1-q)*3.4);R.rotation.y=lerpA(e.r??0,u<.85?Math.atan2(-e.side*2.2,3.4):0,1);mv=u<.9?1:0}
         else if(c.st==='wait'){R.position.set(X,0,Z);R.rotation.y=lerpA(R.rotation.y,0,.2);const f=c.p/c.pm;e.ch.setMood(f<.3?'angry':f<.6?'':'happy');if(f<.25)R.position.x=X+Math.sin(this.tm*26)*.012}
         else{const u=c.t;if(c.st==='happy'){this.setItem(e.h,{k:'bag',c:c.o});e.ch.setMood('happy')}else e.ch.setMood('angry');const w=c.st==='happy'?.55:.2;if(u>w){const q=(u-w)*2.4;R.position.set(X-e.side*q*.9,0,Z-q*1.3);R.rotation.y=lerpA(R.rotation.y,Math.atan2(-e.side*.9,-1.3),.2);mv=1}else if(c.st==='happy')R.position.y=Math.abs(Math.sin(u*14))*.12}
@@ -109,9 +109,14 @@ export class World{
     for(const p of this.puffs)if(p.t<p.l){p.t+=dt;const u=p.t/p.l;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(p.sz*(.5+u*1.1));p.m.material.opacity=p.op*Math.sin(Math.min(1,u)*Math.PI);if(u>=1)p.m.visible=false}
     for(const h of this.hearts)if(h.t<h.l){h.t+=dt;const u=Math.max(0,h.t/h.l);h.m.visible=h.t>0&&u<1;h.m.position.addScaledVector(h.v,h.t>0?dt:0);h.m.scale.setScalar(Math.sin(Math.min(1,u*1.05)*Math.PI)*.8);h.m.rotation.y=Math.sin(u*9)*.4}
     const sp=this.snow.geometry.attributes.position,a=sp.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*.75;a[i]+=Math.sin(this.tm+i)*dt*.18;if(a[i+1]<0)a[i+1]=9}sp.needsUpdate=true;
+    if(this.mk){this.mkT-=dt;this.mk.visible=this.mkT>0;this.mk.scale.setScalar(1.5-this.mkT);this.mk.material.opacity=Math.max(0,this.mkT*2)}
+    this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
     const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
     this.R.render(this.S,this.C)}
+  pick(x,y,s){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/this.w*2-1,1-y/this.h*2),this.C);const at=h=>{const p=new T.Vector3;r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-h),p);return[p.x+W/2,p.z+H/2]};
+    const a=at(.5);if(s.tiles[Math.floor(a[0])+','+Math.floor(a[1])])return a;return at(0)}
+  mark(x,y){if(!this.mk){this.mk=new T.Mesh(new T.RingGeometry(.26,.36,28),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,depthTest:false}));this.mk.rotation.x=-Math.PI/2;this.S.add(this.mk)}this.mk.position.set(wx(x+.5),.55,wz(y+.5));this.mkT=.45}
   screen(x,y,z){const v=new T.Vector3(x,y,z).project(this.C);return[(v.x+1)/2*this.w,(1-v.y)/2*this.h]}
   tileXY(k,h){const[x,y]=k.split(',').map(Number);return this.screen(wx(x+.5),h,wz(y+.5))}
   // 3D 모형을 작은 그림으로

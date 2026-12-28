@@ -15,6 +15,7 @@ export class Net{
     for(const k of['host','guest'])if(await take(k)){this.role=k;await onDisconnect(this.p(k)).remove();this.beat=setInterval(()=>set(this.p(k),{id:me,at:serverTimestamp()}).catch(()=>{}),4000);return k}
     return null}
   async load(){return(await get(this.p('save'))).val()}
+  picks(o){set(ref(this.db,'yasik/sfxpick/'+this.id),o).catch(()=>{})}
   save(s){return set(this.p('save'),JSON.stringify(s)).catch(()=>{})}
   send(k,v){set(this.p(k),v).catch(()=>{})}
   cmd(o){push(this.p('cmd'),JSON.stringify(o))}
