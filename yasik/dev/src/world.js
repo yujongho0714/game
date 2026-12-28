@@ -8,16 +8,16 @@ function canvasTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.h
 const glowTex=()=>canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,1,32,32,31);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.25,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});
 export class World{
   constructor(cv){const lowEnd=(navigator.hardwareConcurrency||8)<=4;
-    this.R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.R.setPixelRatio(Math.min(devicePixelRatio||1,lowEnd?1.5:2));
+    this.R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.R.setPixelRatio(Math.min(devicePixelRatio||1,lowEnd?1.4:1.8));
     this.R.shadowMap.enabled=true;this.R.shadowMap.type=T.PCFSoftShadowMap;
     const s=this.S=new T.Scene();s.background=new T.Color('#141a38');s.fog=new T.Fog('#141a38',22,42);
     this.C=new T.PerspectiveCamera(30,1,.5,80);this.cp=new T.Vector3(0,8,12);this.cl=new T.Vector3();this.view='title';
     this.R.toneMapping=T.NeutralToneMapping;this.R.toneMappingExposure=1.0;{const pm=new T.PMREMGenerator(this.R);s.environment=pm.fromScene(new RoomEnvironment,.04).texture;s.environmentIntensity=.32}
     s.add(new T.HemisphereLight('#9fb0e0','#4f4048',.9));const mo=new T.DirectionalLight('#a9bcf5',.6);mo.position.set(-6,9,-3);s.add(mo);
     const d=this.sun=new T.SpotLight('#ffd9ae',150,26,.66,.85,2);d.position.set(1.6,8.6,2.2);d.target.position.set(0,0,-.5);d.castShadow=true;d.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);d.shadow.camera.near=3;d.shadow.camera.far=16;d.shadow.normalBias=.03;d.shadow.bias=-.0004;d.shadow.radius=5;s.add(d,d.target);
-    for(const x of[-2,2]){const p=new T.PointLight('#ffa850',16,7.5,1.8);p.position.set(x,1.9,-3.5);s.add(p)}
+    {const p=new T.PointLight('#ffa850',30,9,1.8);p.position.set(0,2.1,-3.7);s.add(p)}
     {const p=new T.PointLight('#ffae5c',10,6,1.8);p.position.set(-.5,2,H/2+1.6);s.add(p)}
-    this.fill=new T.DirectionalLight('#ffe6cc',0);this.fill.position.set(1.5,2.2,6);s.add(this.fill);{const p=new T.PointLight('#ffb35a',4,3.2,1.6);p.position.set(-W/2+.6,1.1,-H/2+.6);s.add(p)}
+    this.fill=new T.DirectionalLight('#ffe6cc',0);this.fill.position.set(1.5,2.2,6);s.add(this.fill);
     this.env();this.tiles=new Map;this.people=new Map;this.cust=new Map;this.puffs=[];this.tm=0;
     this.hl=new T.Mesh(new Mk().box('#ffd43b',1.1,.05,.06,0,0,.53,{r:.02}).box('#ffd43b',1.1,.05,.06,0,0,-.53,{r:.02}).box('#ffd43b',.06,.05,1.1,.53,0,0,{r:.02}).box('#ffd43b',.06,.05,1.1,-.53,0,0,{r:.02}).geo(),GLOW);this.hl.visible=false;s.add(this.hl);
     this.arrow=new T.Mesh(new Mk().add(new T.ConeGeometry(.2,.3,4),'#ffd43b',0,0,0,{rx:Math.PI,ry:.785}).box('#ffd43b',.14,.22,.14,0,.24,0,{r:.02}).geo(),GLOW);this.arrow.visible=false;s.add(this.arrow);
@@ -82,8 +82,8 @@ export class World{
   target(){const t=this.view,port=this.w<this.h;if(t==='play')return[this.kdir.clone().multiplyScalar(this.kd),new T.Vector3(0,0,0),this.koff];
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
-  setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:v==='title'?.0:.25;this.roof.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
-  perf(dt){if(document.hidden||dt>.09)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pN<120)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f>.026&&!this.pL){const r=this.R.getPixelRatio();if(r>1.5){this.R.setPixelRatio(Math.max(1.5,r-.25));this.resize()}else{this.pL=1;this.sun.shadow.mapSize.set(1024,1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}}}}
+  setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
+  perf(dt){if(document.hidden||dt>.09)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pN<120)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f>.026&&!this.pL){const r=this.R.getPixelRatio();if(r>1.3){this.R.setPixelRatio(Math.max(1.3,r-.2));this.resize()}else{this.pL=1;this.sun.shadow.mapSize.set(1024,1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}}}}
   tileMesh(k,a){let e=this.tiles.get(k);if(e&&e.t===a.t)return e;if(e)this.S.remove(e.g);const g=stationMesh(a.t),[x,y]=k.split(',').map(Number);g.position.set(wx(x+.5),0,wz(y+.5));this.S.add(g);e={t:a.t,g,it:new T.Group,pop:0};e.it.position.y=TOP;g.add(e.it);this.tiles.set(k,e);return e}
   shade(s){const k=Object.keys(s.tiles).sort().join();if(k===this.shK)return;this.shK=k;const Q=32,w=(W+2)*Q,h=(H+2)*Q;if(!this.shC){this.shC=document.createElement('canvas');this.shC.width=w;this.shC.height=h;this.shT=new T.CanvasTexture(this.shC);const m=new T.Mesh(new T.PlaneGeometry(W+2,H+2),new T.MeshBasicMaterial({map:this.shT,transparent:true,depthWrite:false,color:'#120608'}));m.rotation.x=-Math.PI/2;m.position.y=.036;this.S.add(m);this.shM=m}
     const c=this.shC.getContext('2d');c.clearRect(0,0,w,h);c.shadowColor='rgba(0,0,0,.95)';c.shadowBlur=Q*.55;c.shadowOffsetX=5000;c.fillStyle='#000';for(const t in s.tiles){const[x,y]=t.split(',').map(Number);c.fillRect((x+1)*Q-5000,(y+1)*Q,Q,Q)}this.shT.needsUpdate=true}

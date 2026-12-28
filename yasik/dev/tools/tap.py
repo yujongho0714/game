@@ -12,7 +12,7 @@ try:
   tile=lambda k:g.evaluate('k=>__g.W.tileXY(k,__g.st.tiles[k]?.5:0)',k)
   def tap(k):x,y=tile(k);g.touchscreen.tap(x,y);st(60)
   info=lambda:g.evaluate("()=>{const p=__g.st.players.h;return [p.hold&&p.hold.k+(p.hold.c?':'+p.hold.c:''),p.lift&&p.lift.t,__g.st.phase]}")
-  st(3);g.click('#so');st(2);g.click('.shop');st(5)
+  st(3);g.click('#so');st(2);g.click('.shop');st(5);g.evaluate('__g.W.R.render=()=>{}')
   tap('3,3');print('준비: 불판 톡 → 듦',info());tap('3,2');print('빈 칸 톡 → 놓음',info(),g.evaluate("__g.st.tiles['3,2']&&__g.st.tiles['3,2'].t"))
   tap('3,2');tap('3,3');print('원래대로',info())
   g.click('.rdy .btn');st(3);tap('0,1');print('반죽 톡',info());tap('2,3');print('틀 톡(붓기)',info(),g.evaluate("__g.st.tiles['2,3'].st"))
