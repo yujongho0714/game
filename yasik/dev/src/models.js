@@ -89,7 +89,7 @@ export function stationMesh(t){const g=new T.Group();
     else if(t==='bean'||t==='custard'){const a=t==='bean'?['#5a2430','#6e2f3c','#7d3a48']:['#f7c948','#ffdc6b','#ffe693'];cart(m);m.cyl('#e8ebef',.38,.3,.2,0,.57,0).cyl('#aeb5c0',.39,.39,.025,0,.67,0).sph(a[0],.35,0,.66,0,{s:[1,.42,1]});
       for(let i=0;i<11;i++)m.sph(a[1+i%2],.06+(i%3)*.012,Math.cos(i*2.4)*.055*(i**.6),.8-.012*i,Math.sin(i*2.4)*.055*(i**.6),{seg:9,seg2:7});m.cap('#c98b4a',.022,.34,.2,.86,.04,{rz:-.6})}
     else if(t==='bag'){cart(m,WOOD);m.box('#8f5328',.7,.06,.5,0,.52,0,{r:.02});for(let i=0;i<6;i++)m.box(i%2?'#f4ead6':'#e9dcc0',.4,.035,.3,(i%2)*.02-.01,.565+i*.034,(i%3)*.012,{r:.008,ry:(i%3-1)*.05});m.box('#e8472f',.402,.036,.08,0,.737,.02,{r:.008})}
-    else if(t==='mold'){m.box('#454a55',.96,.36,.96,0,.2,0,{r:.04}).box(STEEL2,1,.05,1,0,.4,0,{r:.02}).box('#3d8ad6',.12,.12,.03,.28,.22,.48,{r:.02}).cyl('#e8472f',.045,.045,.05,-.05,.22,.49,{rx:1.57}).cyl('#e8472f',.045,.045,.05,-.25,.22,.49,{rx:1.57}).box('#2b2f38',.94,.08,.78,0,.47,.02,{r:.03})}
+    else if(t==='mold'){m.box('#454a55',.96,.36,.96,0,.2,0,{r:.04}).box(STEEL2,1,.05,1,0,.4,0,{r:.02}).box('#3d8ad6',.12,.12,.03,.28,.22,.48,{r:.02}).cyl('#e8472f',.045,.045,.05,-.05,.22,.49,{rx:1.57}).cyl('#e8472f',.045,.045,.05,-.25,.22,.49,{rx:1.57}).box('#2b2f38',.94,.1,.78,0,.475,.02,{r:.03});for(const x of[-.22,.22])m.cap('#8a4b2a',.038,.2,x,.485,.55,{rx:1.45}).cyl('#c3c9d2',.045,.045,.05,x,.488,.43,{rx:1.5})}
     else if(t==='oden'){cart(m);m.box('#8d96a3',.84,.24,.74,0,.6,0,{r:.04}).box('#c3c9d2',.88,.04,.78,0,.72,0,{r:.015}).box('#c98a3d',.76,.02,.66,0,.735,0,{r:.01}).box('#c3c9d2',.03,.05,.66,0,.735,0,{r:.01});for(const[x,z]of[[-.2,.1],[.22,-.12],[.15,.2]])m.cyl('#f5efd9',.085,.085,.05,x,.75,z).cyl('#e7ddb8',.05,.05,.052,x,.751,z)}
     else if(t==='bin'){m.cyl('#4e9a63',.36,.3,.52,0,.28,0,{seg:20}).cyl('#3d7f50',.39,.39,.07,0,.56,0,{seg:20}).cyl('#23392b',.3,.3,.02,0,.595,0).box('#fff3df',.26,.2,.02,0,.32,.335,{rx:-.11,r:.01}).tor('#4e9a63',.05,.014,0,.32,.348)}
     return m});
@@ -181,7 +181,7 @@ export class Chef{
     if(L.ex==='glass'||L.ex==='sun'){const e=new Mk();for(const s of[-1,1]){e.tor('#3a2a2a',.068,.011,s*.108,.012,.292,{ry:s*.33,seg:26});if(L.ex==='sun')e.cyl('#23232b',.067,.067,.012,s*.108,.012,.288,{rx:1.57,rz:-s*.33})}e.cap('#3a2a2a',.009,.04,0,.02,.31,{rz:1.57});head.add(e.mesh())}
     if(L.ex==='mask')head.add(new Mk().sph('#fbf8f2',.16,0,-.13,.19,{s:[1.1,.72,.75]}).mesh());
     if(L.ex==='scarf')body.add(new Mk().tor(tc,.155,.058,0,.52,.01,{rx:1.5}).box(tc,.09,.2,.05,.1,.42,.19,{r:.025,rz:.12}).mesh());
-    body.add(head);this.hold=new T.Group();this.hold.position.set(0,.29,.35);body.add(this.hold);this.root.add(body);this.mood='x';this.setMood('')}
+    head.scale.setScalar(1.05);body.scale.set(1.08,1,1.1);body.add(head);this.hold=new T.Group();this.hold.position.set(0,.29,.35);body.add(this.hold);this.root.add(body);this.mood='x';this.setMood('')}
   setMood(m){if(m===this.mood)return;this.mood=m;this.fm.material=face(this.look.face,m,this.look.skin)}
   // mv: 걷는 세기, carry: 들고 있나, work: 0 없음 1 썰기 2 설거지 3 긁기 4 만세
   anim(dt,mv,carry,work){this.t+=dt;this.phase+=dt*mv*13;const s=Math.sin(this.phase),c=Math.cos(this.phase),k=1-Math.pow(.0005,dt);this.mvS=(this.mvS||0)+(mv-(this.mvS||0))*k;const w=this.mvS;

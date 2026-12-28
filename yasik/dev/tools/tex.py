@@ -14,12 +14,12 @@ y=(yy+wob)%N;x=(xx+wob2)%N;row=(y/(N/R)).astype(int)%R;fy=(y/(N/R))%1
 off=np.array([0 if r%2 else .5 for r in range(R)])+rng.uniform(-.08,.08,R);u=(x/(N/C)+off[row])%C;col=u.astype(int)%C;fx=u%1
 gx=np.minimum(fx,1-fx)*(N/C);gy=np.minimum(fy,1-fy)*(N/R)
 d=np.minimum(gx,gy);d=np.where((gx<16)&(gy<16),16-np.hypot(16-gx,16-gy),d)
-h=np.clip((d-4)/13,0,1);h=h*h*(3-2*h)
-val=rng.uniform(.78,1.1,(R,C))[row,col];til=rng.uniform(-.25,.25,(R,C))[row,col]
+h=np.clip((d-1.2)/9,0,1);h=h*h*(3-2*h)
+val=rng.uniform(.86,1.1,(R,C))[row,col];til=rng.uniform(-.25,.25,(R,C))[row,col]
 H=h*(1+.18*til)+.22*(fbm(N,14,3)-.5)*h+.05*(fbm(N,3,4)-.5)
-base=np.array([98,104,116.]);warm=np.array([116,108,104.]);mixw=rng.uniform(0,1,(R,C))[row,col][...,None]
+base=np.array([84,98,120.]);warm=np.array([98,100,108.]);mixw=rng.uniform(0,1,(R,C))[row,col][...,None]
 alb=(base*(1-mixw)+warm*mixw)*val[...,None]*(.78+.44*fbm(N,18,7))[...,None]
-alb=alb*(.46+.54*h)[...,None]
+alb=alb*(.62+.38*h)[...,None]
 Image.fromarray(np.clip(alb,0,255).astype('u1')).save('dist/a/stone.jpg',quality=86)
 def nrm(H,k):
     gx=(np.roll(H,-1,1)-np.roll(H,1,1))*k;gy=(np.roll(H,-1,0)-np.roll(H,1,0))*k;n=np.dstack([-gx,gy,np.ones_like(H)]);n/=np.linalg.norm(n,axis=2,keepdims=True);return n

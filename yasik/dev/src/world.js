@@ -13,8 +13,8 @@ export class World{
     const s=this.S=new T.Scene();s.background=new T.Color('#141a38');s.fog=new T.Fog('#141a38',22,42);
     this.C=new T.PerspectiveCamera(30,1,.5,80);this.cp=new T.Vector3(0,8,12);this.cl=new T.Vector3();this.view='title';
     this.R.toneMapping=T.NeutralToneMapping;this.R.toneMappingExposure=1.0;{const pm=new T.PMREMGenerator(this.R);s.environment=pm.fromScene(new RoomEnvironment,.04).texture;s.environmentIntensity=.32}
-    s.add(new T.HemisphereLight('#9fb0e0','#4f4048',.9));const mo=new T.DirectionalLight('#a9bcf5',.6);mo.position.set(-6,9,-3);s.add(mo);
-    const d=this.sun=new T.SpotLight('#ffd9ae',150,26,.66,.85,2);d.position.set(1.6,8.6,2.2);d.target.position.set(0,0,-.5);d.castShadow=true;d.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);d.shadow.camera.near=3;d.shadow.camera.far=16;d.shadow.normalBias=.03;d.shadow.bias=-.0004;d.shadow.radius=5;s.add(d,d.target);
+    s.add(new T.HemisphereLight('#a9c0ee','#6a4f40',.8));const mo=new T.DirectionalLight('#a9bcf5',.6);mo.position.set(-6,9,-3);s.add(mo);
+    const d=this.sun=new T.SpotLight('#ffcf98',185,26,.66,.85,2);d.position.set(1.6,8.6,2.2);d.target.position.set(0,0,-.5);d.castShadow=true;d.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);d.shadow.camera.near=3;d.shadow.camera.far=16;d.shadow.normalBias=.03;d.shadow.bias=-.0004;d.shadow.radius=5;s.add(d,d.target);
     {const p=new T.PointLight('#ffa850',30,9,1.8);p.position.set(0,2.1,-3.7);s.add(p)}
     {const p=new T.PointLight('#ffae5c',10,6,1.8);p.position.set(-.5,2,H/2+1.6);s.add(p)}
     this.fill=new T.DirectionalLight('#ffe6cc',0);this.fill.position.set(1.5,2.2,6);s.add(this.fill);
@@ -37,7 +37,7 @@ export class World{
     // 주방 바닥: 나무 발판
     const f=new Mk();for(let i=0;i<18;i++)f.box(['#7d4d2c','#88552f','#744526'][i%3],W+.3,.05,.31,0,.005,-H/2+.17+i*(H/17.4),{r:.02});const fm=f.mesh();fm.castShadow=false;s.add(fm);
     // 눈 쌓인 자리
-    const sn=new Mk();for(const[x,z,q]of[[-6.2,1.6,1],[6.4,2.1,1.1],[-6.8,-4.6,1.1],[6.6,-4.4,1],[-4.6,4.9,.9],[4.9,5.6,1.2],[1.2,7.6,1],[-2.6,-8.7,1],[2.4,-9.4,1]])for(let i=0;i<7;i++)sn.sph('#eef3ff',(.4+(i*37%5)*.07)*q,x+Math.cos(i*2.1+x)*.62*q,-.06,z+Math.sin(i*1.7+z)*.46*q,{s:[1.25,.62,1],seg:22,seg2:14});const snm=sn.mesh();snm.castShadow=false;s.add(snm);
+    const sn=new Mk();for(const[x,z,q]of[[-6.2,1.6,1],[6.4,2.1,1.1],[-6.8,-4.6,1.1],[6.6,-4.4,1],[-4.6,4.9,.9],[4.9,5.6,1.2],[1.2,7.6,1],[-2.6,-8.7,1],[2.4,-9.4,1]])for(let i=0;i<7;i++)sn.sph('#eef3ff',(.4+(i*37%5)*.07)*q,x+Math.cos(i*2.1+x)*.62*q,-.06,z+Math.sin(i*1.7+z)*.46*q,{s:[1.35,.36,1.05],seg:22,seg2:14});const snm=sn.mesh();snm.castShadow=false;s.add(snm);
     // 골목 건물
     const L=['building_A_withoutBase','building_C_withoutBase','building_E_withoutBase','building_B_withoutBase','building_D_withoutBase','building_F_withoutBase'];
     L.concat(L).forEach((n,i)=>{const m=kit(n,2.1);m.position.set(-17+i*3.6,0,-11.5-(i%2)*.7);m.castShadow=false;s.add(m);(this.front=this.front||[]).push(m)});
@@ -62,7 +62,7 @@ export class World{
     // 전구 줄
     const wire=new Mk(),bulbs=new Mk();for(let i=0;i<=12;i++){const u=i/12,x=-X+u*2*X,y=2.42-Math.sin(u*Math.PI*3)**2*.16;wire.cyl('#2b2540',.015,.02,.09,x,y-.02,Z0);bulbs.sph('#ffe08a',.072,x,y-.12,Z0,{seg:12})}this.bulbs=bulbs.mesh(GLOW);st.add(wire.mesh(),this.bulbs);
     {const ps=[];for(let i=0;i<=12;i++){const u=i/12;ps.push(-X+u*2*X,2.42-Math.sin(u*Math.PI*3)**2*.16-.12,Z0)}for(const x of[-X,X])for(let i=0;i<7;i++){const y=1.36-Math.sin(i/6*Math.PI)**2*.12,z=Z0+.3+i*(H-.2)/6;ps.push(x+Math.sign(x)*.38,y,z)}
-      const bs=new Mk();for(let i=39;i<ps.length;i+=3)bs.sph('#ffe08a',.05,ps[i],ps[i+1],ps[i+2],{seg:10});st.add(bs.mesh(GLOW));const gg=new T.BufferGeometry;gg.setAttribute('position',new T.Float32BufferAttribute(ps,3));this.halo=new T.Points(gg,new T.PointsMaterial({map:glowTex(),color:'#ff9c3a',size:1.15,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));st.add(this.halo)}
+      const bs=new Mk();for(let i=39;i<ps.length;i+=3)bs.sph('#ffe08a',.05,ps[i],ps[i+1],ps[i+2],{seg:10});st.add(bs.mesh(GLOW));const gg=new T.BufferGeometry;gg.setAttribute('position',new T.Float32BufferAttribute(ps,3));this.halo=new T.Points(gg,new T.PointsMaterial({map:glowTex(),color:'#ff9c3a',size:1.5,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));st.add(this.halo)}
     // 가게가 크면서 늘어나는 장식
     this.deco=[];const d1=new T.Group();const ln=new Mk(),lg=new Mk();for(const x of[-X,X])for(let i=0;i<9;i++){const u=i/8;lg.sph(['#ff7b6b','#ffd34d','#7be08c','#76b8ff'][i%4],.06,x,1.12-Math.sin(u*Math.PI*2)**2*.08,Z0+.2+u*(H-.1),{seg:10});}d1.add(lg.mesh(GLOW));
     const d2=new T.Group();for(const x of[-X-.02,X+.02]){const m=new Mk().sph('#e8362a',.24,0,0,0,{s:[1,1.12,1]}).cyl('#3a2a2a',.1,.1,.06,0,.27,0).cyl('#3a2a2a',.1,.1,.06,0,-.27,0).cyl('#f5b93b',.02,.02,.16,0,-.36,0).mesh(patchMat(new T.MeshStandardMaterial({vertexColors:true,emissive:'#c23a14',emissiveIntensity:1.3})));m.position.set(x,2.05,Z0-.28);d2.add(m)}
@@ -74,11 +74,11 @@ export class World{
     const c=this.bt.image,g=c.getContext('2d');g.fillStyle='#e9502a';g.fillRect(0,0,1536,146);g.fillStyle='#fff3df';g.font='104px Jua';g.textAlign='center';g.textBaseline='middle';[['어묵',250],['붕어빵',768],['국물 공짜',1286]].forEach(([t,x])=>g.fillText(t,x,78));this.bt.needsUpdate=true}
   resize(){const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
-  fit(){const hw=W/2+.38,c=this.C,land=this.w>this.h*1.15,pitch=land?.84:.86,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,-3.6],[hw,0,-3.6],[-hw,0,3.2],[hw,0,3.2],[-hw+.4,1.5,-3.7],[hw-.4,1.5,-3.7]].map(p=>new T.Vector3(...p));
+  fit(){const hw=W/2+.38,c=this.C,land=this.w>this.h*1.15,pitch=land?.78:.74,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,-3.6],[hw,0,-3.6],[-hw,0,3.2],[hw,0,3.2],[-hw+.4,1.5,-3.7],[hw-.4,1.5,-3.7]].map(p=>new T.Vector3(...p));
     const top=land?74:Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
     for(let i=0;i<26;i++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const q=p.clone().project(c);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
       const pw=(x1-x0)/2*this.w,ph=(y1-y0)/2*this.h;box=[y0,y1];if(pw>aw||ph>ah)lo=d;else hi=d}
-    this.kd=hi;this.ps=land?1.1:1.24;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
+    this.kd=hi;this.ps=land?1.2:1.32;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
   target(){const t=this.view,port=this.w<this.h;if(t==='play')return[this.kdir.clone().multiplyScalar(this.kd),new T.Vector3(0,0,0),this.koff];
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
@@ -89,6 +89,7 @@ export class World{
     const c=this.shC.getContext('2d');c.clearRect(0,0,w,h);c.shadowColor='rgba(0,0,0,.95)';c.shadowBlur=Q*.55;c.shadowOffsetX=5000;c.fillStyle='#000';for(const t in s.tiles){const[x,y]=t.split(',').map(Number);c.fillRect((x+1)*Q-5000,(y+1)*Q,Q,Q)}this.shT.needsUpdate=true}
   setItem(grp,it){const k=it?JSON.stringify([it.k,it.c,it.f]):'';if(grp.userData.k===k)return false;grp.userData.k=k;grp.clear();if(it)grp.add(itemMesh(it));return true}
   puff(x,y,z,o={}){const p=this.puffs.find(p=>p.t>=p.l);if(!p)return;p.t=0;p.l=o.l||1.3;p.sz=o.sz||.35;p.op=o.op||.4;p.m.material.color.set(o.c||'#ffffff');p.m.position.set(x+(Math.random()-.5)*.25,y,z+(Math.random()-.5)*.2);p.v.set((Math.random()-.5)*.25,o.v||.55,0);p.m.visible=true}
+  foot(root){const m=new T.Mesh(this.ftG||(this.ftG=new T.PlaneGeometry(.95,.72)),this.ftM||(this.ftM=new T.MeshBasicMaterial({map:this.pt,color:'#0a0408',transparent:true,opacity:.55,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.y=.012;root.add(m);root.userData.ft=m}
   heart(x,z){for(let i=0;i<4;i++){const h=this.hearts.find(p=>p.t>=p.l);if(!h)return;h.t=-i*.09;h.l=1.2;h.m.position.set(x+(Math.random()-.5)*.6,1.1,z);h.v.set((Math.random()-.5)*.5,.9,0)}}
   sync(s,me,mePos,dt,tk,g){this.tm+=dt;this.perf(dt);
     const lv=[3,5,7];this.deco.forEach((d,i)=>d.visible=(this.view!=='dress')&&!!s&&s.day>=lv[i]);
@@ -107,7 +108,7 @@ export class World{
     if(s&&show){for(const id in s.players){const p=s.players[id];let c=this.people.get(id);if(!c){c={ch:new Chef(p.look),x:p.x,y:p.y,r:0,h:new T.Group,lift:null};c.ch.hold.add(c.h);this.people.set(id,c);this.S.add(c.ch.root)}
         const kk=JSON.stringify(p.look);if(c.lk!==kk){c.ch.set(p.look);c.ch.hold.add(c.h);c.lk=kk}
         const P=id===me&&mePos?mePos:p,kq=id===me?1:1-Math.pow(.00002,dt);const ox=c.x,oy=c.y;if(Math.hypot(P.x-c.x,P.y-c.y)>2.5){c.x=P.x;c.y=P.y}c.x+=(P.x-c.x)*kq;c.y+=(P.y-c.y)*kq;c.r=lerpA(c.r,Math.atan2(P.dx,P.dy),1-Math.pow(.00001,dt));
-        c.ch.root.scale.setScalar(this.view==='play'?this.ps:1);c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
+        if(!c.ch.root.children.includes(c.ch.root.userData.ft))this.foot(c.ch.root);c.ch.root.scale.setScalar(this.view==='play'?this.ps:1);c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
         this.setItem(c.h,p.hold);if(!!p.lift!==!!c.lift){if(c.lift){c.ch.root.remove(c.lift);c.lift=null}if(p.lift){c.lift=stationMesh(p.lift.t);c.lift.scale.setScalar(.72);c.lift.position.set(0,1.12,.12);c.ch.root.add(c.lift)}}
         const win=s.phase==='result'&&s.ok;c.ch.setMood(win||s.loveT>0?'happy':s.phase==='result'&&!s.ok?'sad':'');c.ch.anim(dt,mv,!!p.hold,p.lift||win?4:p.busy||0)}
       for(const[id,c]of this.people)if(!s.players[id]){this.S.remove(c.ch.root);this.people.delete(id)}
@@ -116,7 +117,7 @@ export class World{
         e.seen=this.tm;const R=e.ch.root,Z=-H/2-.62;let mv=0;if(c.st==='come'){const u=Math.min(1,c.t/1.1),q=1-(1-u)*(1-u);R.position.set(X+e.side*(1-q)*2.2,0,Z-(1-q)*3.4);R.rotation.y=lerpA(e.r??0,u<.85?Math.atan2(-e.side*2.2,3.4):0,1);mv=u<.9?1:0}
         else if(c.st==='wait'){R.position.set(X,0,Z);R.rotation.y=lerpA(R.rotation.y,0,.2);const f=c.p/c.pm;e.ch.setMood(f<.3?'angry':f<.6?'':'happy');if(f<.25)R.position.x=X+Math.sin(this.tm*26)*.012}
         else{const u=c.t;if(c.st==='happy'){this.setItem(e.h,{k:'bag',c:c.o});e.ch.setMood('happy')}else e.ch.setMood('angry');const w=c.st==='happy'?.55:.2;if(u>w){const q=(u-w)*2.4;R.position.set(X-e.side*q*.9,0,Z-q*1.3);R.rotation.y=lerpA(R.rotation.y,Math.atan2(-e.side*.9,-1.3),.2);mv=1}else if(c.st==='happy')R.position.y=Math.abs(Math.sin(u*14))*.12}
-        R.scale.setScalar(this.view==='play'?this.ps:1);R.visible=true;e.ch.anim(dt,mv,c.st==='happy',0)}
+        if(!R.userData.ft)this.foot(R);R.scale.setScalar(this.view==='play'?this.ps:1);R.visible=true;e.ch.anim(dt,mv,c.st==='happy',0)}
       for(const[id,e]of this.cust)if(e.seen!==this.tm){this.S.remove(e.ch.root);this.cust.delete(id)}
     }else{for(const c of this.people.values())c.ch.root.visible=false;for(const c of this.cust.values())c.ch.root.visible=false}
     // 표시
