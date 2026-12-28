@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {bl,warmFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
+import {bl,VMD,warmFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
 import {W,H,SLOTS,DIR,setSize} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
@@ -67,7 +67,9 @@ export class World{
     // 물결 차양과 현수막(손님 쪽, 주방 쪽 둘 다 읽힘)
     const n=Math.round(W*2.2)|1,w=(2*X+.3)/n,aw=new Mk(),sc=new T.Shape();sc.moveTo(-w/2,.2);sc.lineTo(w/2,.2);sc.lineTo(w/2,-.04);sc.absarc(0,-.04,w/2,0,-PI,true);sc.lineTo(-w/2,.2);const sg=new T.ExtrudeGeometry(sc,{depth:.03,bevelEnabled:false,curveSegments:8});
     for(let i=0;i<n;i++){const c=i%2?'#ffd23e':'#e23b22',x=-X-.15+w*(i+.5);aw.add(sg,c,x,2.95,Z0-.82,{kd:5});aw.box(c,w+.003,.035,.86,x,3.27,Z0-.42,{rx:-.3,r:.008,kd:5})}st.add(aw.mesh());
-    const bw=Math.min(2*X-.3,9.5),bm=new T.MeshBasicMaterial({map:this.bt,color:'#dccdb4'});for(const f of[0,1]){const b=new T.Mesh(new T.PlaneGeometry(bw,.62),bm);b.position.set(0,f?2.36:2.78,Z0+(f?-.88:.06));b.rotation.y=f*PI;st.add(b)}
+    const bw=Math.min(2*X-.3,9.5),bm=new T.MeshBasicMaterial({map:this.bt,color:'#dccdb4'});{const b=new T.Mesh(new T.PlaneGeometry(bw,.62),bm);b.position.set(0,2.78,Z0+.06);st.add(b);
+      const g=new T.PlaneGeometry(3.4,.68),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,.5+(uv.getX(i)-.5)*(3.4/.68)*134/2048);const f=new T.Mesh(g,bm);f.rotation.y=PI;f.position.set(0,2.36,Z0-.89);st.add(f);
+      const pl=new Mk();pl.box('#e2ac22',2*X+.2,.68,.02,0,2.36,Z0-.86,{r:.008,kd:5}).box('#e23b22',2*X+.2,.05,.03,0,2.04,Z0-.865,{r:.01,kd:5});st.add(this.fs=pl.mesh());this.fs.add(f);f.position.set(0,2.36,Z0-.89);this.fs.visible=this.view==='title'}
     // 지붕(제목 화면)
     const roof=this.roof=new T.Group(),rf=new Mk();for(let i=0;i<n;i++){const x=-X-.15+w*(i+.5),c=i%2?'#ffd23e':'#e23b22';for(const f of[-1,1])rf.box(c,w+.004,.06,L*.53,x,3.62,f*L*.25,{rx:f*.24,r:.015,kd:5})}roof.add(rf.mesh());st.add(roof);
     // 전구 줄
@@ -83,14 +85,14 @@ export class World{
   resize(){if(!this.site)this.build();const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
   fit(){const port=this.w<this.h*.8,hx=port?3.75:Math.min(W/2,5.7),hz=Math.min(H/2,port?4.5:3.8),hw=hx+.38,zt=-hz-.6,zb=hz+.2,c=this.C,land=this.w>this.h*1.15,pitch=land?.78:.74,dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch)),pts=[[-hw,0,zt],[hw,0,zt],[-hw,0,zb],[hw,0,zb],[-hw+.4,1.5,zt-.1],[hw-.4,1.5,zt-.1]].map(p=>new T.Vector3(...p));
-    const top=land?74:Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
+    const top=land?Math.max(84,this.h*.17):Math.max(96,this.h*.13),bot=land?6:Math.min(250,this.h*.29),side=6;const aw=this.w-side*2,ah=this.h-top-bot;let lo=5,hi=60,box;c.clearViewOffset();
     for(let i=0;i<26;i++){const d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();c.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const q=p.clone().project(c);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
       const pw=(x1-x0)/2*this.w,ph=(y1-y0)/2*this.h;box=[y0,y1];if(pw>aw||ph>ah)lo=d;else hi=d}
     this.kd=hi;this.panMax=Math.max(0,W/2-hw+.75);this.panZ=Math.max(0,H/2-hz);this.ps=land?1.2:1.32;this.kdir=dir;const midPx=(1-(box[0]+box[1])/2)/2*this.h,want=top+ah/2;this.koff=midPx-want;if(this.view==='play'){this.S.fog.near=this.kd+7;this.S.fog.far=this.kd+24}}
   target(){const t=this.view,port=this.w<this.h;if(t==='play'){const x=Math.max(-this.panMax,Math.min(this.panMax,(this.fx||0)*.85));const z=Math.max(-this.panZ,Math.min(this.panZ,(this.fz||0)*.9)),q=this.kdir.clone().multiplyScalar(this.kd);q.x=x;q.z+=z;return[q,new T.Vector3(x,0,z),this.koff]}
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
-    const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(3.4+a,2.7,-19),new T.Vector3(0,1.5,-1.5),this.h*.02]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
-  setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
+    const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(2.4+a,2.2,-14.6),new T.Vector3(0,1.42,-2.4),this.h*.005]:[new T.Vector3(3+a,2.3,-13.5),new T.Vector3(0,1.5,-2),this.h*.1,this.w*.12]}
+  setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';if(this.fs)this.fs.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
   perf(dt){if(document.hidden||dt>.6)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.25:.6,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
     if(this.lv===1){sh.mapSize.set(1024,1024);if(sh.map){sh.map.dispose();sh.map=null}this.S.traverse(o=>{if(o.isPointLight&&o.position.z>0)o.visible=false});if(px>1.5e6)this.R.setPixelRatio(Math.max(lo,Math.sqrt(1.5e6/(this.w*this.h))))}
     else if(r>lo+.02)this.R.setPixelRatio(Math.max(lo,r*(f>.05?.7:.85)));else if(this.lv<12&&!this.lite){this.lite=1;this.sun.castShadow=false;this.S.traverse(o=>{if(o.isPointLight)o.visible=false})}
@@ -115,8 +117,9 @@ export class World{
         if(a.t==='mold'&&!!a.fx!==!!e.fx){e.fx=!!a.fx;if(e.kit)e.g.remove(e.kit);e.kit=null;if(a.fx){e.kit=flipKit();e.kit.position.set(-.40,.50,-.40);e.kit.userData.arm.rotation.y=-.55;e.g.add(e.kit)}}
         if(e.kit){const u=e.g.userData;e.kit.userData.arm.rotation.z=u.fl>0?Math.sin(u.fl*Math.PI)*.9:e.kit.userData.arm.rotation.z*.85+.05}
         if(a.t==='belt'){const u=e.g.userData;if(u.d!==a.d){u.d=a.d;e.g.children[0].rotation.y=-(a.d||0)*Math.PI/2}const d=DIR[a.d||0],q=a.i?a.p-.5:0;e.it.position.set(d[0]*q,.47,d[1]*q);e.it.rotation.y=-(a.d||0)*Math.PI/2}
+        if(a.t==='serve'){const on=s.phase!=='open'||s.cust.some(c=>c.slot===a.slot&&c.st==='wait'),m=on?VM:VMD,o=e.g.children[0];if(o.material!==m)o.material=m}
         if(a.t==='warmer'){const u=e.g.userData,key=(a.c||[]).join();if(u.key!==key){u.key=key;u.food.clear();if(key)u.food.add(warmFood(a.c))}if(key&&Math.random()<dt*1.2)this.puff(e.g.position.x,.8,e.g.position.z,{op:.2,sz:.3})}
-        if(a.t==='packer'){e.it.position.y=.46;e.it.scale.setScalar(a.i?.5+.5*Math.min(1,a.p):1)}
+        if(a.t==='packer'){e.it.position.y=.46;e.it.scale.setScalar(a.i?.6+.75*Math.min(1,a.p):1)}
         if(['picker','pourer','filler'].includes(a.t)){if(e.ac!==a.ac){if(e.ac!=null||a.ac===1)e.an=1;e.ac=a.ac}e.an=Math.max(0,(e.an||0)-dt*(a.t==='picker'?1.7:2.2));const q=e.an,ar=e.g.userData.arm;
           if(ar){const D=d=>Math.PI/2-(d||0)*Math.PI/2,to=q>.5?D(a.dr):q>0?D(a.to):D(a.to??a.dr??1);ar.rotation.y=lerpA(ar.rotation.y,to,1-Math.pow(.00004,dt));ar.position.y=.8-Math.abs(Math.sin(q*Math.PI*2))*.1}else if(q>0){const d=DIR[a.dr||0],w=Math.sin(q*Math.PI);e.g.children[0].position.set(d[0]*.14*w,w*.03,d[1]*.14*w)}else e.g.children[0].position.set(0,0,0)}
         if(a.t==='oden'){e.g.userData.sk.forEach((m,i)=>m.visible=i<a.n);if(Math.random()<dt*2.4)this.puff(e.g.position.x,.85,e.g.position.z,{op:.28})}

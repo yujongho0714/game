@@ -24,6 +24,7 @@ float tri(int c,float sc){vec3 a=pow(abs(vON),vec3(4.));a/=a.x+a.y+a.z;vec3 X=te
   .replace('#include <metalnessmap_fragment>',`float metalnessFactor=kd>3.5&&kd<4.5?.75:kd>5.5&&kd<6.5?.45:0.;`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {float hh=gD*(kd<.5?.0012:kd<3.5?.012:kd<4.5?.001:kd<5.5?.005:.004);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr);}`)};return m};patchMat(VM);
+export const VMD=patchMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,color:'#8a8a92'}));
 const KIND={};const kset=(k,l)=>l.split(' ').forEach(c=>KIND['#'+c]=k);
 kset(1,'b9733c c47f45 8f5328 7c4521 c98b4a d9a35e e2a45f a8744b b27d52 a06d45 8a4b2a 6b3d22 4a2b1a 7d4d2c 88552f 744526 6e4426 a5713f 8f5f36 9c6a42');kset(4,'c3c9d2 9aa3b0 aeb5c0 e8ebef d9dde2 c9ced6 d5d9e2 f2f4f6 8d96a3 8f98a8');
 kset(5,'ef5a2c c73f1b fff3df e8472f f0912d f5c93b 6fb552 2f9c8c 3b82d0 6a5bd0 d95c96 f4f1ea 3a3d4d 4a5070 f4ead6 e9dcc0');kset(6,'2b2f38 1d2027 363b46 454a55 3b404c');kset(7,'d98b3a a8601f efb04a cf8327 5a2430 6e2f3c 7d3a48 f7c948 ffdc6b ffe693 f3dfae c98a3d fbeec9 f0d9a4');
