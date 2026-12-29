@@ -45,7 +45,7 @@ export class World{
     L.concat(L).forEach((n,i)=>{const m=kit(n,2.1);m.position.set(-18+i*3.4,0,13.2+(i%2));m.rotation.y=Math.PI;m.castShadow=false;s.add(m);this.back=(this.back||[]);this.back.push(m)});
     this.vin=vinylTex();this.pave=paveTex();this.bt=bannerTex();
     // 눈
-    const n=240,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*26;a[i*3+1]=Math.random()*9;a[i*3+2]=(Math.random()-.5)*24}const sg2=new T.BufferGeometry;sg2.setAttribute('position',new T.BufferAttribute(a,3));this.snow=new T.Points(sg2,new T.PointsMaterial({color:'#fff',size:.075,transparent:true,opacity:.8,depthWrite:false}));s.add(this.snow)}
+    const n=240,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*26;a[i*3+1]=Math.random()*9;a[i*3+2]=(Math.random()-.5)*24}const sg2=new T.BufferGeometry;sg2.setAttribute('position',new T.BufferAttribute(a,3));this.snow=new T.Points(sg2,new T.PointsMaterial({color:'#fff',map:canvasTex(32,32,g=>{g.clearRect(0,0,32,32);const r=g.createRadialGradient(16,16,2,16,16,15);r.addColorStop(0,'#fff');r.addColorStop(.55,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32)}),size:.09,transparent:true,opacity:.8,depthWrite:false}));s.add(this.snow)}
   // 가게 크기에 맞춰 포장마차를 다시 세움(진짜 붕어빵 포장마차: 은색 파이프, 노랑 빨강 물결 차양, 초록 천막과 투명 비닐, 노란 현수막)
   build(){if(this.site)this.S.remove(this.site);const s=this.site=new T.Group;this.S.add(s);const dx=(W-9)/2,dz=(H-7)/2,X=W/2+.3,Z0=-H/2-.18,Z1=H/2+.2,PI=Math.PI;this.uH.value.set(W/2+.6,H/2+.6);this.sun.angle=.74+dx*.05;this.sun.intensity=235+dx*22;
     const put=(n,x,z,sc,ry=0)=>{const m=kit(n,sc);m.position.set(x+Math.sign(x)*(1.3+dx),0,z+Math.sign(z)*dz);m.rotation.y=ry;s.add(m);return m};
@@ -161,7 +161,7 @@ export class World{
     this.arrow.visible=!!g&&show&&g!==tk;if(g){put(this.arrow,g,s.tiles[g]?.t==='serve'?.85:1.35+Math.sin(this.tm*6)*.1);this.arrow.rotation.y=this.tm*2}
     for(const p of this.puffs)if(p.t<p.l){p.t+=dt;const u=p.t/p.l;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(p.sz*(.5+u*1.1));p.m.material.opacity=p.op*Math.sin(Math.min(1,u)*Math.PI);if(u>=1)p.m.visible=false}
     for(const h of this.hearts)if(h.t<h.l){h.t+=dt;const u=Math.max(0,h.t/h.l);h.m.visible=h.t>0&&u<1;h.m.position.addScaledVector(h.v,h.t>0?dt:0);h.m.scale.setScalar(Math.sin(Math.min(1,u*1.05)*Math.PI)*.8);h.m.rotation.y=Math.sin(u*9)*.4}
-    const sw=!!(s&&s.cards&&s.cards.snow);this.snow.material.size=sw?.13:.075;this.snow.material.opacity=sw?.95:.8;const sp=this.snow.geometry.attributes.position,a=sp.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*(sw?1.15:.75);a[i]+=Math.sin(this.tm+i)*dt*.18;if(a[i+1]<0)a[i+1]=9}sp.needsUpdate=true;
+    const sw=!!(s&&s.cards&&s.cards.snow);this.snow.material.size=sw?.17:.09;this.snow.material.opacity=sw?.95:.8;const sp=this.snow.geometry.attributes.position,a=sp.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*(sw?1.15:.75);a[i]+=Math.sin(this.tm+i)*dt*.18;if(a[i+1]<0)a[i+1]=9}sp.needsUpdate=true;
     if(this.mk){this.mkT-=dt;this.mk.visible=this.mkT>0;this.mk.scale.setScalar(1.5-this.mkT);this.mk.material.opacity=Math.max(0,this.mkT*2)}
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
