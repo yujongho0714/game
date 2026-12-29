@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {bl,VMD,warmFood,coldFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
+import {bl,VMD,warmFood,coldFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
 import {W,H,SLOTS,DIR,setSize} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
@@ -144,6 +144,9 @@ export class World{
         c.on=this.tm;const q=1-Math.pow(.00002,dt);if(Math.hypot(b.x-c.x,b.y-c.y)>2.5){c.x=b.x;c.y=b.y}c.x+=(b.x-c.x)*q;c.y+=(b.y-c.y)*q;c.r=lerpA(c.r,Math.atan2(b.dx,b.dy),1-Math.pow(.0005,dt));const dock=c.x-x>0&&c.x-x<1&&c.y-y>0&&c.y-y<1;c.lift=(c.lift||0)+((dock?.09:0)-(c.lift||0))*Math.min(1,dt*9);
         c.g.position.set(wx(c.x),.02+c.lift+Math.abs(Math.sin(this.tm*(b.mv?14:2.4)))*(b.mv?.022:.008),wz(c.y));c.g.rotation.set(b.mv?.06:0,c.r,b.mv?Math.sin(this.tm*14)*.03:0);c.g.scale.setScalar(this.ps*1.02);c.g.visible=true;this.setItem(c.h,b.hold)}
       for(const[k,c]of bs)if(c.on!==this.tm){this.S.remove(c.g);bs.delete(k)}
+      // 길고양이 · 라디오: 손님 줄 사이 의자 위
+      const pt=this.pets||(this.pets={});for(const[n,x]of[['cat',2.5],['radio',6.5]]){const on=!!(s.cards&&s.cards[n]);let g=pt[n];if(on&&!g){g=pt[n]=new T.Group;const st=bl('stool');st.scale.setScalar(1.25);const m=n==='cat'?catMk():bl('radio');m.position.y=n==='cat'?.52:.52;m.scale.setScalar(n==='cat'?1.45:1.3);m.name='m';g.add(st,m);this.foot(g);this.S.add(g)}if(!g)continue;g.visible=on;if(!on)continue;
+        g.position.set(wx(x),0,-H/2-.72);const m=g.getObjectByName('m');if(n==='cat'){m.userData.tail.rotation.set(Math.sin(this.tm*1.7)*.18,Math.sin(this.tm*1.1)*.35,0);m.scale.y=1.45*(1+Math.sin(this.tm*2.2)*.014);m.rotation.y=Math.sin(this.tm*.33)*.35;if(s.phase==='open'&&Math.random()<dt*.05)this.heart(wx(x),-H/2-.7)}else{const b=s.phase==='open'?Math.abs(Math.sin(this.tm*5.45)):0;m.scale.set(1.3*(1+b*.02),1.3*(1-b*.03),1.3)}}
       // 손님
       for(const c of s.cust){let e=this.cust.get(c.id);const X=wx(SLOTS[c.slot]+.5);if(!e){e={ch:new Chef(randLook(c.v)),h:new T.Group,side:c.v%2?1:-1};e.ch.hold.add(e.h);this.cust.set(c.id,e);this.S.add(e.ch.root)}
         e.seen=this.tm;const R=e.ch.root,Z=-H/2-.62;let mv=0;if(c.st==='come'){const u=Math.min(1,c.t/1.1),q=1-(1-u)*(1-u);R.position.set(X+e.side*(1-q)*2.2,0,Z-(1-q)*3.4);R.rotation.y=lerpA(e.r??0,u<.85?Math.atan2(-e.side*2.2,3.4):0,1);mv=u<.9?1:0}
@@ -158,7 +161,7 @@ export class World{
     this.arrow.visible=!!g&&show&&g!==tk;if(g){put(this.arrow,g,s.tiles[g]?.t==='serve'?.85:1.35+Math.sin(this.tm*6)*.1);this.arrow.rotation.y=this.tm*2}
     for(const p of this.puffs)if(p.t<p.l){p.t+=dt;const u=p.t/p.l;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(p.sz*(.5+u*1.1));p.m.material.opacity=p.op*Math.sin(Math.min(1,u)*Math.PI);if(u>=1)p.m.visible=false}
     for(const h of this.hearts)if(h.t<h.l){h.t+=dt;const u=Math.max(0,h.t/h.l);h.m.visible=h.t>0&&u<1;h.m.position.addScaledVector(h.v,h.t>0?dt:0);h.m.scale.setScalar(Math.sin(Math.min(1,u*1.05)*Math.PI)*.8);h.m.rotation.y=Math.sin(u*9)*.4}
-    const sp=this.snow.geometry.attributes.position,a=sp.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*.75;a[i]+=Math.sin(this.tm+i)*dt*.18;if(a[i+1]<0)a[i+1]=9}sp.needsUpdate=true;
+    const sw=!!(s&&s.cards&&s.cards.snow);this.snow.material.size=sw?.13:.075;this.snow.material.opacity=sw?.95:.8;const sp=this.snow.geometry.attributes.position,a=sp.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*(sw?1.15:.75);a[i]+=Math.sin(this.tm+i)*dt*.18;if(a[i+1]<0)a[i+1]=9}sp.needsUpdate=true;
     if(this.mk){this.mkT-=dt;this.mk.visible=this.mkT>0;this.mk.scale.setScalar(1.5-this.mkT);this.mk.material.opacity=Math.max(0,this.mkT*2)}
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
