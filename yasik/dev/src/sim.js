@@ -22,14 +22,17 @@ export const DECO={
   lt:[['노란 전구',0,['#ffe08a'],'#ff9c3a'],['알록달록',2000,['#ff7b6b','#ffd34d','#7be08c','#76b8ff'],'#ffb45a'],['벚꽃',3000,['#ffc4d8','#ff9dbd'],'#ff7aa5'],['눈꽃',3000,['#e8f6ff','#9fd8ff'],'#5ab0ff']],
   fl:[['보도블럭',0],['나무 마루',6000],['체크 타일',6000],['잔디밭',6000],['눈길',9000]],
   pr:[['화분',2000,'d_pot'],['곰 인형',4000,'d_bear'],['풍선',3000,'d_balloon'],['눈사람',5000,'d_snowman'],['트리',8000,'d_tree'],['드럼통 난로',9000,'d_stove']],
-  ht:[['열풍기',10000,'d_blower'],['야외 히터',18000,'d_heater']]};export const HEAT=.15; // 난로 하나마다 손님 참을성
-export const SIGN=[['#ffd23e','#c4281a','#3a2320','#e23b22','#2f8a4b'],['#fff7e6','#d2452f','#3a2320','#e23b22','#e23b22'],['#2f8a4b','#fff3c4','#ffffff','#ffd23e','#ffd23e'],['#2b3a67','#ffe08a','#ffffff','#ffd23e','#ff7b6b'],['#ffb7cf','#a8234f','#5a1f38','#fff4f6','#a8234f'],['#2b2320','#ffd23e','#fff3df','#e23b22','#e23b22']];
+  ht:[['열풍기',10000,'d_blower'],['야외 히터',18000,'d_heater']]};export const HEAT=[.15,.25]; // 난로마다 손님 참을성(열풍기, 히터)
+export const SIGN=[['#ffd23e','#c4281a','#3a2320','#e23b22','#2f8a4b'],['#fff7e6','#d2452f','#3a2320','#e23b22','#e23b22'],['#2f8a4b','#fff3c4','#ffffff','#ffd23e','#ffd23e'],['#2b3a67','#ffe08a','#ffffff','#ffd23e','#ff7b6b'],['#ffb7cf','#a8234f','#5a1f38','#fff4f6','#a8234f'],['#2b2320','#ffd23e','#fff3df','#e23b22','#e23b22'],['#5a1220','#ffdf7a','#ffeec2','#f2c14e','#ffdf7a']];
 export const DZ0=()=>({aw:0,lt:0,fl:0,sg:0,pr:[],ht:[],t:['붕어빵','팥이 꼬리까지','어묵 국물 공짜']});
 export const TXN=[8,10,10];const cleanT=(t,i)=>[...String(t??'').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').replace(/\s+/g,' ')].slice(0,TXN[i]).join('');
-export const decoN=s=>Object.keys(s.own||{}).filter(k=>!k.startsWith('ht')).length;export const heatN=s=>s.dz&&s.dz.ht?s.dz.ht.length:0;
+export const decoN=s=>Object.keys(s.own||{}).filter(k=>!k.startsWith('ht')).length;export const heatN=s=>s.dz&&s.dz.ht?s.dz.ht.reduce((n,i)=>n+(HEAT[i]||0),0):0;export const decoTip=s=>Math.min(.2,.02*decoN(s));
+// 붕어빵 명인: 기한 없는 큰 목표. 다 이루면 금빛 간판
+export const GOAL=300;export function master(s){const T=Object.values(s.tiles),l=Object.values(s.players).map(p=>p.lift).filter(Boolean),has=t=>[...T,...l].some(a=>a.t===t);return[['가게 다 넓히기',Math.min(3,s.lv||0),3],['누적 손님',Math.min(GOAL,(s.rec&&s.rec.tot)||0),GOAL],['자동 포장기와 로봇',(has('packer')?1:0)+(has('robo')?1:0),2]]}
+export function checkMaster(s){if(s.mst||s.phase!=='prep'||!master(s).every(q=>q[1]>=q[2]))return;s.mst=1;s.dz=s.dz||DZ0();s.dz.sg=6;emit(s,'master',{})}
 export function decoSet(s,o){if(s.phase!=='prep')return;const d=s.dz=s.dz||DZ0();s.own=s.own||{};
   if(o.t){d.t=o.t.slice(0,3).map(cleanT);while(d.t.length<3)d.t.push('');if(!d.t[0].trim())d.t[0]='붕어빵';return}
-  if(o.sg!=null){if(SIGN[o.sg])d.sg=o.sg;return}
+  if(o.sg!=null){if(SIGN[o.sg]&&(o.sg<6||s.mst))d.sg=o.sg;return}
   const L=DECO[o.c],q=L&&L[o.i];if(!q)return;const k=o.c+o.i;
   if(q[1]&&!s.own[k]){if(s.money<q[1])return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=q[1];s.own[k]=1;emit(s,'deco',{});if(o.c==='pr'||o.c==='ht'){const l=d[o.c]=d[o.c]||[];if(!l.includes(o.i))l.push(o.i)}else d[o.c]=o.i;return}
   if(o.c==='pr'||o.c==='ht'){const l=d[o.c]||[];d[o.c]=l.includes(o.i)?l.filter(x=>x!==o.i):[...l,o.i]}else d[o.c]=o.i}
@@ -85,15 +88,15 @@ export function baseTiles(shop){
 }
 export function newGame(shop,save){setSize(save&&save.lv);
   const s={shop,phase:'prep',day:1,money:0,cards:{},menu:[...SHOPS[shop].menu],tiles:baseTiles(shop),
-    players:{},cust:[],time:0,rev:0,served:0,lost:0,combo:0,bestCombo:0,team:0,love:0,loveT:0,spawnT:2,nid:1,ev:[],evn:0,pick:null,ready:{},best:0,lv:0,dm:0,ez:0,hard:0,up:{},dz:DZ0(),own:{},rec:{rev:0,served:0,combo:0,day:1},seed:(Math.random()*1e9)|0};
+    players:{},cust:[],time:0,rev:0,served:0,lost:0,combo:0,bestCombo:0,team:0,love:0,loveT:0,spawnT:2,nid:1,ev:[],evn:0,pick:null,ready:{},best:0,lv:0,dm:0,ez:0,hard:0,up:{},dz:DZ0(),own:{},rec:{rev:0,served:0,combo:0,day:1,tot:0},mst:0,seed:(Math.random()*1e9)|0};
   if(save){save=JSON.parse(JSON.stringify(save));if(save.w!=='9c'){const old=Object.values(save.tiles||{}).map(t=>t.t);delete save.tiles;Object.assign(s,save);const cnt=t=>Object.values(s.tiles).filter(a=>a.t===t).length;for(const t of new Set(old)){if(t==='counter'||t==='serve'||t.startsWith('deco'))continue;const n=old.filter(o=>o===t).length;while(cnt(t)<n&&addStation(s,t));}}else Object.assign(s,save);if(!s.rec.rev&&s.best)s.rec.rev=s.best;s.rec.day=Math.max(s.rec.day,s.day);for(const a of s.lifts||[])putAnywhere(s,a);delete s.lifts}
   for(const k in s.tiles){const a=s.tiles[k];if(a.t==='filler'&&a.d==null){const[x,y]=k.split(',').map(Number),m=DIR.findIndex(([p,q])=>s.tiles[key(x+p,y+q)]?.t==='mold');a.d=m<0?0:m}}
   resetDay(s);return s;
 }
 const slim=a=>{const o={t:a.t};if(a.d!=null)o.d=a.d;if(a.fx)o.fx=1;if(a.t==='freezer'&&a.c&&a.c.length)o.c=[...a.c];return o};
-export const recOf=s=>s.phase!=='open'?s.rec:{rev:Math.max(s.rec.rev,s.rev),served:Math.max(s.rec.served,s.served),combo:Math.max(s.rec.combo,s.bestCombo),day:s.rec.day};
+export const recOf=s=>s.phase!=='open'?s.rec:{rev:Math.max(s.rec.rev,s.rev),served:Math.max(s.rec.served,s.served),combo:Math.max(s.rec.combo,s.bestCombo),day:s.rec.day,tot:(s.rec.tot||0)+s.served};
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]=slim(a);if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:'9c',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,up:s.up,dz:s.dz,own:s.own,rec:recOf(s),lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
+  return{w:'9c',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,up:s.up,dz:s.dz,own:s.own,mst:s.mst,rec:recOf(s),lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
@@ -102,6 +105,7 @@ function resetDay(s){
     if(a.t==='plates')a.n=BAL.plates;if(a.t==='sink')a.n=0;if(a.t==='oden')a.n=BAL.oden.max;}
   for(const id in s.players){s.players[id].hold=null}
 }
+export const freshDay=resetDay;
 export function emit(s,k,o){s.ev.push({n:++s.evn,k,...o});if(s.ev.length>24)s.ev.shift()}
 export function addPlayer(s,id,look,name){s.players[id]={x:id==='h'?3.5:5.5,y:2.5,dx:0,dy:1,mv:0,hold:null,lift:null,act:0,busy:0,look,name}}
 export function removePlayer(s,id){const p=s.players[id];if(!p)return;
@@ -116,7 +120,7 @@ export const msText=m=>m.k==='combo'?`콤보 ${m.n}`:m.k==='served'?`손님 ${m.
 export const mod=(s,c)=>(s.cards[c]||0)+((s.up||{})[c]||0);
 export const spd=s=>BAL.speed*(1+.1*(s.cards.shoes||0)+.12*((s.up||{}).shoes||0));
 export function dayCfg(s){const i=Math.min(s.day,7)-1,over=s.hard?Math.max(0,s.day-7):0;let[g,p,z]=BAL.days[i];
-  g*=Math.pow(.96,over)*Math.pow(.87,mod(s,'rumor'))*BAL.size[Math.min(s.dm??0,s.lv||0)][4];p*=1.2*Math.pow(.98,over)*(1+.15*mod(s,'regular')+.2*mod(s,'radio')+HEAT*heatN(s));if(s.hard)p*=.8;{const e=s.ez||0;g*=1+.14*e;p*=1+.12*e}
+  g*=Math.pow(.96,over)*Math.pow(.87,mod(s,'rumor'))*BAL.size[Math.min(s.dm??0,s.lv||0)][4];p*=1.2*Math.pow(.98,over)*(1+.15*mod(s,'regular')+.2*mod(s,'radio')+heatN(s));if(s.hard)p*=.8;{const e=s.ez||0;g*=1+.14*e;p*=1+.12*e}
   if(s.shop==='burger'){g*=1.35;p*=1.3}
   if(Object.keys(s.players).length<2){g*=BAL.solo.gap;p*=BAL.solo.pat}
   return{gap:Math.max(3,g),pat:Math.max(28,p),size:z}}
@@ -242,7 +246,7 @@ function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.
   let v=c.o.reduce((a,k)=>a+BAL.price[k],0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*(s.hard?1.3:1);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp');for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);v*=1+BAL.combo*Math.min(BAL.comboMax,s.combo-1);
   const team=Object.keys(s.players).length>1&&Object.keys(h.by||{}).filter(k=>s.players[k]).length>1;
-  let tip=r>.35?v*BAL.tip*r*(1+.4*mod(s,'jar')+.02*decoN(s)):0;if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
+  let tip=r>.35?v*BAL.tip*r*(1+.4*mod(s,'jar')+decoTip(s)):0;if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
   const bn=mod(s,'bonus')&&(s.served+1)%(5-mod(s,'bonus'))===0;if(bn)tip=tip*2+300;
   v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st='happy';c.t=0;
   if(h.k==='plate')s.dirtyQ.push(5);
@@ -313,6 +317,7 @@ function order(s,cfg){const n=1+Math.floor(rnd(s)*cfg.size);
   if(s.shop==='bung'){const o=[],any=l=>l[Math.floor(rnd(s)*l.length)];for(let i=0;i<n;i++){const k=[...new Set(o)];o.push(any(!s.hard&&k.length>1?k:s.menu))}return o}
   const ex=s.menu.filter(m=>m!=='bun'&&m!=='patty'),o=['bun','patty'];for(const e of ex)if(rnd(s)<(s.day<4?.45:.55))o.push(e);return o}
 export function step(s,dt){
+  if(s.phase==='prep')checkMaster(s);
   for(const id in s.players){const p=s.players[id];p.busy=0;if(!p.act||s.phase!=='open')continue;const a=s.tiles[p.tk];if(!a)continue;
     const[x,y]=p.tk.split(',').map(Number),E=(k,o)=>emit(s,k,{x:x+.5,y:y+.5,id,...o}),hs=1+.5*mod(s,'hands');
     if(a.t==='board'&&a.i&&PREP[a.i.k]&&!p.hold){p.busy=1;a.p+=dt*hs/BAL.chop;if(a.p>=1){a.i={k:PREP[a.i.k],by:{...(a.i.by||{}),[id]:1}};a.p=0;E('chopped')}}
@@ -412,7 +417,7 @@ function endDay(s){const tg=target(s);s.tg=tg;s.ok=true;
   s.sale=0;for(const k in s.tiles){const a=s.tiles[k];if(a.t==='warmer')s.sale+=a.c.length;if(a.t==='mold'&&a.st==='done')s.sale+=a.n;if(a.i&&a.i.k==='fish')s.sale++;if(a.i&&a.i.k==='bag')s.sale+=a.i.c.length}for(const p of Object.values(s.players))if(p.hold)s.sale+=p.hold.k==='fish'?1:p.hold.k==='bag'?p.hold.c.length:0;s.sale*=300;s.rev+=s.sale;
   if(s.ms&&msNow(s)>=s.ms.n){s.ms.ok=1;s.money+=s.ms.r}
   s.stars=1+(s.rev>=tg?1:0)+(s.rev>=tg*1.35&&s.lost<=1?1:0);s.ez0=s.ez||0;s.ez=s.lost>=3?Math.min(3,s.ez0+1):s.lost?s.ez0:Math.max(0,s.ez0-1);
-  s.money+=s.rev;s.best=Math.max(s.best||0,s.rev);s.coin=Math.round((s.rev*.1+s.stars*300)/100)*100;s.nb=[];{const R=s.rec;for(const[k,v]of[['rev',s.rev],['served',s.served],['combo',s.bestCombo]])if(v>(R[k]||0)){if(R[k])s.nb.push(k);R[k]=v}R.day=Math.max(R.day,s.day+(s.ok?1:0))}s.phase='result';
+  s.money+=s.rev;s.best=Math.max(s.best||0,s.rev);s.coin=Math.round((s.rev*.1+s.stars*300)/100)*100;s.nb=[];{const R=s.rec;R.tot=(R.tot||0)+s.served;for(const[k,v]of[['rev',s.rev],['served',s.served],['combo',s.bestCombo]])if(v>(R[k]||0)){if(R[k])s.nb.push(k);R[k]=v}R.day=Math.max(R.day,s.day+(s.ok?1:0))}s.phase='result';
   delete s.cards.snow; // 첫눈은 하루만
   for(const id in s.players)s.players[id].hold=null;for(const a of Object.values(s.tiles))if(a.b)a.b.hold=null;emit(s,'win',{})}
 

@@ -131,3 +131,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .sgs{display:flex;gap:8px;flex-wrap:wrap;padding:7px 0;flex:1;align-content:flex-start}.sgs button{border-radius:8px;border-style:solid;border-width:4px 0;font-size:18px;padding:5px 12px 7px;box-shadow:0 3px 0 #0004}.sgs .on{outline:3px solid var(--mu);outline-offset:2px}
 @media(orientation:landscape){.deco{width:45%}}
 .deco .sh h2{color:var(--cr)}.tabs{gap:4px}.tabs button{font-size:16px;padding-inline:2px}
+.mst{margin-top:5px;padding-top:5px;border-top:2px dashed #d9c39b;font-size:13.5px;line-height:1.35;color:#8b6a50}.mst b{font-weight:400;color:var(--ink);display:block}.mst span{white-space:nowrap;margin:0 5px;display:inline-block}.mst .ok,.mst .ok i{color:var(--gr2)}.mst.on{color:#a5341a;font-size:17px}
+
+/* 운영자 모드 */
+#opb{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);display:flex;gap:6px;z-index:4;background:#1f2230e6;border-radius:11px;padding:6px;box-shadow:0 0 0 2px #ffcf45}#opb[hidden]{display:none}#opb button{pointer-events:auto;background:#3a4054;color:#fff3df;border-radius:7px;font-size:14px;padding:6px 9px 8px;box-shadow:0 3px 0 #171a26;white-space:nowrap}#opb .on{background:#ffcf45;color:#3a2320;box-shadow:0 3px 0 #b98a1c}
+@media(orientation:portrait){#opb{bottom:4px;flex-direction:column;gap:3px;padding:4px}#opb button{font-size:12px;line-height:1.1;padding:3px 7px 5px}.rdy{bottom:max(118px,calc(env(safe-area-inset-bottom) + 110px))}}
+.mstb{text-align:center;pointer-events:none!important}.ptop .mstb{padding:0;box-shadow:none;background:none}.mstb .mst{border-top:0;margin:0;padding:0}.ptop .mstb .mst{border-top:2px dashed #d9c39b;margin-top:5px;padding-top:5px}
+#ui>.mstb{position:absolute;right:max(10px,env(safe-area-inset-right));top:134px;width:228px;padding:7px 8px 8px}#ui>.mstb .mst span{display:flex;justify-content:space-between;margin:1px 6px}
+.setb{max-height:94vh;display:flex;flex-direction:column}.setb .row{flex-wrap:wrap;justify-content:center;gap:7px}.setb .sfx{overflow:auto;touch-action:pan-y;min-height:0}.setb #op{min-width:150px}
