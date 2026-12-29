@@ -1,7 +1,8 @@
 # 상점 미리보기 영상: 물건마다 실제 게임을 가까이서 찍음 → dist/v/<이름>.mp4
 import subprocess,time,sys,os,shutil
+PT=sys.argv[2] if len(sys.argv)>2 else '8129';PD='/tmp/pvdist'+PT
 from playwright.sync_api import sync_playwright as P
-s=subprocess.Popen(['python3','-m','http.server','8129','-d','/tmp/pvdist'],stdout=-3,stderr=-3);time.sleep(.7)
+s=subprocess.Popen(['python3','-m','http.server',PT,'-d',PD],stdout=-3,stderr=-3);time.sleep(.7)
 JS=open('tools/shot2.py').read().split('JS="""')[1].split('"""')[0];FPS=20
 LIB='''()=>{const S=__g.S,W=__g.W;document.head.insertAdjacentHTML('beforeend','<style>#hud,#pad,#tools,#coach,#banner,#toast,#ui,.nm,.ring.lab:not(.bl){display:none!important}</style>');
  window.R=(lv=0)=>{const s=__g.st;if((s.lv||0)!==lv){s.money=9e6;s.phase='prep';while((s.lv||0)<lv)S.expand(s)}for(const k in s.tiles)if(!s.tiles[k].fix){const[x,y]=k.split(',').map(Number);if(x>0&&y>0&&x<S.W-1&&y<S.H-1)delete s.tiles[k];else s.tiles[k].i=null}Object.assign(s,{cust:[],floor:[],spawnT:999,phase:'open',time:20,day:9,up:{},rush:9,money:5e5,menu:['fish:bean','fish:custard'],loveT:0,ms:null});s.players.h.hold=null;s.players.h.lift=null;return s};
@@ -26,18 +27,18 @@ A={
 'shoe':("R();__g.st.up={shoes:3};PL(1.6,3.5,1,0);CAM(4.5,3.0,6.6,6.2);dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))",[(1.25,"dispatchEvent(new KeyboardEvent('keyup',{code:'KeyD'}));dispatchEvent(new KeyboardEvent('keydown',{code:'KeyA'}))"),(2.5,"dispatchEvent(new KeyboardEvent('keyup',{code:'KeyA'}));dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD'}))"),(3.75,"dispatchEvent(new KeyboardEvent('keyup',{code:'KeyD'}))")],4.2),
 'fire':("R();__g.st.up={fire:3};T('4,3','mold',{fx:1,st:'a',f:'bean',p:.1,by:{h:1}});PL(5.7,4.4,-1,-.5);CAM(4.6,3.6,3.4,3.5)",[],5.4),
 'pan':("R();__g.st.up={thick:3};T('4,3','mold',{st:'done',n:2,f:'bean',p:.1,by:{h:1}});PL(5.7,4.4,-1,-.5);CAM(4.6,3.6,3.2,3.3)",[(3.4,"H({k:'bag',c:[],by:{h:1}});G('4,3')"),(4,"G('4,3')")],5),
-'stool':("R();__g.st.up={regular:3};CU(1,['fish:bean']);CU(2,['fish:custard','fish:bean']);PL(2.6,1.6,.5,-1);H({k:'bag',c:['fish:bean'],by:{h:1}});CAM(4,1.2,5.2,4.6)",[(2.2,"G('3,0')")],4.6),
+'stool':("R();__g.st.up={regular:3};CU(1,['fish:bean']);CU(2,['fish:custard','fish:bean']);PL(3.6,1.6,.5,-1);H({k:'bag',c:['fish:bean'],by:{h:1}});CAM(5,1.2,5.2,4.6)",[(2.2,"G('4,0')")],4.6),
 }
-for n in(1,2,3):A[f'size{n}']=(f"R({n-1});for(const x of[3,5]){{T(x+',3','mold')}}PL(4.5,4.5);CAM({[4.5,5.5,6.5][n-1]},{[3.5,3.5,4][n-1]},{[8,8.6,9.6][n-1]},{[8.4,9,10.4][n-1]})",[(1.5,f"__g.st.phase='prep';__g.st.money=9e6;S_=__g.S;S_.expand(__g.st);__g.st.phase='open';CAM({[5.5,6.5,7.5][n-1]},{[3.5,4,4.5][n-1]},{[8.6,9.6,10.8][n-1]},{[9,10.4,11.6][n-1]})")],4)
+for n in(1,2,3):A[f'size{n}']=(f"R({n-1});for(const x of[3,5]){{T(x+',3','mold')}}PL(4.5,4.5);CAM({[5.5,6.5,7.5][n-1]},{[4,4.5,5][n-1]},{[8.6,9.6,10.8][n-1]},{[9,10.4,11.6][n-1]})",[(1.5,f"__g.st.phase='prep';__g.st.money=9e6;S_=__g.S;S_.expand(__g.st);__g.st.phase='open';CAM({[6.5,7.5,8.5][n-1]},{[4.5,5,5.5][n-1]},{[9.6,10.8,12][n-1]},{[10.4,11.6,13][n-1]})")],4)
 want=sys.argv[1].split(',') if len(sys.argv)>1 else list(A)
-shutil.rmtree('/tmp/pvdist',ignore_errors=True);shutil.copytree('dist','/tmp/pvdist');os.makedirs('dist/v',exist_ok=True)
+shutil.rmtree(PD,ignore_errors=True);shutil.copytree('dist',PD);os.makedirs('dist/v',exist_ok=True)
 try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   for n in want:
    g=b.new_context(viewport={'width':480,'height':320},device_scale_factor=1).new_page();g.on('pageerror',lambda e:print(n,'ERR',str(e)[:200]))
-   g.add_init_script('('+JS+')()');g.goto('http://localhost:8129/');g.wait_for_function('window.__g',timeout=90000,polling=200);st=lambda k,d=1/FPS:g.evaluate('([n,d])=>__step(n,d)',[k,d])
-   st(3);g.click('#so');st(2);g.click('.shop');st(3);g.evaluate("()=>{const s=__g.st;s.day=9;__g.S.setReady(s,'h')}");st(3);g.evaluate(LIB)
+   g.add_init_script('('+JS+')()');g.goto('http://localhost:'+PT+'/');g.wait_for_function('window.__g',timeout=90000,polling=200);st=lambda k,d=1/FPS:g.evaluate('([n,d])=>__step(n,d)',[k,d])
+   st(3);g.click('#so');st(2);g.click('.shop');st(3);g.evaluate("()=>{const s=__g.st;s.day=9;s.mb=0;__g.S.setReady(s,'h')}");st(3);g.evaluate(LIB)
    setup,tl,sec=A[n];g.evaluate('()=>{'+setup+'}');st(26,.05) if n not in('robo','packer','pourer','filler','picker','belt','flipper','mold','shoe','fire') else (g.evaluate("()=>{__g.S0=__g.st.phase;__g.st.phase='prep'}"),st(26,.05),g.evaluate("()=>{__g.st.phase='open'}"))
    g.evaluate('()=>{'+setup+'}');O=f'/tmp/pv_{n}';shutil.rmtree(O,ignore_errors=True);os.makedirs(O);t0=time.time();tl=sorted(tl)
    for f in range(int(sec*FPS)):

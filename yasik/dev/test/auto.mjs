@@ -2,7 +2,7 @@ import * as S from '../src/sim.js';
 // 기계만으로 붕어빵이 끝까지 만들어지고, 사람은 봉투만 건넴
 function lay(lv,two,full){const s=S.newGame('bung',null);S.addPlayer(s,'h');S.addPlayer(s,'g');s.money=9e6;Object.assign(s.players.h,{x:1.5,y:1.5});Object.assign(s.players.g,{x:1.5,y:3.5});for(let i=0;i<lv;i++)S.expand(s);if(two){s.menu.push('fish:custard')}
   const set=(k,t,o={})=>s.tiles[k]={t,i:null,p:0,n:0,...(t==='mold'?{st:'empty',fx:1}:{}),...(t==='warmer'?{c:[]}:{}),...o};
-  delete s.tiles['3,3'];delete s.tiles['4,3'];delete s.tiles['5,3'];
+  delete s.tiles['3,3'];delete s.tiles['4,3'];delete s.tiles['5,3'];for(const k of['3,4','5,4','7,4'])delete s.tiles[k];
   set('3,2','pourer');set('2,3','filler');set('3,3','mold');set('4,3','picker');set('5,3','mold');set('5,2','pourer');set('6,3','filler');set('4,4','belt',{d:2});set('4,5','warmer');set('5,5','packer');
   return s}
 for(const lv of[1,3])for(const two of[1]){let R={ok:0,served:0,lost:0,rev:0,burnt:0};const N=20;for(let q=0;q<N;q++){const s=lay(lv,two);s.seed=77*q+5;s.day=5;S.setReady(s,'h');S.setReady(s,'g');if(s.phase!=='open')throw Error(JSON.stringify(s.ev.slice(-2)));let w=0,g=0;

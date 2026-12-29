@@ -10,7 +10,7 @@ try:
   g.on('pageerror',lambda e:print('ERR',e));g.add_init_script('('+JS+')()');g.goto(f'http://localhost:{PT}/');g.wait_for_function('window.__g',timeout=90000,polling=200)
   st=lambda n=1,d=.033:g.evaluate('([n,d])=>__step(n,d)',[n,d])
   def shot(n):g.wait_for_timeout(200);st(1);g.screenshot(path=f'/tmp/{pre}_{n}.png')
-  st(3);g.click('#so');st(2);g.click('.shop');st(4);g.click('#bSnd');st(2);shot('set');g.click('#op');st(1);g.click('#n');st(3);shot('prep');g.click('[data-o="m"]');st(2);g.click('[data-o="a"]');g.click('[data-o="x"]');g.click('[data-o="x"]');st(2)
+  st(3);g.click('#so');st(2);g.click('.shop');st(4);g.click('#n');st(3);g.click('#bSnd');st(2);shot('set');g.click('#op');st(1);g.click('#n');st(3);shot('prep');g.click('[data-o="m"]');st(2);g.click('[data-o="a"]');g.click('[data-o="x"]');g.click('[data-o="x"]');st(2)
   if D==0:st(30);shot('auto');raise SystemExit
   r=g.evaluate("()=>{const R=__g.W.R;R.__r=R.render;R.render=()=>{};const o=[];let d=__g.st.day,ph='',n=0;while(o.length<%d&&n++<60000){__step(1,.033);const s=__g.st;if(s.phase!==ph){if(s.phase==='result')o.push([s.day,s.served,s.lost,s.rev,s.stat.burnt]);ph=s.phase}}R.render=R.__r;return [o,n,__g.st.phase]}"%D);print(r)
   st(300);shot('auto');g.click('[data-o="d"]');st(400);shot('next');print(g.evaluate("[__g.st.day,__g.st.phase,__g.st.money]"))

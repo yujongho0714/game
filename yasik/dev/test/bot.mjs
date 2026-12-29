@@ -1,7 +1,7 @@
 import * as S from '../src/sim.js';
 const dist=(p,k)=>{const[x,y]=k.split(',').map(Number);return Math.abs(p.x-x-.5)+Math.abs(p.y-y-.5)};
 function run(shop,day,np,cards,seed,lag){const s=S.newGame(shop);s.seed=seed;s.day=day;S.addPlayer(s,'h');if(np>1)S.addPlayer(s,'g');
-  for(const c of cards){s.phase='pick';s.pick=[c];S.pickCard(s,c)}
+  for(const c of cards){if(c==='oden'){s.phase='prep';S.sideSet(s,'oden',1);continue}s.phase='pick';s.pick=[c];S.pickCard(s,c)}
   for(const id in s.players)S.setReady(s,id);if(s.phase!=='open')throw Error('not open '+JSON.stringify(s.ev));
   const B={};for(const id in s.players)B[id]={w:0,claim:null};
   const all=t=>Object.keys(s.tiles).filter(k=>s.tiles[k].t===t);let guard=0;
