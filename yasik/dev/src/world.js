@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {bl,VMD,warmFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
+import {bl,VMD,warmFood,coldFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,TOP} from './models.js';
 import {W,H,SLOTS,DIR,setSize} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
@@ -80,7 +80,7 @@ export class World{
     const d2=new T.Group();for(const x of[-X-.02,X+.02]){const m=new Mk().sph('#e8362a',.24,0,0,0,{s:[1,1.12,1]}).cyl('#3a2a2a',.1,.1,.06,0,.27,0).cyl('#3a2a2a',.1,.1,.06,0,-.27,0).cyl('#f5b93b',.02,.02,.16,0,-.36,0).mesh(this.lm||(this.lm=patchMat(new T.MeshStandardMaterial({vertexColors:true,emissive:'#c23a14',emissiveIntensity:1.3}))));m.position.set(x,2.3,Z0-.75);d2.add(m)}
     const d3=new T.Group(),sq=new Mk();sq.box('#3a3f4a',2.2,.95,.12,0,0,0,{r:.08}).box('#ffd23e',2.05,.8,.14,0,0,0,{r:.05,kd:0});fishMk(sq,-.05,0,-.1,{f:'bean',k:3.1,tilt:PI/2});fishMk(sq,.05,0,.1,{f:'bean',k:3.1,tilt:PI/2});const sm=sq.mesh();sm.position.set(-X-1.6,2.35,Z0-.3);const po=new Mk().cyl('#d5d9e2',.06,.06,2.1,0,0,0).mesh();po.position.set(-X-1.6,.95,Z0-.3);d3.add(sm,po);
     for(const d of[d1,d2,d3]){d.visible=false;s.add(d);this.deco.push(d)}
-    const show=this.view!=='dress';this.stall.visible=show;this.roof.visible=this.view==='title';for(const e of this.tiles?this.tiles.values():[])this.S.remove(e.g);if(this.tiles)this.tiles.clear();if(this.shM){this.S.remove(this.shM);this.shC=null}this.shK='';if(this.w)this.fit()}
+    const show=this.view!=='dress';this.stall.visible=show;this.roof.visible=this.view==='title';for(const e of this.tiles?this.tiles.values():[])this.S.remove(e.g);if(this.tiles)this.tiles.clear();if(this.bots){for(const c of this.bots.values())this.S.remove(c.g);this.bots.clear()}if(this.shM){this.S.remove(this.shM);this.shC=null}this.shK='';if(this.w)this.fit()}
   redrawSign(){return this.bt.draw();}
   resize(){if(!this.site)this.build();const w=innerWidth,h=innerHeight;this.w=w;this.h=h;this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.fit()}
   // 주방 전체가 화면에 꽉 차도록 거리 계산
@@ -119,6 +119,7 @@ export class World{
         if(a.t==='belt'){const u=e.g.userData;if(u.d!==a.d){u.d=a.d;e.g.children[0].rotation.y=-(a.d||0)*Math.PI/2}const d=DIR[a.d||0],q=a.i?a.p-.5:0;e.it.position.set(d[0]*q,.47,d[1]*q);e.it.rotation.y=-(a.d||0)*Math.PI/2}
         if(a.t==='serve'){const on=s.phase!=='open'||s.cust.some(c=>c.slot===a.slot&&c.st==='wait'),m=on?VM:VMD,o=e.g.children[0];if(o.material!==m)o.material=m}
         if(a.t==='warmer'){const u=e.g.userData,key=(a.c||[]).join();if(u.key!==key){u.key=key;u.food.clear();if(key)u.food.add(warmFood(a.c))}if(key&&Math.random()<dt*1.2)this.puff(e.g.position.x,.8,e.g.position.z,{op:.2,sz:.3})}
+        if(a.t==='freezer'){const u=e.g.userData,key=(a.c||[]).join();if(u.key!==key){u.key=key;u.food.clear();if(key)u.food.add(coldFood([...a.c].sort()))}if(Math.random()<dt*1.6)this.puff(e.g.position.x,.52,e.g.position.z,{op:.22,sz:.34,v:.12,c:'#dff4ff'})}
         if(a.t==='packer'){e.it.position.y=.46;e.it.scale.setScalar(a.i?.6+.75*Math.min(1,a.p):1)}
         if(['picker','pourer','filler'].includes(a.t)){if(e.ac!==a.ac){if(e.ac!=null||a.ac===1)e.an=1;e.ac=a.ac}e.an=Math.max(0,(e.an||0)-dt*(a.t==='picker'?1.7:2.2));const q=e.an,ar=e.g.userData.arm;
           if(ar){const D=d=>Math.PI/2-(d||0)*Math.PI/2,to=q>.5?D(a.dr):q>0?D(a.to):D(a.to??a.dr??1);ar.rotation.y=lerpA(ar.rotation.y,to,1-Math.pow(.00004,dt));ar.position.y=.8-Math.abs(Math.sin(q*Math.PI*2))*.1}else if(q>0){const d=DIR[a.dr||0],w=Math.sin(q*Math.PI);e.g.children[0].position.set(d[0]*.14*w,w*.03,d[1]*.14*w)}else e.g.children[0].position.set(0,0,0)}
@@ -126,7 +127,7 @@ export class World{
         e.pop=Math.max(0,e.pop-dt*4);const q=1+Math.sin(e.pop*Math.PI)*.09;e.g.scale.set(q,2-q,q)}
     }
     // 준비 시간에만 기계가 어디에 일하는지 화살표로 보여 줌
-    {const on=s&&show&&s.phase==='prep',L=[];if(on)for(const k in s.tiles){const a=s.tiles[k];if(!['pourer','filler','picker','packer'].includes(a.t))continue;const[x,y]=k.split(',').map(Number);DIR.forEach(([p,q],d)=>{const n=s.tiles[(x+p)+','+(y+q)];if(!n||n.fix)return;const t=n.t;let f=0;if(a.t==='pourer'||a.t==='filler')f=t==='mold'?1:0;else if(a.t==='picker')f=t==='mold'?-1:t==='warmer'||t==='belt'?1:0;else f=t==='warmer'?-1:0;if(f)L.push([x+.5+p*.5,y+.5+q*.5,f>0?d:(d+2)%4])})}
+    {const on=s&&show&&s.phase==='prep',L=[];if(on)for(const k in s.tiles){const a=s.tiles[k];if(!['pourer','filler','picker','packer'].includes(a.t))continue;const[x,y]=k.split(',').map(Number);DIR.forEach(([p,q],d)=>{const n=s.tiles[(x+p)+','+(y+q)];if(!n||n.fix)return;const t=n.t;let f=0;if(a.t==='pourer'||a.t==='filler')f=t==='mold'?1:0;else if(a.t==='picker')f=t==='mold'?-1:t==='warmer'||t==='belt'||t==='freezer'?1:0;else f=t==='warmer'||t==='freezer'?-1:0;if(f)L.push([x+.5+p*.5,y+.5+q*.5,f>0?d:(d+2)%4])})}
       while(this.links.length<L.length){const m=new T.Mesh(this.lkG||(this.lkG=new Mk().add(new T.ConeGeometry(.17,.3,3),'#5fe06a',0,0,0,{rx:-Math.PI/2,s:[1,1,.35]}).geo()),GLOW);this.S.add(m);this.links.push(m)}
       this.links.forEach((m,i)=>{const l=L[i];m.visible=!!l;if(l){m.position.set(wx(l[0]),.72+Math.sin(this.tm*5)*.03,wz(l[1]));m.rotation.y=-l[2]*Math.PI/2}})}
     if(mePos){this.fx=wx(mePos.x);this.fz=wz(mePos.y)}
@@ -135,9 +136,14 @@ export class World{
         const kk=JSON.stringify(p.look);if(c.lk!==kk){c.ch.set(p.look);c.ch.hold.add(c.h);c.lk=kk}
         const P=id===me&&mePos?mePos:p,kq=id===me?1:1-Math.pow(.00002,dt);const ox=c.x,oy=c.y;if(Math.hypot(P.x-c.x,P.y-c.y)>2.5){c.x=P.x;c.y=P.y}c.x+=(P.x-c.x)*kq;c.y+=(P.y-c.y)*kq;c.r=lerpA(c.r,Math.atan2(P.dx,P.dy),1-Math.pow(.00001,dt));
         if(!c.ch.root.children.includes(c.ch.root.userData.ft))this.foot(c.ch.root);c.ch.root.scale.setScalar(this.view==='play'?this.ps:1);c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
-        this.setItem(c.h,p.hold);if(!!p.lift!==!!c.lift){if(c.lift){c.ch.root.remove(c.lift);c.lift=null}if(p.lift){c.lift=stationMesh(p.lift.t);c.lift.scale.setScalar(.72);c.lift.position.set(0,1.12,.12);c.ch.root.add(c.lift)}}
+        c.ch.setShoe(s.up&&s.up.shoes||0);if((s.up&&s.up.shoes||0)>0&&mv>.7&&(P.rn??1)>.6&&(c.tr=(c.tr||0)+dt)>.07){c.tr=0;this.puff(wx(c.x)-P.dx*.25,.12,wz(c.y)-P.dy*.25,{op:.3+.08*s.up.shoes,sz:.26,l:.45,v:.1,c:s.up.shoes>2?'#ffe28a':'#ffffff'})}this.setItem(c.h,p.hold);if(!!p.lift!==!!c.lift){if(c.lift){c.ch.root.remove(c.lift);c.lift=null}if(p.lift){c.lift=stationMesh(p.lift.t);c.lift.scale.setScalar(.72);c.lift.position.set(0,1.12,.12);c.ch.root.add(c.lift)}}
         const win=s.phase==='result'&&s.ok;c.ch.setMood(win||s.loveT>0?'happy':s.phase==='result'&&!s.ok?'sad':'');c.ch.anim(dt,mv,!!p.hold,p.lift||win?4:p.busy||0)}
       for(const[id,c]of this.people)if(!s.players[id]){this.S.remove(c.ch.root);this.people.delete(id)}
+      // 서빙 로봇
+      const bs=this.bots||(this.bots=new Map);for(const k in s.tiles){const a=s.tiles[k];if(a.t!=='robo')continue;const[x,y]=k.split(',').map(Number),b=a.b&&s.phase!=='prep'?a.b:{x:x+.5,y:y+.5,dx:0,dy:1,mv:0};let c=bs.get(k);if(!c){c={g:new T.Group,h:new T.Group,x:b.x,y:b.y,r:0};c.m=bl('robot');c.h.position.set(0,.345,.36);c.g.add(c.m,c.h);this.foot(c.g);this.S.add(c.g);bs.set(k,c)}
+        c.on=this.tm;const q=1-Math.pow(.00002,dt);if(Math.hypot(b.x-c.x,b.y-c.y)>2.5){c.x=b.x;c.y=b.y}c.x+=(b.x-c.x)*q;c.y+=(b.y-c.y)*q;c.r=lerpA(c.r,Math.atan2(b.dx,b.dy),1-Math.pow(.0005,dt));const dock=c.x-x>0&&c.x-x<1&&c.y-y>0&&c.y-y<1;c.lift=(c.lift||0)+((dock?.09:0)-(c.lift||0))*Math.min(1,dt*9);
+        c.g.position.set(wx(c.x),.02+c.lift+Math.abs(Math.sin(this.tm*(b.mv?14:2.4)))*(b.mv?.022:.008),wz(c.y));c.g.rotation.set(b.mv?.06:0,c.r,b.mv?Math.sin(this.tm*14)*.03:0);c.g.scale.setScalar(this.ps*1.02);c.g.visible=true;this.setItem(c.h,b.hold)}
+      for(const[k,c]of bs)if(c.on!==this.tm){this.S.remove(c.g);bs.delete(k)}
       // 손님
       for(const c of s.cust){let e=this.cust.get(c.id);const X=wx(SLOTS[c.slot]+.5);if(!e){e={ch:new Chef(randLook(c.v)),h:new T.Group,side:c.v%2?1:-1};e.ch.hold.add(e.h);this.cust.set(c.id,e);this.S.add(e.ch.root)}
         e.seen=this.tm;const R=e.ch.root,Z=-H/2-.62;let mv=0;if(c.st==='come'){const u=Math.min(1,c.t/1.1),q=1-(1-u)*(1-u);R.position.set(X+e.side*(1-q)*2.2,0,Z-(1-q)*3.4);R.rotation.y=lerpA(e.r??0,u<.85?Math.atan2(-e.side*2.2,3.4):0,1);mv=u<.9?1:0}

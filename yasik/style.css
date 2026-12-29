@@ -108,3 +108,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 @media(orientation:landscape) and (max-height:620px){.shopb{width:min(620px,94vw)}.shopb .list{grid-template-columns:1fr 1fr}.crowd{grid-column:1/-1}}
 
 @media(orientation:landscape) and (max-height:620px){#lives{left:calc(max(10px,env(safe-area-inset-left)) + 270px);top:max(12px,env(safe-area-inset-top))}}
+
+.stabs{grid-template-columns:repeat(5,1fr)}.stabs button{font-size:13.5px}.none{text-align:center;padding:26px 0;font-size:18px;color:#8b6a50}.gd.cdb{margin-top:8px}
+
+/* 속 표시 · 미리보기 */
+.tags{position:absolute;left:0;top:0}.tags>div{transform:translate(-50%,-50%);display:flex;gap:2px;white-space:nowrap}.tags u{text-decoration:none;font-size:14px;line-height:1;padding:3px 6px 4px;border-radius:7px;color:#fff;background:#5a1f2c;box-shadow:0 0 0 2px #fff3df,0 3px 5px #0006}.tags u b{font-weight:400;margin-left:3px}.tags .c{background:#ffd23e;color:#5a3a08}.tags .o{background:#2f7d4a}.tags.in u{font-size:12.5px;padding:2px 5px 3px}
+.gd.hd{background:var(--or);color:#fff;box-shadow:0 4px 0 #a5341a,0 7px 10px #0005}
+.pvi{position:relative;display:block}.pvi i{position:absolute;right:0;bottom:2px;width:24px;height:24px;border-radius:50%;background:var(--or);box-shadow:0 2px 0 #a5341a}.pvi i:after{content:'';position:absolute;left:9px;top:6px;border:6px solid transparent;border-left:9px solid #fff;border-right:0}.it2[data-pv]{cursor:pointer}
+.pvw{width:min(430px,93vw)}.pvw .scr{position:relative;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#2a3148;box-shadow:inset 0 0 0 3px #0005}.pvw img{position:absolute;inset:0;margin:auto;width:40%}.pvw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.pvw video.on{opacity:1}.pvw p{margin:9px 6px 0;text-align:center;color:var(--cr);font-size:17px;word-break:keep-all}
+
+.ord.way .pt i{background:#4aa3e8!important}.tags[data-n]>div:after{content:attr(data-n);font-size:12.5px;line-height:1;padding:2px 6px 3px;border-radius:7px;background:#3aa0c8;color:#fff;box-shadow:0 0 0 2px #fff3df}
