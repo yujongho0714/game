@@ -11,7 +11,7 @@ const LY=[.25,1.49,2.73];
 export class VaultRoom{
   constructor(W){this.W=W;this.ready=0;this.items=new Map;this.shown=0;this.want=0;this.gs=0;this.gw=0;this.sel=null;this.yaw=0;this.vy=0;this.mode='door';this.t=0;this.ang=0;this.sh=0;this.pad=[0,0];this.tm=0}
   async load(){if(this.ready)return;await loadVault();this.build();this.ready=1}
-  build(){const s=this.S=new T.Scene,W=this.W;s.background=new T.Color('#0d141a');s.fog=new T.Fog('#0d141a',11,24);s.environment=W.S.environment;s.environmentIntensity=.42;this.C=new T.PerspectiveCamera(42,1,.1,40);
+  build(){const s=this.S=new T.Scene,W=this.W;s.background=new T.Color('#0d141a');s.fog=new T.Fog('#0d141a',11,24);s.environment=W.S.environment;s.environmentIntensity=.55;this.C=new T.PerspectiveCamera(42,1,.1,40);
     s.add(new T.HemisphereLight('#c3d6e6','#4a3d33',.55));
     const add=(n,x=0,y=0,z=0,p=s)=>{const m=bl(n);m.position.set(x,y,z);p.add(m);return m};
     const wall=this.wall=add('vt_wall');add('vt_frame',0,CY,0);this.room=add('vt_room',0,0,-.8);
@@ -26,8 +26,8 @@ export class VaultRoom{
     const fl=new T.Mesh(new T.PlaneGeometry(14,26),new T.MeshStandardMaterial({color:'#6d747b',roughness:.85}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,13);fl.receiveShadow=true;s.add(fl);
     const st=new T.Mesh(new T.PlaneGeometry(4.6,.42),new T.MeshStandardMaterial({roughness:.9,map:canvas(1024,96,(g,w,h)=>{g.fillStyle='#22262b';g.fillRect(0,0,w,h);g.fillStyle='#f2c230';for(let x=-h;x<w;x+=92){g.beginPath();g.moveTo(x,h);g.lineTo(x+h,0);g.lineTo(x+h+46,0);g.lineTo(x+46,h);g.fill()}})}));st.rotation.x=-Math.PI/2;st.position.set(0,.004,.75);st.receiveShadow=true;s.add(st);
     // 앞쪽 조명
-    const k=this.key=new T.SpotLight('#fff0dc',190,16,.62,.7,2);k.position.set(2.6,6.0,6.2);k.target.position.set(-.1,1.95,0);k.castShadow=true;k.shadow.mapSize.set(1536,1536);k.shadow.camera.near=3;k.shadow.camera.far=13;k.shadow.normalBias=.03;k.shadow.bias=-.0004;k.shadow.radius=4;s.add(k,k.target);
-    const rim=this.rim=new T.SpotLight('#8fc4ff',60,14,.7,.9,2);rim.position.set(-4.6,3.4,4.6);rim.target.position.set(0,1.7,0);s.add(rim,rim.target);
+    const k=this.key=new T.SpotLight('#fff0dc',190,16,.62,.7,2);k.position.set(2.6,6.0,6.2);k.target.position.set(-.1,1.95,0);k.castShadow=true;k.shadow.mapSize.set(1024,1024);k.shadow.camera.near=3;k.shadow.camera.far=13;k.shadow.normalBias=.03;k.shadow.bias=-.0004;k.shadow.radius=4;s.add(k,k.target);
+    this.nf=s.children.length;
     // 창고 안: 선반, 돈 받침, 지게차, 천장 등
     for(const x of[-2.55,0,2.55])add('vt_rack',x,0,-10.9);for(const[x,r]of[[-4.72,1],[4.72,-1]])for(const z of[-8.55,-6.0]){const m=add('vt_rack',x,0,z);m.rotation.y=r*Math.PI/2}
     add('vt_pallet',-1.05,0,-8.5).rotation.y=.05;add('vt_pallet',1.05,0,-8.6).rotation.y=-.07;const lf=add('vt_lift',2.95,0,-5.0);lf.rotation.y=-2.3;
@@ -35,9 +35,9 @@ export class VaultRoom{
     this.cash.position.set(-1.05,.163,-8.5);this.cash.rotation.y=.05;this.gold.position.set(1.05,.163,-8.6);this.gold.rotation.y=-.07;
     this.jit=Array.from({length:400},(_,i)=>{const a=Math.sin(i*91.7)*43758.5,b=Math.sin(i*37.3)*24634.6;return[a-Math.floor(a)-.5,b-Math.floor(b)-.5]});
     this.lamps=[];for(let i=0;i<4;i++){const z=-2.6-i*2.75,m=new T.Mesh(new T.BoxGeometry(2.3,.07,.34),new T.MeshBasicMaterial({color:'#fff3da',toneMapped:false}));m.position.set(0,4.12,z);const h=new T.Mesh(new T.BoxGeometry(2.5,.12,.5),new T.MeshStandardMaterial({color:'#39444d',roughness:.6}));h.position.set(0,4.20,z);s.add(m,h);this.lamps.push(m)}
-    this.li=[new T.PointLight('#ffe6bd',0,9,1.6),new T.PointLight('#ffe6bd',0,9,1.6)];this.li[0].position.set(0,3.7,-3.9);this.li[1].position.set(0,3.6,-8.9);s.add(...this.li);
-    const w=this.ws=new T.SpotLight('#ffe9c4',0,15,1.02,.6,1.8);w.position.set(.4,4.05,-5.6);w.target.position.set(0,.6,-8.6);w.castShadow=true;w.shadow.mapSize.set(1536,1536);w.shadow.camera.near=.5;w.shadow.camera.far=11;w.shadow.normalBias=.03;w.shadow.bias=-.0005;w.shadow.radius=4;s.add(w,w.target);
-    k.shadow.autoUpdate=w.shadow.autoUpdate=false;
+    this.li=new T.PointLight('#ffe6bd',0,13,1.5);this.li.position.set(0,3.6,-6.9);s.add(this.li);
+    const w=this.ws=new T.SpotLight('#ffe9c4',0,15,1.02,.6,1.8);w.position.set(.4,4.05,-5.6);w.target.position.set(0,.6,-8.6);w.castShadow=true;w.shadow.mapSize.set(1024,1024);w.shadow.camera.near=.5;w.shadow.camera.far=11;w.shadow.normalBias=.03;w.shadow.bias=-.0005;w.shadow.radius=4;s.add(w,w.target);
+    k.shadow.autoUpdate=w.shadow.autoUpdate=false;const lights=s.children.filter(o=>o.isLight||o===k.target||o===w.target);this.front=s.children.slice(0,this.nf).filter(o=>!lights.includes(o)&&o!==this.room);this.back=[this.room,...s.children.slice(this.nf).filter(o=>!lights.includes(o)&&o!==this.ring)];if(W.lite)k.castShadow=w.castShadow=false;
     // 떠다니는 먼지
     const n=90,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*7;p[i*3+1]=Math.random()*3.8;p[i*3+2]=-1.5-Math.random()*9}const pg=new T.BufferGeometry;pg.setAttribute('position',new T.BufferAttribute(p,3));this.dust=new T.Points(pg,new T.PointsMaterial({color:'#ffe9c4',size:.02,transparent:true,opacity:.45,depthWrite:false}));s.add(this.dust);
     this.ring=new T.Mesh(new T.RingGeometry(.52,.60,48),new T.MeshBasicMaterial({color:'#ffd43b',toneMapped:false,transparent:true,opacity:.95}));this.ring.rotation.x=-Math.PI/2;this.ring.visible=false;s.add(this.ring);this.tags={}}
@@ -53,7 +53,10 @@ export class VaultRoom{
   at(k){const o=this.items.get(k);if(!o)return null;const v=new T.Vector3(0,.0,.5);o.g.localToWorld(v);v.project(this.C);return[(v.x+1)/2*this.W.w,(1-v.y)/2*this.W.h]}
   busy(){const a=!!this.sel||this.shown<this.want+8||this.gs<this.gw+4||[...this.items.values()].some(o=>o.out||o.t<1||Math.abs(o.m.position.y)>.002);this.wb=a?4:Math.max(0,(this.wb||0)-1);return this.wb>0}
   turn(dx){this.vy=dx;this.yaw+=dx}
-  begin(){this.mode='door';this.wb=4;this.t=0;this.sel=null;this.yaw=this.vy=0;this.ang=0;this.red=1;this.first=1;for(const o of this.items.values())this.S.remove(o.g);this.items.clear();this.shown=this.gs=0;this.dw=null}
+  begin(){const R=this.W.R;this.pr=R.getPixelRatio();if(this.vr)R.setPixelRatio(this.vr);this.fa=this.fn=0;this.mode='door';this.wb=4;this.kf=3;this.t=0;this.sel=null;this.yaw=this.vy=0;this.ang=0;this.red=1;this.first=1;for(const o of this.items.values())this.S.remove(o.g);this.items.clear();this.shown=this.gs=0;this.dw=null}
+  end(){this.W.R.setPixelRatio(this.pr)}
+  // 느린 기기에서는 금고 화면만 해상도를 낮춤
+  perf(dt){if(document.hidden||dt>.7)return;this.fa+=dt;if(++this.fn<6||this.fa<.5)return;const f=this.fa/this.fn;this.fa=this.fn=0;if(f<.034)return;const R=this.W.R,r=R.getPixelRatio(),lo=(devicePixelRatio||1)>=1.5?.9:.5;if(r>lo+.02)R.setPixelRatio(this.vr=Math.max(lo,r*(f>.06?.7:.84)));else if(this.key.castShadow&&f>.06)this.key.castShadow=this.ws.castShadow=false}
   open(){this.mode='open';this.t=0}
   shut(){this.mode='shut';this.t=0;this.sel=null}
   shake(){this.sh=.4;this.bl=.9}
@@ -65,7 +68,7 @@ export class VaultRoom{
     if(m==='open'&&this.t>1.5&&this.t-dt<=1.5)this.sh=.16;
     // 불빛: 잠김 빨강, 열림 초록, 틀리면 깜빡
     const gr=m==='open'||this.mode==='in';this.bl=Math.max(0,(this.bl||0)-dt);const c=gr?'#4fe37c':'#ff3b26',i=this.bl>0?(Math.sin(this.tm*32)>0?1:.12):gr?1:.72+.28*Math.sin(this.tm*2.2);for(const l of this.lm)l.material.color.set(c).multiplyScalar(i);this.rl.color.set(c);this.rl.intensity=4.5*i;
-    this.lamps.forEach((l,k)=>{const on=lit>1.9+k*.28,f=on&&lit<2.05+k*.28?(Math.sin(this.tm*70)>0?1:.25):on?1:.03;l.material.color.set('#fff3da').multiplyScalar(f)});const L=k=>lit>1.9+k*.28?1:0;this.li[0].intensity=20*L(0);this.li[1].intensity=26*L(2);this.ws.intensity=62*L(1);
+    this.lamps.forEach((l,k)=>{const on=lit>1.9+k*.28,f=on&&lit<2.05+k*.28?(Math.sin(this.tm*70)>0?1:.25):on?1:.03;l.material.color.set('#fff3da').multiplyScalar(f)});const L=k=>lit>1.9+k*.28?1:0;this.li.intensity=18*L(0)+18*L(2);this.ws.intensity=62*L(1);
     // 기구
     for(const[k,o]of this.items){if(o.out){o.out+=dt*3.2;const f=Math.min(1,o.out);o.g.position.y=o.y+f*.35;o.g.scale.setScalar(1-f*f);if(f>=1){this.S.remove(o.g);this.items.delete(k)}continue}if(o.t<1){o.t=Math.min(1,o.t+dt*2.1);const f=Math.max(0,o.t);const b=f<.5?1.15*(1-(f/.5)**2):f<.78?.12*Math.sin((f-.5)/.28*Math.PI):0;o.g.position.y=o.y+b;o.g.visible=f>0;if(f>=.5&&!o.hit){o.hit=1;this.onLand&&this.mode==='in'&&this.onLand()}}else o.g.position.y=o.y;const s=k===this.sel;o.m.position.y+=((s?.10+.03*Math.sin(this.tm*4):0)-o.m.position.y)*Math.min(1,dt*10);o.m.rotation.y=s?o.m.rotation.y+dt*1.1:o.m.rotation.y*Math.max(0,1-dt*8);if(s){this.ring.position.set(o.g.position.x,o.y+.03,o.g.position.z)}}
     this.ring.visible=!!this.sel&&this.items.has(this.sel);
@@ -77,5 +80,7 @@ export class VaultRoom{
     const cz=por?-1.5:-2.35;C.fov=lp(42,fov1,cam);const idle=Math.sin(this.tm*.6)*.03;C.position.set(lp(idle+(por?0:.25),0,cam),lp(por?2.35:2.25,cam<1?lp(CY+.1,2.25,cam):2.25,cam),lp(dist,cz,cam));const la=new T.Vector3(lp(0,Math.sin(this.yaw)*8,cam),lp(por?2.30:2.24,por?1.75:.95,cam),lp(0,cz-Math.cos(this.yaw)*8,cam));C.lookAt(la);
     this.sh=Math.max(0,this.sh-dt);if(this.sh>0){const q=this.sh*.12;C.position.x+=Math.sin(this.tm*83)*q;C.position.y+=Math.sin(this.tm*97)*q*.7}
     const px=por?0:this.pad[0],py=por?this.pad[1]:0,dk=this.deck||0;C.setViewOffset(w,h,lp(px/2,0,cam),lp(py/2,dk/2,cam),w,h);C.updateProjectionMatrix();this.dust.rotation.y=Math.sin(this.tm*.05)*.05;this.dust.position.y=Math.sin(this.tm*.2)*.08}
-  render(){const i=this.mode==='in';this.key.shadow.needsUpdate=!i;this.ws.shadow.needsUpdate=i?this.busy():this.mode!=='door';this.W.R.render(this.S,this.C)}
+  // 안 보이는 쪽은 그리지 않고, 그림자는 움직일 때만 다시 그림
+  render(){const m=this.mode,i=m==='in',cl=m==='door'||m==='open'&&this.t<1.7;for(const o of this.front)o.visible=!i;for(const o of this.back)o.visible=!cl;for(const o of this.items.values())if(cl)o.g.visible=false;else if(o.t>=0)o.g.visible=true;
+    if(cl)this.wb=5;this.key.shadow.needsUpdate=m==='door'?this.kf-->0:!i;this.ws.shadow.needsUpdate=!cl&&m!=='shut'&&this.busy();this.W.R.render(this.S,this.C)}
 }

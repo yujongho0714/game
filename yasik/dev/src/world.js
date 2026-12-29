@@ -108,7 +108,7 @@ export class World{
     if(t==='dress')return port?[new T.Vector3(0,1.25,5.4),new T.Vector3(0,.62,0).add(new T.Vector3(0,0,0)),this.h*.19]:[new T.Vector3(0,1.25,4.2),new T.Vector3(0,.6,0),0,this.w*.27];
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(2.4+a,2.2,-14.6-(H-7)/2),new T.Vector3(0,1.42,-2.4-(H-7)/2),this.h*.005]:[new T.Vector3(3+a,2.3,-13.5-(H-7)/2),new T.Vector3(0,1.5,-2-(H-7)/2),this.h*.1,this.w*.12]}
   setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';if(this.fs)this.fs.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
-  perf(dt){if(document.hidden||dt>.6)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.25:.6,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
+  perf(dt){if(document.hidden||dt>.6||this.vault)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.25:.6,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
     if(this.lv===1){sh.mapSize.set(1024,1024);if(sh.map){sh.map.dispose();sh.map=null}this.S.traverse(o=>{if(o.isPointLight&&o.position.z>0)o.visible=false});if(px>1.5e6)this.R.setPixelRatio(Math.max(lo,Math.sqrt(1.5e6/(this.w*this.h))))}
     else if(r>lo+.02)this.R.setPixelRatio(Math.max(lo,r*(f>.05?.7:.85)));else if(this.lv<12&&!this.lite){this.lite=1;this.sun.castShadow=false;this.S.traverse(o=>{if(o.isPointLight)o.visible=false})}
     this.R.setSize(this.w,this.h,false)}
@@ -184,7 +184,7 @@ export class World{
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
     const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(this.view==='play'?.03:.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
-    if(!this.skip)this.R.render(this.S,this.C)}
+    if(!this.skip&&!this.vault)this.R.render(this.S,this.C)}
   pick(x,y,s){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/this.w*2-1,1-y/this.h*2),this.C);const at=h=>{const p=new T.Vector3;r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-h),p);return[p.x+W/2,p.z+H/2]};
     const a=at(.5);if(s.tiles[Math.floor(a[0])+','+Math.floor(a[1])])return a;return at(0)}
   mark(x,y){if(!this.mk){this.mk=new T.Mesh(new T.RingGeometry(.26,.36,28),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,depthTest:false}));this.mk.rotation.x=-Math.PI/2;this.S.add(this.mk)}this.mk.position.set(wx(x+.5),.55,wz(y+.5));this.mkT=.45}

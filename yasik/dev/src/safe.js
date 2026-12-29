@@ -23,8 +23,8 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   const isOpen=()=>!!Z;
   async function open(){const s=c.st();if(!s||s.phase!=='prep'||Z)return;c.hold(true);const no=s.safe||me.safe,z=Z={no,buf:'',mode:no?'pin':'pick',amt:10000,wait:0};document.body.classList.add('vault');ui(el('<div class="vt"><div class="vtld">금고로 가는 중</div></div>'));
     try{if(c.id()==='h'&&!busy)recover();R=R||new VaultRoom(c.W());R.onLand=()=>AU.k('put',1,.8);await R.load()}catch(e){console.warn(e);if(Z===z){close();toast('금고를 불러오지 못했어요')}return}
-    if(Z!==z)return;R.begin();c.W().skip=true;z.room=1;const v=el('<div class="vt"></div>');ui(v);bindView(v);draw()}
-  function close(){if(!Z)return;Z.off&&Z.off();Z=null;document.body.classList.remove('vault');c.W().skip=false;ui();c.hold(false)}
+    if(Z!==z)return;R.begin();c.W().vault=true;z.room=1;const v=el('<div class="vt"></div>');ui(v);bindView(v);draw()}
+  function close(){if(!Z)return;Z.off&&Z.off();Z=null;document.body.classList.remove('vault');if(c.W().vault){c.W().vault=false;R.end()}ui();c.hold(false)}
   // 창고 안 둘러보기(끌기)와 기구 고르기(톡)
   function bindView(v){let p=null;v.addEventListener('pointerdown',e=>{if(!Z||e.target!==v)return;if(R.mode==='open'){R.t=Math.max(R.t,TL.skip);return}p={x:e.clientX,y:e.clientY,l:e.clientX,m:0};R.vy=0;R.drag=1;try{v.setPointerCapture(e.pointerId)}catch(_){}});
     v.addEventListener('pointermove',e=>{if(!p||R.mode!=='in')return;const d=e.clientX-p.l;p.l=e.clientX;p.m=Math.max(p.m,Math.abs(e.clientX-p.x));R.turn(-d*.0022)});
@@ -73,7 +73,7 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   // 돈 숫자가 굴러가며 바뀜
   function roll(b,M,B){const z=Z;for(const[k,to]of[['ra',M],['rb',B]]){if(z[k]==null)z[k]=to;const fr=z[k];if(fr===to)continue;const t0=performance.now(),e=b.querySelector(`[data-r=${k[1]}]`),f=()=>{if(Z!==z||!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/480);z[k]=Math.round(fr+(to-fr)*(1-(1-u)**3));e.textContent=won(z[k]);if(u<1)requestAnimationFrame(f)};f()}}
   let key0='';
-  function frame(dt){if(!Z)return;const s=c.st();if(!s||s.phase!=='prep')return close();const z=Z;if(!z.room)return;R.update(Math.min(.05,dt));R.render();
+  function frame(dt){if(!Z)return;const s=c.st();if(!s||s.phase!=='prep')return close();const z=Z;if(!z.room)return;R.perf(dt);R.update(Math.min(.12,dt));R.render();
     if(z.wait&&R.mode==='in'&&z.mode!=='open'&&z.h&&!z.off){z.mode='open';z.wait=0;key0='';watch(z);draw()}
     if(z.mode==='shut'&&R.t>=TL.shut)return close();if(z.mode!=='open')return;const k=s.money+JSON.stringify(S.safeList(s));if(k!==key0){key0=k;draw()}
     const o=Q('.vtout');if(o&&R.sel){const p=R.at(R.sel);if(p)o.style.transform=`translate(${Math.max(74,Math.min(innerWidth-74,p[0]))}px,${Math.max(96,Math.min(innerHeight-R.deck-34,p[1]+30))}px) translate(-50%,-50%)`}}
