@@ -10,7 +10,7 @@ const SLOT=[];for(const l of[1,0,2])for(const x of[-.6,.6,-1.95,1.95,-3.15,3.15]
 const LY=[.25,1.49,2.73];
 export class VaultRoom{
   constructor(W){this.W=W;this.ready=0;this.items=new Map;this.shown=0;this.want=0;this.gs=0;this.gw=0;this.sel=null;this.yaw=0;this.vy=0;this.mode='door';this.t=0;this.ang=0;this.sh=0;this.pad=[0,0];this.tm=0}
-  async load(){if(this.ready)return;await loadVault();this.build();this.ready=1}
+  async load(){if(this.ready)return;await loadVault();this.build();this.setMoney(0,1);try{await Promise.race([this.W.R.compileAsync(this.S,this.C),new Promise(r=>setTimeout(r,6000))])}catch(e){}this.ready=1}
   build(){const s=this.S=new T.Scene,W=this.W;s.background=new T.Color('#0d141a');s.fog=new T.Fog('#0d141a',11,24);s.environment=W.S.environment;s.environmentIntensity=.55;this.C=new T.PerspectiveCamera(42,1,.1,40);
     s.add(new T.HemisphereLight('#c3d6e6','#4a3d33',.55));
     const add=(n,x=0,y=0,z=0,p=s)=>{const m=bl(n);m.position.set(x,y,z);p.add(m);return m};

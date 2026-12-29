@@ -12,11 +12,13 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   async function flush(s,n,who){const q=s.vp&&s.vp[n];if(!q)return;const r=await N().vtx(q.no,v=>V.vPut(v,q.h,n,q));if(!mineS(s)||!s.vp[n])return;
     if(r.e){if(q.it){if(!S.safeGive(s,who||'h',q.it))return}else s.money+=q.m;delete s.vp[n];S.emit(s,'safe',{id:who,e:r.e})}else{delete s.vp[n];S.emit(s,'safe',{id:who,d:'in',m:q.m||0,t:q.it&&q.it.t})}c.save()}
   function apply(s,n,g,who,no){s.vl=s.vl||[];if(!s.vl.includes(n)){let how='';if(g.it){how=S.safeGive(s,who,g.it);if(!how)return 0}else s.money+=g.m;s.vl.push(n);s.vl=s.vl.slice(-200);S.emit(s,'safe',{id:who,d:'out',m:g.m||0,t:g.it&&g.it.t,l:how==='lift'?1:0});c.save()}N().vtx(no,v=>V.vAck(v,n)).catch(()=>{});return 1}
-  async function run(o,who){const s=c.st();if(!s||s.phase!=='prep'||busy||!/^\d{6}$/.test(o.no))return;busy=1;const t=setTimeout(()=>busy=0,9000);
+  // 둘이 동시에 눌러도 하나씩 차례로
+  let line=Promise.resolve();const run=(o,who)=>line=line.then(()=>Promise.race([run1(o,who),new Promise(r=>setTimeout(r,9000))]));
+  async function run1(o,who){const s=c.st();if(!s||s.phase!=='prep'||!/^\d{6}$/.test(o.no))return;busy++;
     try{const n=uid();s.vp=s.vp||{};s.safe=o.no;if(o.d==='link'){c.save();return}
       if(o.d==='in'){const q={no:o.no,h:o.h};if(o.t){q.it=S.safeTake(s,o.t);if(!q.it)return S.emit(s,'safe',{id:who,e:'keep'})}else{q.m=Math.min(Math.floor(o.m)||0,s.money);if(q.m<=0)return S.emit(s,'safe',{id:who,e:'poor'});s.money-=q.m;s.ready={}}s.vp[n]=q;c.save();await flush(s,n,who)}
       else{if(o.i&&s.players[who]?.lift)return;const r=await N().vtx(o.no,v=>V.vTake(v,o.h,n,shopKey(),o));if(!mineS(s))return;if(r.e)return S.emit(s,'safe',{id:who,e:r.e});if(!apply(s,n,r.got,who,o.no))S.emit(s,'safe',{id:who,e:'wait'})}
-    }catch(e){console.warn(e);S.emit(s,'safe',{id:who,e:'net'})}finally{clearTimeout(t);busy=0;c.pub()}}
+    }catch(e){console.warn(e);S.emit(s,'safe',{id:who,e:'net'})}finally{busy--;c.pub()}}
   async function recover(){const s=c.st();if(!s||s.demo||!s.safe&&!Object.keys(s.vp||{}).length)return;try{for(const n of Object.keys(s.vp||{}))await flush(s,n);if(!s.safe||!mineS(s))return;const r=await N().vtx(s.safe,v=>({v}));if(!mineS(s)||!r.v||!r.v.out)return;for(const n in r.v.out)if(r.v.out[n].to===shopKey())apply(s,n,r.v.out[n],'h',s.safe)}catch(e){console.warn(e)}}
   // ── 화면: 3D 금고(vaultroom.js) 위에 번호판과 옮기기 판을 얹음
   let Z=null,bad=0,lock=0,R=null;const Q=q=>document.querySelector(q);
@@ -61,7 +63,7 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   const watch=z=>{z.off&&z.off();z.off=N().vwatch(z.no,q=>{if(Z!==z||!q)return;if(q.h!==z.h){close();return toast('비밀번호가 바뀌어서 잠겼어요')}z.v=q;R.setItems(q.it||{},a=>nm(a.t+(a.fx?'+':'')));R.setMoney(q.m||0);if(R.sel&&!(q.it||{})[R.sel])R.sel=null;if(z.mode==='open')draw()})};
   function leave(){if(!Z||R.mode!=='in')return;const z=Z;z.off&&z.off();z.off=null;z.mode='shut';document.querySelectorAll('.vtin,.vtout').forEach(e=>e.remove());R.deck=0;R.onShut=()=>AU.p('vclose',1);R.shut()}
   const nm=k=>{const t=k.replace('+',''),g=S.GOODS.bung.find(g=>g[0]===t);return(g?g[2]:t)+(k.endsWith('+')?' · 뒤집개':'')};
-  let tb=0;const send=o=>{if(!Z||performance.now()-tb<420)return;tb=performance.now();c.cmd({k:'safe',no:Z.no,h:Z.h,...o})};
+  let tb=0,tk='';const send=o=>{const k=JSON.stringify(o);if(!Z||(k===tk&&performance.now()-tb<(o.i?2500:260)))return;tb=performance.now();tk=k;c.cmd({k:'safe',no:Z.no,h:Z.h,...o})};
   function outBtn(){Q('.vtout')?.remove();if(!Z||!R.sel||Z.mode!=='open')return;const a=(Z.v.it||{})[R.sel];if(!a){R.sel=null;return}const n=el(`<button class="vtout btn g s">${nm(a.t+(a.fx?'+':''))} 꺼내기</button>`);Q('.vt').append(n);n.onclick=()=>{AU.p('ui',.8);if(!S.isGood(c.st(),a.t))return toast('이 가게에서는 못 쓰는 기구예요');if(c.st().players[c.id()]?.lift)return toast('든 기구를 먼저 내려놓기');send({d:'out',i:R.sel})}}
   function inside(){const s=c.st(),z=Z,M=s.money,B=(z.v&&z.v.m)||0,mine=S.safeList(s),n0=Object.keys((z.v&&z.v.it)||{}).length,v=Q('.vt');if(!v)return;const old=Q('.vtin .vtg'),sx=old?old.scrollLeft:0;v.querySelectorAll('.vtin,.vtp,.vtx').forEach(e=>e.remove());
     const A=[[1000,'1천'],[10000,'1만'],[50000,'5만'],[0,'전부']],ks=Object.keys(mine);

@@ -14,7 +14,7 @@ const T=(o,t)=>Object.values(o.s.tiles).filter(a=>a.t===t).length;
 S.buy(A.s,'warmer','h');A.s.players.h.lift=null;A.s.tiles['5,5']={t:'warmer',c:[],i:null,p:0,n:0};A.s.tiles['3,4'].fx=1;
 await R(A,{d:'in',t:'warmer'});await R(A,{d:'in',t:'mold+'});ok('기구 넣기',T(A,'warmer')===0&&T(A,'mold')===1&&Object.keys(DB['111111'].it).length===2,JSON.stringify(DB['111111'].it));
 await R(A,{d:'in',t:'mold'});ok('마지막 틀은 남김',T(A,'mold')===1&&last(A).e==='keep');await R(A,{d:'in',t:'bag'});await R(A,{d:'in',t:'counter'});ok('기본 기구는 못 넣음',Object.keys(DB['111111'].it).length===2);
-const[i1,i2]=Object.keys(DB['111111'].it);await Promise.all([R(B,{d:'out',i:i2},'g'),R(B,{d:'out',i:i2})]);ok('꺼내면 손에 듦, 두 번 눌러도 하나',B.s.players.g.lift?.t==='mold'&&B.s.players.g.lift.fx===1&&!B.s.players.h.lift);
+const[i1,i2]=Object.keys(DB['111111'].it);await Promise.all([R(B,{d:'out',i:i2},'g'),R(B,{d:'out',i:i2})]);await R(B,{d:'x'}).catch(()=>{});ok('꺼내면 손에 듦, 두 번 눌러도 하나',B.s.players.g.lift?.t==='mold'&&B.s.players.g.lift.fx===1&&!B.s.players.h.lift);
 await R(A,{d:'out',i:i2});ok('이미 꺼낸 기구',last(A).e==='gone');
 // 넣다가 끊김 → 다시 열면 이어서
 let t0=tot();const m0=DB['111111'].m;fail=1;await R(A,{d:'in',m:7000}).catch(()=>{});ok('끊기면 장부에 남음',Object.keys(A.sv.vp).length===1&&A.sv.money===t0-B.s.money-m0-7000);fail=0;
