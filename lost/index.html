@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>분실물 번호 찍기</title>
+<meta name="claude:search" content="분실물 사진을 올리면 물건마다 번호표를 자동으로 찍어 주는 사진 도구. 번호를 끌어 옮기고, 더하고, 지우고, 색과 크기를 바꾼 뒤 사진으로 저장하고 물건 목록 글을 복사한다. 주황 매트 색 바탕의 휴대폰용 화면. Lost and found photo numbering tool.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ffab12">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Roboto:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--mat:#ffab12;--mat2:#e8920a;--ink:#1c1d22;--paper:#fff;--line:#d9d9de;--red:#c4141f;--soft:#f1f1f3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button,.btn{font:500 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;min-height:46px;padding:0 14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;user-select:none;touch-action:manipulation;transition:transform .06s,box-shadow .06s}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.35;pointer-events:none}
+:focus-visible{outline:3px solid #1559d6;outline-offset:2px}
+.main{background:var(--red);color:#fff}
+[hidden]{display:none!important}
+input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{height:100%;overflow:auto;display:grid;grid-template-rows:1fr auto;max-width:760px;margin:auto}
+#home .top{padding:max(22px,env(safe-area-inset-top)) 20px 0;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+#home h1{font-size:clamp(40px,12vw,64px)}
+#home p{word-break:keep-all;margin:6px 0 0;font-size:17px;max-width:26em}
+#home svg{width:100%;flex:1;min-height:220px;max-height:440px}
+#home .go{padding:18px 20px max(26px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#home .go .btn{min-height:62px;font-size:19px;font-weight:700}
+#resume,#inst{grid-column:1/-1}
+#sheet{position:fixed;inset:0;background:#1c1d2299;display:grid;align-items:end;z-index:6}
+#sheet div{background:var(--paper);border-top:3px solid var(--ink);padding:22px 20px max(26px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 2fr;gap:14px 12px;width:100%;max-width:760px;margin:auto auto 0}
+#sheet h2,#sheet p{grid-column:1/-1;margin:0}#sheet h2{font-size:30px}#sheet p{word-break:keep-all}
+#sheet button{min-height:58px;font-size:18px;font-weight:700}
+</style>
+<main id="home">
+  <div class="top">
+    <div><h1>분실물 번호 찍기</h1><p>바닥에 펼쳐 놓고 한 장 찍으면, 물건마다 번호가 붙어요.</p></div>
+    <svg viewBox="0 0 400 270" role="img" aria-label="매트 위에 놓인 분실물에 번호가 붙은 그림">
+      <path d="M34 34q2-14 18-14h296q16 0 18 14l20 190q2 24-22 24H36q-24 0-22-24z" fill="#1c1d22"/>
+      <path d="M42 36q2-9 13-9h290q11 0 13 9l18 184q1 17-17 17H41q-18 0-17-17z" fill="#ffc247"/>
+      <g stroke="#1c1d22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M74 66l28-13q14 12 28 0l28 13 22 56-22 10-9-22v84H83v-84l-9 22-22-10z" fill="#f2f2ee"/><path d="M116 60v134" fill="none"/><path d="M83 182h66" fill="none"/>
+        <path d="M206 58h20l1 40 23 21q8 10-2 18-9 6-19-1l-24-20q-5-4-4-11z" fill="#fff"/><path d="M205 69h21M205 77h21" fill="none"/>
+        <path d="M276 56h20l1 40 23 21q8 10-2 18-9 6-19-1l-24-20q-5-4-4-11z" fill="#2b3a67"/><path d="M276 67h20" stroke="#fff"/>
+        <path d="M204 163q0-6 6-6h22q6 0 6 6v52q0 7-7 7h-20q-7 0-7-7z" fill="#c4141f"/><path d="M209 145h24v12h-24z" fill="#d8d8dc"/>
+        <path d="M270 200q-2-42 36-42t37 42z" fill="#7fb4e6"/><path d="M262 200h66q20 0 28 10-50 8-94 2z" fill="#5a94cf"/>
+      </g>
+      <g font-family="Roboto,Arial,sans-serif" font-weight="900" font-size="19" fill="#fff" text-anchor="middle" stroke="none">
+        <g id="demo"></g>
+      </g>
+    </svg>
+  </div>
+  <div class="go">
+    <label class="btn main" for="cam">사진 찍기</label>
+    <label class="btn" for="pick">앨범에서 고르기</label>
+    <button id="inst" hidden>앱 설치</button>
+    <button id="resume" hidden>아까 하던 사진 이어서 하기</button>
+  </div>
+</main>
+<div id="sheet" role="dialog" aria-labelledby="sh" hidden><div><h2 id="sh">앱으로 설치할까요?</h2><p id="stxt">홈 화면에 아이콘이 생기고, 인터넷이 없어도 열려요.</p><button id="later">나중에</button><button id="yes" class="main">설치</button></div></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pick" type="file" accept="image/*" hidden>
+
+<style>
+#work{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 12px;background:var(--mat)}
+header h2{font-size:23px;margin-right:auto}
+header button{min-height:42px;padding:0 13px}
+#stage{position:relative;background:#26272d;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:absolute;left:8px;right:8px;bottom:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#bar button{padding:0 12px;font-size:15px}
+#busy{position:absolute;inset:auto 12px 12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;max-width:460px;margin:auto}
+#busy div{grid-column:1/-1;height:10px;background:var(--soft);border-radius:3px;overflow:hidden}
+#busy i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+#busy b{font-variant-numeric:tabular-nums}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:6px;font-size:15px;width:max-content;max-width:92%;word-break:keep-all;text-align:center;pointer-events:none}
+#panel{background:var(--paper);padding:0 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;max-height:46vh}
+nav{display:flex;margin:0 -12px 10px;border-bottom:1.5px solid var(--ink)}
+nav button{flex:1;border:0;border-radius:0;box-shadow:none;background:var(--soft);min-height:48px}
+nav button:active{transform:none}
+nav button[aria-selected=true]{background:var(--paper);font-weight:700;box-shadow:inset 0 4px 0 var(--red)}
+.tab{overflow:auto;padding:4px 2px 8px;height:176px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:14px}
+.row>span{font-weight:500}
+.row .grow{flex:1}
+#colors{display:flex;gap:9px;flex-wrap:wrap;flex:1}
+#colors button,#own{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}
+#colors button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+#own{position:relative;overflow:hidden;background:conic-gradient(#e11,#ee1,#1b1,#1be,#22e,#e1e,#e11);display:block;cursor:pointer}
+#own.on{box-shadow:0 0 0 4px var(--ink)}
+#own input{position:absolute;inset:-8px;width:70px;height:70px;opacity:0;cursor:pointer}
+input[type=range]{accent-color:var(--red);width:100%;height:44px;margin:0}
+input[type=number]{width:84px;height:46px;border:1.5px solid var(--ink);border-radius:7px;padding:0 10px;font-size:18px;background:#fff}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+#list b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:900 14px Roboto,Arial,sans-serif}
+#list input{border:0;height:46px;width:100%;background:none;font-size:16px;padding:0 4px}
+.hint{word-break:keep-all;color:#55565e;font-size:15px;margin:0 0 10px}
+#save{flex:1;min-height:54px;font-size:18px;font-weight:700}
+.foot{display:flex;gap:10px;padding:8px 0 4px}
+.foot button{min-height:54px}
+#out{position:fixed;inset:0;background:#1c1d22;color:#fff;display:grid;grid-template-rows:auto 1fr;padding:14px;gap:12px;z-index:5}
+#out div{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#out img{width:100%;height:100%;object-fit:contain;min-height:0}
+@media(min-width:800px){#work{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px}header{grid-column:1/-1}#panel{max-height:none;padding-top:0}.tab{flex:1;height:auto}}
+</style>
+<section id="work" hidden>
+  <header><h2 id="count">번호 0개</h2><button id="undo">되돌리기</button><button id="again">새 사진</button><claude-share></claude-share></header>
+  <div id="stage"><canvas id="cv" aria-label="번호를 찍은 사진"></canvas>
+    <div id="toast" role="status" hidden></div>
+    <div id="bar" hidden><button data-a="prev">번호 앞으로</button><button data-a="next">뒤로</button><button data-a="small">작게</button><button data-a="big">크게</button><button data-a="del" class="main">지우기</button></div>
+    <div id="busy" hidden><b id="btxt">물건 찾는 중 0%</b><button id="stop">그만</button><div><i id="bfill"></i></div></div>
+  </div>
+  <div id="panel">
+    <nav role="tablist"><button role="tab" data-t="edit">번호</button><button role="tab" data-t="look">색·크기</button><button role="tab" data-t="names">물건 목록</button></nav>
+    <div class="tab" id="t-edit">
+      <p class="hint">번호는 끌어서 옮기고, 빈 곳을 누르면 하나 더 붙어요. 두 손가락으로 사진을 키울 수 있어요.</p>
+      <div class="row"><button id="find">다시 찾기</button><button id="sort">줄 순서로 정리</button><button id="order">누르는 순서로 번호</button></div>
+    </div>
+    <div class="tab" id="t-look">
+      <div class="row"><span>번호 색</span><div id="colors"></div></div>
+      <div class="row"><span>크기</span><div class="grow"><input id="size" type="range" min="50" max="200" value="100" aria-label="번호 크기"></div><span>시작 번호</span><input id="start" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="시작 번호"></div>
+    </div>
+    <div class="tab" id="t-names"><ol id="list"></ol></div>
+    <div class="foot"><button id="copy">목록 복사</button><button id="save" class="main">사진 저장</button></div>
+  </div>
+</section>
+<div id="out" hidden><div><span>사진을 길게 눌러 저장하세요.</span><button id="close" style="color:#1c1d22">닫기</button></div><img id="outimg" alt="번호를 찍은 사진"></div>
+<script>{
+/* 사진에서 바닥(매트) 색을 찾고, 바닥과 다른 덩어리를 물건으로 본다 */
+function detectItems(px, w, h) {
+  const n = w * h, L = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n);
+  const lin = new Float32Array(256).map((_, i) => { i /= 255; return i <= .04045 ? i / 12.92 : ((i + .055) / 1.055) ** 2.4; });
+  const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  for (let i = 0; i < n; i++) {
+    const r = lin[px[i * 4]], g = lin[px[i * 4 + 1]], b = lin[px[i * 4 + 2]];
+    const x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089);
+    L[i] = 116 * y - 16; A[i] = 500 * (x - y); B[i] = 200 * (y - z);
+  }
+  // 바닥 색: 가운데에 가까울수록 표를 더 준다
+  const hist = new Map();
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const i = y * w + x, k = (L[i] / 12 | 0) * 10000 + ((A[i] + 128) / 10 | 0) * 100 + ((B[i] + 128) / 10 | 0);
+    const dx = x / w - .5, dy = y / h - .5;
+    hist.set(k, (hist.get(k) || 0) + Math.exp(-(dx * dx + dy * dy) * 4));
+  }
+  const top = [...hist].sort((a, b) => b[1] - a[1])[0][0];
+  let c = [(top / 10000 | 0) * 12 + 6, ((top / 100 | 0) % 100) * 10 - 123, (top % 100) * 10 - 123];
+  const dist = i => { const v = Math.hypot(c[1], c[2]) > 22 ? .4 : .9; return Math.hypot((L[i] - c[0]) * v, A[i] - c[1], B[i] - c[2]); };
+  for (let t = 0; t < 5; t++) {
+    let s = [0, 0, 0], m = 0;
+    for (let i = 0; i < n; i += 3) if (dist(i) < 15) { s[0] += L[i]; s[1] += A[i]; s[2] += B[i]; m++; }
+    if (m) c = s.map(v => v / m);
+  }
+  let bg = new Uint8Array(n);
+  for (let i = 0; i < n; i++) bg[i] = dist(i) < 19 ? 1 : 0;
+  const morph = (m, r, grow) => { // 네모 모양으로 키우기/줄이기
+    const pass = (s, step, len, lines, jump) => {
+      const o = new Uint8Array(n);
+      for (let a = 0; a < lines; a++) for (let k = 0; k < len; k++) {
+        const p = a * jump + k * step; let v = s[p];
+        for (let d = 1; d <= r && (grow ? !v : v); d++) {
+          const q = k - d >= 0 ? s[p - d * step] : s[p], e = k + d < len ? s[p + d * step] : s[p];
+          v = grow ? v || q || e : v && q && e;
+        }
+        o[p] = v ? 1 : 0;
+      }
+      return o;
+    };
+    return pass(pass(m, 1, w, h, w), w, h, w, 1);
+  };
+  const comps = (m, min) => {
+    const lab = new Int32Array(n), st = new Int32Array(n), out = [];
+    let id = 0;
+    for (let s = 0; s < n; s++) if (m[s] && !lab[s]) {
+      let p = 0, e = 0; st[e++] = s; lab[s] = ++id;
+      let x0 = w, y0 = h, x1 = 0, y1 = 0, sx = 0, sy = 0;
+      while (p < e) {
+        const i = st[p++], x = i % w, y = (i - x) / w;
+        sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x && m[i - 1] && !lab[i - 1]) { lab[i - 1] = id; st[e++] = i - 1; }
+        if (x < w - 1 && m[i + 1] && !lab[i + 1]) { lab[i + 1] = id; st[e++] = i + 1; }
+        if (y && m[i - w] && !lab[i - w]) { lab[i - w] = id; st[e++] = i - w; }
+        if (y < h - 1 && m[i + w] && !lab[i + w]) { lab[i + w] = id; st[e++] = i + w; }
+      }
+      if (e >= min) out.push({ area: e, x0, y0, x1: x1 + 1, y1: y1 + 1, cx: sx / e, cy: sy / e, px: st.slice(0, e) });
+    }
+    return out;
+  };
+  const mats = comps(bg, n * .0004).sort((a, b) => b.area - a.area);
+  if (!mats.length) return [];
+  // 매트 바깥 테두리(볼록하게 감싼 모양) 안쪽만 본다
+  const pts = [];
+  for (const m of mats.filter(m => m.area > mats[0].area * (Math.hypot(c[1], c[2]) > 22 ? .002 : .1))) {
+    const lo = new Int32Array(h).fill(w), hi = new Int32Array(h).fill(-1);
+    for (const i of m.px) { const x = i % w, y = (i - x) / w; if (x < lo[y]) lo[y] = x; if (x > hi[y]) hi[y] = x; }
+    for (let y = 0; y < h; y++) if (hi[y] >= 0) pts.push([lo[y], y], [hi[y], y]);
+  }
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = P => { const s = []; for (const p of P) { while (s.length > 1) { const [a, b] = s.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) <= 0) s.pop(); else break; } s.push(p); } s.pop(); return s; };
+  const hull = [...half(pts), ...half([...pts].reverse())], inside = new Uint8Array(n);
+  for (let y = 0; y < h; y++) {
+    const xs = [];
+    hull.forEach((a, k) => { const b = hull[(k + 1) % hull.length]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); });
+    if (xs.length > 1) for (let x = Math.ceil(Math.min(...xs)); x <= Math.max(...xs); x++) inside[y * w + x] = 1;
+  }
+  const core = morph(inside, 3, false);
+  let fg = new Uint8Array(n);
+  for (let i = 0; i < n; i++) fg[i] = core[i] && !bg[i] ? 1 : 0;
+  fg = morph(morph(fg, 1, false), 1, true);
+  let items = comps(fg, n * .00025).filter(o => {
+    const bw = o.x1 - o.x0, bh = o.y1 - o.y0, thick = 2 * o.area / (bw + bh);
+    let edge = 0; for (const i of o.px) { const x = i % w; if (x < 5 || x > w - 6 || i < 5 * w || i >= n - 5 * w || !inside[i - 5] || !inside[i + 5] || !inside[i - 5 * w] || !inside[i + 5 * w]) edge++; }
+    return !(edge / o.area > .3 && thick < w * .02) && thick > w * .002;
+  });
+  // 여러 벌이 붙은 큰 덩어리는 색으로 나눈다
+  const med = items.map(o => o.area).sort((a, b) => a - b)[items.length >> 1] || 0;
+  return items.flatMap(o => o.area > med * 6 && o.area > n * .02 ? split(o) : [o]).map(o => ({ x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1, cx: o.cx, cy: o.cy, area: o.area }));
+
+  function split(o) {
+    let ks = [];
+    for (let k = 0; k < 6; k++) { const i = o.px[(k + .5) / 6 * o.area | 0]; ks.push([L[i], A[i], B[i]]); }
+    const near = i => { let b = 0, d = 1e9; ks.forEach((k, j) => { const e = Math.hypot((L[i] - k[0]) * .8, A[i] - k[1], B[i] - k[2]); if (e < d) { d = e; b = j; } }); return b; };
+    for (let t = 0; t < 8; t++) {
+      const s = ks.map(() => [0, 0, 0, 0]);
+      for (let q = 0; q < o.area; q += 4) { const i = o.px[q], v = s[near(i)]; v[0] += L[i]; v[1] += A[i]; v[2] += B[i]; v[3]++; }
+      ks = s.filter(v => v[3]).map(v => [v[0] / v[3], v[1] / v[3], v[2] / v[3]]);
+      for (let a = 0; a < ks.length; a++) for (let b = ks.length - 1; b > a; b--) if (Math.hypot(ks[a][0] - ks[b][0], ks[a][1] - ks[b][1], ks[a][2] - ks[b][2]) < 17) ks.splice(b, 1);
+    }
+    const r = Math.max(2, Math.round(w / 260)), out = [];
+    ks.forEach((_, j) => {
+      const m = new Uint8Array(n);
+      for (const i of o.px) if (near(i) === j) m[i] = 1;
+      out.push(...comps(morph(morph(m, r, true), r * 2, false), Math.max(o.area * .05, n * .004)));
+    });
+    return out.length > 1 ? out : [o];
+  }
+}
+const $ = i => document.getElementById(i), cv = $('cv'), cx = cv.getContext('2d');
+const COLORS = [['빨강', '#c4141f'], ['주황', '#e2590c'], ['노랑', '#ffd21f'], ['초록', '#13803b'], ['파랑', '#1559d6'], ['보라', '#7431b8'], ['분홍', '#e23a86'], ['검정', '#1c1d22'], ['흰색', '#ffffff']];
+let img = null, blob = null, items = [], sel = null, hist = [], view = { s: 1, x: 0, y: 0 }, fit = 1, tab = 'edit', ordering = null, job = null;
+let set = { color: '#c4141f', size: 100, start: 1 };
+try { Object.assign(set, JSON.parse(localStorage.getItem('lostnum') || '{}'), { start: 1 }); } catch {}
+
+/* 소리: 낮고 짧은 톡 */
+let ac;
+const tick = (f = 210) => { try { ac ||= new AudioContext(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .5, t + .07); g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .1); } catch {} };
+addEventListener('pointerdown', e => { if (e.target.closest('button,.btn')) tick(); });
+let tt; const toast = s => { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 2600); };
+
+/* 번호 그리기 */
+const base = () => Math.max(img.width, img.height) * .021 * set.size / 100;
+const rad = it => base() * (it.k || 1);
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .299 * r + .587 * g + .114 * b; };
+const inkOn = h => lum(h) > .62 ? '#14213d' : '#ffffff';
+function badge(c, x, y, r, n) {
+  const light = lum(set.color) > .62, ring = (q, f) => { c.beginPath(); c.arc(x, y, q, 0, 7); c.fillStyle = f; c.fill(); };
+  ring(r, '#14213d'); ring(r * .92, '#fff'); if (light) ring(r * .84, '#14213d'); ring(r * .8, set.color);
+  c.fillStyle = inkOn(set.color); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const t = String(n), fs = r * (t.length > 2 ? .8 : 1.06);
+  c.font = `900 ${fs}px Roboto,Arial,sans-serif`; c.fillText(t, x, y + fs * .355);
+}
+let raf = 0;
+const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+function paint() {
+  if (!img) return;
+  const d = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+  cx.setTransform(d * view.s, 0, 0, d * view.s, d * view.x, d * view.y);
+  cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0);
+  items.forEach((it, i) => {
+    const r = rad(it), wait = ordering && !ordering.includes(it);
+    cx.globalAlpha = wait ? .4 : 1;
+    badge(cx, it.x, it.y, r, ordering ? (wait ? '?' : ordering.indexOf(it) + set.start) : i + set.start);
+    cx.globalAlpha = 1;
+    if (it === sel) { cx.beginPath(); cx.arc(it.x, it.y, r + 5 / view.s, 0, 7); cx.lineWidth = 3 / view.s; cx.strokeStyle = '#fff'; cx.stroke(); cx.setLineDash([6 / view.s, 5 / view.s]); cx.strokeStyle = '#1559d6'; cx.stroke(); cx.setLineDash([]); }
+  });
+}
+function fitView() {
+  if (!img) return; const W = cv.clientWidth, H = cv.clientHeight;
+  fit = Math.min(W / img.width, H / img.height); view = { s: fit, x: (W - img.width * fit) / 2, y: (H - img.height * fit) / 2 }; draw();
+}
+function clamp() {
+  const W = cv.clientWidth, H = cv.clientHeight, w = img.width * view.s, h = img.height * view.s;
+  view.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, view.x)); view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+}
+const ro = new ResizeObserver(fitView); ro.observe($('stage'));
+
+/* 바뀐 것 기록 · 자동 저장 */
+const snap = () => { hist.push(JSON.stringify(items)); if (hist.length > 60) hist.shift(); };
+let st;
+function refresh() {
+  $('count').textContent = `번호 ${items.length}개`; $('undo').disabled = !hist.length;
+  $('bar').hidden = !sel || !!ordering || !!job;
+  $('sort').disabled = $('order').disabled = $('save').disabled = $('copy').disabled = !items.length;
+  $('order').textContent = ordering ? '순서 정하기 끝' : '누르는 순서로 번호';
+  if (!$('list').contains(document.activeElement)) names(); else [...$('list').querySelectorAll('b')].forEach(dot);
+  draw(); clearTimeout(st); st = setTimeout(keep, 500);
+}
+const dot = (b, i) => { b.textContent = i + set.start; b.style.background = set.color; b.style.color = inkOn(set.color); b.style.boxShadow = lum(set.color) > .62 ? 'inset 0 0 0 1.5px #14213d' : ''; };
+function names() {
+  $('list').replaceChildren(...items.map((it, i) => {
+    const li = document.createElement('li'), b = document.createElement('b'), n = document.createElement('input');
+    dot(b, i); n.value = it.name || ''; n.placeholder = '물건 이름'; n.id = 'n' + i; n.setAttribute('aria-label', `${i + set.start}번 물건 이름`);
+    n.onfocus = () => { sel = it; draw(); }; n.oninput = () => { it.name = n.value; clearTimeout(st); st = setTimeout(keep, 500); };
+    li.append(b, n); return li;
+  }));
+}
+const db = () => new Promise((ok, no) => { const q = indexedDB.open('lostnum', 1); q.onupgradeneeded = () => q.result.createObjectStore('w'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+async function keep() {
+  try { localStorage.setItem('lostnum', JSON.stringify(set)); } catch {}
+  if (blob) try { (await db()).transaction('w', 'readwrite').objectStore('w').put({ blob, items, set }, 'last'); } catch {}
+}
+const last = async () => { try { const d = await db(); return await new Promise(ok => { const q = d.transaction('w').objectStore('w').get('last'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch { return null; } };
+
+/* 사진 열기 */
+async function open(file, saved) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { $('home').hidden ? toast('이 사진은 열 수 없어요. JPG나 PNG로 골라 주세요.') : ($('home').querySelector('p').textContent = '이 사진은 열 수 없어요. JPG나 PNG 사진으로 골라 주세요.'); return; }
+  job?.abort(); job = null; ordering = null; sel = null; hist = []; $('busy').hidden = true;
+  const k = Math.min(1, 4096 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  img = c; blob = file; items = saved?.items || []; if (saved) Object.assign(set, saved.set);
+  $('home').hidden = true; $('work').hidden = false; look(); fitView(); refresh();
+  if (!saved) find();
+}
+const small = max => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return { c, g, k }; };
+
+/* 번호를 놓을 자리: 작은 물건은 아래에, 큰 물건은 가운데에. 겹치면 밀어낸다 */
+function place(boxes) {
+  const R = base(), out = boxes.map(b => {
+    const w = b.x1 - b.x0, h = b.y1 - b.y0, it = { x: b.cx, y: b.cy, k: 1, name: b.name || '' };
+    if (Math.min(w, h) < R * .9 && Math.max(w, h) < R * 3) { it.k = .7; it.x = (b.x0 + b.x1) / 2; it.y = b.y1 + R * .8; }
+    else if (w * h < R * R * 7) { it.x = (b.x0 + b.x1) / 2; it.y = b.y1 - R * .1; }
+    return it;
+  });
+  for (let t = 0; t < 30; t++) for (let a = 0; a < out.length; a++) for (let b = a + 1; b < out.length; b++) {
+    const p = out[a], q = out[b], need = R * (p.k + q.k) * 1.05; let dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+    if (d >= need) continue; if (!d) { dx = d = 1; dy = 0; }
+    const m = (need - d) / 2 / d; p.x -= dx * m; p.y -= dy * m; q.x += dx * m; q.y += dy * m;
+  }
+  out.forEach(o => { const r = R * o.k; o.x = Math.min(img.width - r, Math.max(r, o.x)); o.y = Math.min(img.height - r, Math.max(r, o.y)); });
+  return rows(out);
+}
+function rows(a) { // 위 줄부터, 줄 안에서는 왼쪽부터
+  const gap = base() * 2.4, s = [...a].sort((p, q) => p.y - q.y), R = [];
+  for (const o of s) { const r = R.at(-1); if (r && o.y - r.y < gap) { r.v.push(o); } else R.push({ y: o.y, v: [o] }); }
+  return R.flatMap(r => r.v.sort((p, q) => p.x - q.x));
+}
+
+/* 찾기: 1) 색으로 바로 찾고 2) Claude가 사진을 보고 겹친 옷까지 확인 */
+const pct = (p, s) => { $('btxt').textContent = `${s} ${Math.round(p)}%`; $('bfill').style.width = p + '%'; };
+async function find() {
+  if (job) return; const me = job = new AbortController(); let timer;
+  snap(); sel = null; ordering = null; $('busy').hidden = false; pct(3, '물건 찾는 중'); refresh();
+  await new Promise(r => setTimeout(r, 60));
+  try {
+    const a = small(800); let boxes = [];
+    try { boxes = detectItems(a.g.getImageData(0, 0, a.c.width, a.c.height).data, a.c.width, a.c.height); } catch {}
+    if (boxes.length > 120) boxes = [];
+    boxes = boxes.map(b => ({ x0: b.x0 / a.k, y0: b.y0 / a.k, x1: b.x1 / a.k, y1: b.y1 / a.k, cx: b.cx / a.k, cy: b.cy / a.k }));
+    items = place(boxes); refresh(); pct(20, '겹친 물건 확인 중');
+    const sample = await Promise.race([window.claude?.use ? window.claude.use('sample') : null, new Promise(r => setTimeout(r, 15000, null))]);
+    if (me.signal.aborted) return;
+    if (!sample || !(await sample.limits()).images) { toast(items.length ? `${items.length}개 찍었어요. 붙어 있는 물건은 확인해 주세요.` : '물건을 못 찾았어요. 사진을 눌러 번호를 붙여 주세요.'); return; }
+    const v = small(1500), photo = await new Promise(r => v.c.toBlob(r, 'image/jpeg', .9)), want = Math.max(8, boxes.length);
+    let got = 0; const t0 = Date.now();
+    timer = setInterval(() => pct(Math.min(97, 20 + Math.max(got / want * 72, 30 * (1 - Math.exp((t0 - Date.now()) / 15000)))), got ? `${got}개 확인` : '겹친 물건 확인 중'), 400);
+    const hint = boxes.map(b => [b.x0, b.y0, b.x1, b.y1].map(n => Math.round(n * v.k)).join(',')).join(' / ');
+    const res = await sample(`이 사진은 분실물을 바닥이나 매트에 펼쳐 놓고 찍은 것이다. 사진 크기는 가로 ${v.c.width}px, 세로 ${v.c.height}px이다.
+분실물을 하나도 빠뜨리지 말고 모두 찾아라. 머리핀, 머리끈, 배지 같은 아주 작은 물건도 넣어라.
+- 양말, 장갑, 신발은 한 켤레가 함께 놓여 있으면 1개로 센다. 옷에 달린 무늬나 주머니는 따로 세지 않는다.
+- 서로 겹치거나 붙어 있는 옷은 각각 따로 센다.
+- 바닥, 매트, 테이프 자국, 매트 밖 멀리 있는 물건, 이미 찍혀 있는 번호 스티커는 뺀다.
+- 상자는 사진 왼쪽 위를 0,0으로 한 픽셀 좌표이고 물건 전체를 딱 맞게 감싼다.
+색으로 미리 찾아본 상자(왼쪽,위,오른쪽,아래)가 있다. 틀리거나, 두 물건이 합쳐졌거나, 빠진 것이 있을 수 있으니 참고만 해라: ${hint || '없음'}
+다른 말 없이 JSON 배열만 답해라. 이름은 색과 종류를 넣은 12자 안팎의 한국어로 쓴다.
+[{"name":"흰색 나이키 양말","box":[왼쪽,위,오른쪽,아래]}]`, { images: [photo], signal: me.signal, cache: false, onText: ({ text }) => { got = (text.match(/"box"/g) || []).length; } });
+    const s = res.text, list = JSON.parse(s.slice(s.indexOf('['), s.lastIndexOf(']') + 1));
+    const seen = list.filter(o => Array.isArray(o?.box) && o.box.length === 4 && o.box.every(Number.isFinite)).slice(0, 200).map(o => {
+      const [p, q, r, t] = o.box.map(n => n / v.k), b = { x0: Math.min(p, r), y0: Math.min(q, t), x1: Math.max(p, r), y1: Math.max(q, t), name: String(o.name || '').slice(0, 40) };
+      b.cx = (b.x0 + b.x1) / 2; b.cy = (b.y0 + b.y1) / 2; return b;
+    });
+    if (!seen.length) throw 0;
+    // 색으로 찾은 자리가 더 정확하므로, 거의 같은 상자면 그 자리를 쓴다
+    const used = new Set();
+    for (const b of seen) {
+      let best = null, top = .4;
+      boxes.forEach(c => { if (used.has(c)) return; const w = Math.min(b.x1, c.x1) - Math.max(b.x0, c.x0), h = Math.min(b.y1, c.y1) - Math.max(b.y0, c.y0); if (w <= 0 || h <= 0) return; const i = w * h, u = i / ((b.x1 - b.x0) * (b.y1 - b.y0) + (c.x1 - c.x0) * (c.y1 - c.y0) - i); if (u > top) { top = u; best = c; } });
+      if (best) { used.add(best); Object.assign(b, best); }
+    }
+    // 너무 적게 답했으면 색으로 찾은 것도 남긴다
+    if (seen.length < boxes.length * .7) seen.push(...boxes.filter(c => !used.has(c) && !seen.some(b => c.cx > b.x0 && c.cx < b.x1 && c.cy > b.y0 && c.cy < b.y1)));
+    items = place(seen); toast(`${items.length}개 찾았어요.`); tick(330);
+  } catch (e) {
+    if (!me.signal.aborted) toast(e?.code === 'rate_limited' ? '지금은 사용이 몰려 색으로만 찾았어요. 잠시 뒤 다시 찾기를 눌러 주세요.' : `색으로만 ${items.length}개 찾았어요. 붙어 있는 물건은 확인해 주세요.`);
+  } finally { clearInterval(timer); if (job === me) { job = null; $('busy').hidden = true; refresh(); } }
+}
+$('stop').onclick = () => { job?.abort(); job = null; $('busy').hidden = true; refresh(); };
+
+/* 손가락: 끌기, 누르기, 두 손가락 확대 */
+const P = new Map(); let g = null;
+const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const hit = p => { let b = null, d = 1e9; for (const it of items) { const q = Math.hypot(it.x * view.s + view.x - p.x, it.y * view.s + view.y - p.y); if (q < Math.max(rad(it) * view.s + 4, 20) && q < d) { d = q; b = it; } } return b; };
+const zoom = (p, k) => { const s = Math.min(Math.max(fit, view.s * k), Math.max(fit * 8, 2)); view.x = p.x - (p.x - view.x) * s / view.s; view.y = p.y - (p.y - view.y) * s / view.s; view.s = s; clamp(); draw(); };
+cv.onpointerdown = e => {
+  if (!img) return; try { cv.setPointerCapture(e.pointerId); } catch {} const p = at(e); P.set(e.pointerId, p); document.activeElement?.blur?.();
+  if (P.size === 2) { if (g?.it && g.moved) { g.it.x = g.ox; g.it.y = g.oy; hist.pop(); } const [a, b] = [...P.values()]; g = { pinch: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
+  if (P.size > 2) return;
+  const it = job ? null : hit(p); g = { p, it, ox: it?.x, oy: it?.y, vx: view.x, vy: view.y, moved: false };
+};
+cv.onpointermove = e => {
+  if (!P.has(e.pointerId) || !g) return; const p = at(e); P.set(e.pointerId, p);
+  if (g.pinch) { if (P.size < 2) return; const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; view.x += mx - g.mx; view.y += my - g.my; zoom({ x: mx, y: my }, d / (g.pinch || 1)); Object.assign(g, { pinch: d || 1, mx, my }); return; }
+  const dx = p.x - g.p.x, dy = p.y - g.p.y;
+  if (!g.moved && Math.hypot(dx, dy) < 7) return;
+  if (!g.moved) { g.moved = true; if (g.it && !ordering) { snap(); sel = g.it; } }
+  if (g.it && !ordering) { g.it.x = Math.min(img.width, Math.max(0, g.ox + dx / view.s)); g.it.y = Math.min(img.height, Math.max(0, g.oy + dy / view.s)); } else { view.x = g.vx + dx; view.y = g.vy + dy; clamp(); }
+  draw();
+};
+const up = e => {
+  if (!P.delete(e.pointerId) || !g) return; if (g.pinch) { if (!P.size) g = null; return; }
+  const { it, moved, p } = g; g = null; if (job) return;
+  if (moved || e.type === 'pointercancel') { refresh(); return; }
+  if (ordering) { if (it && !ordering.includes(it)) { ordering.push(it); tick(); if (ordering.length === items.length) endOrder(); else refresh(); } return; }
+  if (it) { sel = sel === it ? null : it; tick(); }
+  else if (sel) sel = null;
+  else { const x = (p.x - view.x) / view.s, y = (p.y - view.y) / view.s; if (x < 0 || y < 0 || x > img.width || y > img.height) return; snap(); items.push({ x, y, k: 1, name: '' }); tick(260); toast(`${items.length - 1 + set.start}번을 붙였어요.`); }
+  refresh();
+};
+cv.onpointerup = cv.onpointercancel = up;
+cv.addEventListener('wheel', e => { e.preventDefault(); if (img) zoom(at(e), Math.exp(-e.deltaY / 400)); }, { passive: false });
+
+$('bar').onclick = e => {
+  const a = e.target.closest('button')?.dataset.a, i = items.indexOf(sel); if (!a || i < 0) return; snap();
+  if (a === 'del') { items.splice(i, 1); sel = null; }
+  else if (a === 'small' || a === 'big') sel.k = Math.min(2.5, Math.max(.4, (sel.k || 1) * (a === 'big' ? 1.15 : 1 / 1.15)));
+  else { const j = i + (a === 'next' ? 1 : -1); if (j < 0 || j >= items.length) { hist.pop(); return; } items.splice(i, 1); items.splice(j, 0, sel); }
+  refresh();
+};
+const undo = () => { if (job || !hist.length) return; items = JSON.parse(hist.pop()); sel = ordering = null; refresh(); };
+$('undo').onclick = undo;
+addEventListener('keydown', e => { if (e.target.matches('input') || $('work').hidden) return; if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); $('bar').querySelector('[data-a=del]').click(); } if (e.key === 'Escape') { sel = null; refresh(); } });
+$('find').onclick = find;
+$('sort').onclick = () => { if (job) return; snap(); items = rows(items); sel = null; refresh(); toast('위 줄 왼쪽부터 번호를 다시 매겼어요.'); };
+function endOrder() { snap(); items = [...ordering, ...items.filter(i => !ordering.includes(i))]; ordering = null; refresh(); toast('순서를 바꿨어요.'); }
+$('order').onclick = () => { if (job) return; if (ordering) return ordering.length ? endOrder() : (ordering = null, refresh()); ordering = []; sel = null; refresh(); toast(`${set.start}번부터 차례로 눌러 주세요.`); };
+
+/* 색 · 크기 · 시작 번호 */
+const own = document.createElement('label'); own.id = 'own'; own.title = '다른 색 고르기'; own.innerHTML = '<input type="color" id="pickcolor" aria-label="다른 색 고르기">';
+$('colors').append(...COLORS.map(([n, c]) => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.title = n; b.setAttribute('aria-label', n); b.onclick = () => { set.color = c; look(); refresh(); }; return b; }), own);
+$('pickcolor').oninput = e => { set.color = e.target.value; look(); refresh(); };
+function look() {
+  const o = !COLORS.some(c => c[1] === set.color);
+  $('colors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === set.color)); own.className = o ? 'on' : ''; own.style.background = o ? set.color : '';
+  $('pickcolor').value = set.color; $('size').value = set.size; $('start').value = set.start;
+}
+$('size').oninput = e => { set.size = +e.target.value; refresh(); };
+$('start').oninput = e => { const n = Math.floor(+e.target.value); if (n >= 1 && n <= 999) { set.start = n; refresh(); } };
+$('start').onblur = () => $('start').value = set.start;
+const show = t => { tab = t; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); for (const k of ['edit', 'look', 'names']) $('t-' + k).hidden = k !== t; };
+document.querySelector('nav').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t) show(t); };
+
+/* 저장 · 복사 */
+const stamp = () => { const d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+async function render() {
+  await document.fonts?.load('900 40px Roboto').catch(() => {});
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const q = c.getContext('2d'); q.drawImage(img, 0, 0);
+  items.forEach((it, i) => badge(q, it.x, it.y, rad(it), i + set.start)); return new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+}
+let dl = null; window.claude?.use?.('downloads').then(d => dl = d);
+$('save').onclick = async () => {
+  if (ordering) endOrder(); const b = await render(), name = `lost_items_${stamp()}.jpg`;
+  if (dl) try { await dl.save({ filename: name, data: b }); toast('사진을 저장했어요.'); return; } catch (e) { if (/declin|cancel|denied/i.test(e?.code || '')) return; }
+  if (!window.claude) { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); toast('사진을 내려받았어요. 갤러리나 다운로드 폴더에 있어요.'); return; }
+  const old = $('outimg').src; if (old) URL.revokeObjectURL(old); $('outimg').src = URL.createObjectURL(b); $('out').hidden = false;
+};
+$('close').onclick = () => $('out').hidden = true;
+$('copy').onclick = async () => {
+  const d = new Date(), s = `분실물 안내 (${d.getMonth() + 1}월 ${d.getDate()}일)\n\n` + items.map((it, i) => `${i + set.start}. ${it.name || '물건'}`).join('\n') + '\n\n내 물건이 있으면 번호를 알려 주세요.';
+  try { await navigator.clipboard.writeText(s); toast('목록을 복사했어요. 카톡에 붙여 넣으면 돼요.'); } catch { toast('복사가 막혀 있어요.'); }
+};
+for (const i of ['cam', 'pick']) $(i).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { set.start = 1; open(f); } };
+$('again').onclick = async () => { clearTimeout(st); await keep(); job?.abort(); job = null; $('work').hidden = true; $('home').hidden = false; $('resume').hidden = !blob; };
+$('resume').onclick = async () => { const s = await last(); if (s) open(s.blob, s); };
+$('demo').innerHTML = [[116, 128], [222, 104], [292, 104], [221, 190], [306, 188]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="17" fill="#14213d"/><circle cx="${x}" cy="${y}" r="15.4" fill="#fff"/><circle cx="${x}" cy="${y}" r="13.4" fill="#c4141f"/><text x="${x}" y="${y + 6.6}">${i + 1}</text>`).join('');
+show('edit'); look();
+document.fonts?.load('900 40px Roboto').then(draw).catch(() => {});
+last().then(s => { if (s && !img) $('resume').hidden = false; });
+
+/* 앱 설치: 설치할 수 있으면 처음 한 번 창을 띄운다 */
+let inst = null; const app = matchMedia('(display-mode: standalone)').matches;
+const sheet = on => $('sheet').hidden = !on;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; $('inst').hidden = false; let seen; try { seen = localStorage.getItem('lostinst'); } catch {} if (!seen && !$('home').hidden) sheet(true); });
+addEventListener('appinstalled', () => { inst = null; sheet(false); $('inst').hidden = true; });
+$('inst').hidden = app;
+$('inst').onclick = () => { if (inst) return install(); $('stxt').textContent = '크롬 오른쪽 위 점 세 개를 누르고 "홈 화면에 추가"를 누르면 설치돼요.'; $('yes').hidden = true; $('later').textContent = '닫기'; sheet(true); };
+const install = async () => { try { localStorage.setItem('lostinst', '1'); } catch {} const p = inst; inst = null; sheet(false); if (!p) return; p.prompt(); const c = await p.userChoice.catch(() => null); if (c?.outcome === 'accepted') $('inst').hidden = true; };
+$('yes').onclick = install; $('later').onclick = () => { try { localStorage.setItem('lostinst', '1'); } catch {} sheet(false); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}</script></body></html>
