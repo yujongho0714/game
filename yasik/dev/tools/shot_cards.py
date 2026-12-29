@@ -11,7 +11,7 @@ try:
   st=lambda n=1,d=.033:g.evaluate('([n,d])=>__step(n,d)',[n,d])
   def shot(n):g.wait_for_timeout(300);st(1);g.screenshot(path=f'/tmp/{pre}_{n}.png')
   st(3);g.click('#so');st(2);g.click('.shop');st(4)
-  g.evaluate("""()=>{const s=__g.st,S=__g.S;s.day=5;s.phase='pick';s.pick=['sweet','cat','snow']}""");st(4);shot('pick1')
+  g.evaluate("""()=>{const s=__g.st,S=__g.S;s.day=5;s.phase='pick';s.pick=['bonus','cat','snow']}""");st(4);shot('pick1')
   g.evaluate("()=>{__g.st.pick=['pz','radio','crisp']}");st(4);shot('pick2')
   g.evaluate("""()=>{const s=__g.st,S=__g.S;for(const c of['pz','sweet','custard','oden','cat','radio','snow','bonus','crisp','crisp']){s.phase='pick';s.pick=[c];S.pickCard(s,c)}s.money=90000}""");st(6);shot('prep')
   g.click('#cds');st(3);shot('mycards');g.evaluate("()=>{const l=document.querySelector('.list');l.scrollTop=9999}");shot('mycards2');g.click('#n');st(2)

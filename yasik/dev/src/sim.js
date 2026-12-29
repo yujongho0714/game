@@ -36,7 +36,7 @@ export const CARDS={
   shoes:{t:'편한 운동화',d:'이동 속도 10% 증가',g:'shoe',max:2},
   hands:{t:'빠른 손',d:'썰기·설거지 50% 빨라짐',g:'knife',max:1,shop:'burger'},
   jar:{t:'팁 항아리',d:'팁 40% 증가',g:'jar',max:2},
-  bonus:{shop:'bung',t:'덤 하나 더',d:'손님 4명마다 덤 · 팁 2배',g:'bonus',max:2},
+  bonus:{shop:'bung',t:'서비스 하나 더',d:'손님 4명마다 서비스 · 팁 2배',g:'bonus',max:2},
   crisp:{shop:'bung',t:'바삭한 꼬리',d:'틀에서 바로 담으면 개당 +200원',g:'crisp',max:2},
   cat:{t:'길고양이',d:'손님이 온 뒤 10초 동안 참을성 유지',g:'cat'},
   radio:{t:'라디오',d:'새 노래 · 참을성 20% 증가',g:'radio'},
