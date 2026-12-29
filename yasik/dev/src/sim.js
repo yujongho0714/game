@@ -115,7 +115,7 @@ export function newGame(shop,save){setSize(save&&save.lv);
 const slim=a=>{const o={t:a.t};if(a.d!=null)o.d=a.d;if(a.fx)o.fx=1;if(a.t==='freezer'&&a.c&&a.c.length)o.c=[...a.c];return o};
 export const recOf=s=>s.phase!=='open'?s.rec:{rev:Math.max(s.rec.rev,s.rev),served:Math.max(s.rec.served,s.served),combo:Math.max(s.rec.combo,s.bestCombo),day:s.rec.day,tot:(s.rec.tot||0)+s.served};
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]=slim(a);if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:'11',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,up:s.up,dz:s.dz,own:s.own,mst:s.mst,mb:s.mb,rec:recOf(s),lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
+  return{w:'11',shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,up:s.up,dz:s.dz,own:s.own,mst:s.mst,mb:s.mb,rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
@@ -309,6 +309,11 @@ export function buy(s,t,id='h'){if(s.phase!=='prep')return;const g=GOODS[s.shop]
 // 산 값 그대로 되팔기
 export function sellOK(s,a){if(!a||!priceOf(s,a.t))return 0;if(a.t==='mold'&&!Object.values(s.tiles).some(q=>q.t==='mold'))return 0;return a.t==='counter'?0:priceOf(s,a.t)+(a.fx?priceOf(s,'flipper'):0)+(a.t==='freezer'?a.c.length*300:0)}
 export function sell(s,id){const p=s.players[id];if(s.phase!=='prep'||!p||!p.lift)return;const v=sellOK(s,p.lift);if(!v&&p.lift.t!=='counter')return emit(s,'msg',{m:'꼭 필요한 기구라 못 팖'});p.lift=null;s.money+=v;s.ready={};emit(s,'sold',{id,v,x:p.x,y:p.y})}
+// ── 금고: 가게에서 빼고 넣는 쪽 (서버 금고는 vault.js)
+export function safeList(s){const o={};for(const a of Object.values(s.tiles)){if(a.t==='counter'||!priceOf(s,a.t))continue;const k=a.t+(a.fx?'+':'');o[k]=(o[k]||0)+1}if((o.mold||0)+(o['mold+']||0)<2){delete o.mold;delete o['mold+']}return o}
+export function safeTake(s,key0){if(s.phase!=='prep'||!safeList(s)[key0])return null;const fx=key0.endsWith('+'),t=fx?key0.slice(0,-1):key0,k=Object.keys(s.tiles).filter(k=>s.tiles[k].t===t&&!!s.tiles[k].fx===fx).pop();if(!k)return null;const a=s.tiles[k],o={t};if(a.fx)o.fx=1;if(a.d!=null)o.d=a.d;if(t==='freezer')s.money+=(a.c||[]).length*300;const[x,y]=k.split(',').map(Number);if(x===0||y===0||x===W-1||y===H-1)s.tiles[k]={t:'counter'};else delete s.tiles[k];s.ready={};return o}
+export function safeGive(s,id,it){const a=blank(it.t);if(it.fx)a.fx=1;if(it.d!=null)a.d=it.d;const p=s.players[id];s.ready={};if(s.phase==='prep'&&p&&!p.lift){p.lift=a;return'lift'}if(s.phase!=='prep')return null;const k=freeTile(s);if(!k)return null;s.tiles[k]=a;return k}
+export const isGood=(s,t)=>!!priceOf(s,t);
 export function rot(s,id,tk){const p=s.players[id];if(s.phase!=='prep'||!p)return;const a=p.lift&&ROT[p.lift.t]?p.lift:s.tiles[tk]&&ROT[s.tiles[tk].t]?s.tiles[tk]:null;if(!a)return;a.d=((a.d||0)+1)%4;emit(s,'rot',{x:p.x,y:p.y,id})}
 export function upgrade(s,k){if(s.phase!=='prep'||!BAL.up[k])return;const n=s.up[k]||0,c=BAL.up[k][n];if(c==null)return;if(s.money<c)return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=c;s.up[k]=n+1;s.ready={};emit(s,'upg',{t:k})}
 export function setHard(s,v){if(s.phase!=='prep')return;s.hard=v?1:0;s.ready={}}

@@ -21,5 +21,8 @@ export class Net{
   cmd(o){push(this.p('cmd'),JSON.stringify(o))}
   watch(k,f){this.subs.push(onValue(this.p(k),s=>f(s.val())))}
   cmds(f){remove(this.p('cmd'));this.subs.push(onChildAdded(this.p('cmd'),s=>{const v=s.val();remove(s.ref);try{f(JSON.parse(v))}catch(e){console.warn(e)}}))}
+  vref(no){this.init();return ref(this.db,'yasik/safes/'+no)}
+  async vtx(no,f){let r;await runTransaction(this.vref(no),v=>{r=f(v);return r.v});return r}
+  vwatch(no,f){return onValue(this.vref(no),s=>f(s.val()))}
   async leave(){clearInterval(this.beat);this.subs.forEach(f=>f());this.subs=[];if(this.role){const k=this.role;this.role=null;await onDisconnect(this.p(k)).cancel().catch(()=>{});await remove(this.p(k)).catch(()=>{});if(k==='guest')await remove(this.p('in')).catch(()=>{})}}
 }
