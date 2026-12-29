@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright as P
 s=subprocess.Popen(['python3','-m','http.server','8129','-d','/tmp/pvdist'],stdout=-3,stderr=-3);time.sleep(.7)
 JS=open('tools/shot2.py').read().split('JS="""')[1].split('"""')[0];FPS=20
 LIB='''()=>{const S=__g.S,W=__g.W;document.head.insertAdjacentHTML('beforeend','<style>#hud,#pad,#tools,#coach,#banner,#toast,#ui,.nm,.ring.lab:not(.bl){display:none!important}</style>');
- window.R=(lv=0)=>{const s=__g.st;if((s.lv||0)!==lv){s.money=9e6;while((s.lv||0)<lv)S.expand(s)}for(const k in s.tiles)if(!s.tiles[k].fix){const[x,y]=k.split(',').map(Number);if(x>0&&y>0&&x<S.W-1&&y<S.H-1)delete s.tiles[k];else s.tiles[k].i=null}Object.assign(s,{cust:[],floor:[],spawnT:999,phase:'open',time:20,day:9,up:{},rush:9,money:5e5,menu:['fish:bean','fish:custard'],loveT:0,ms:null});s.players.h.hold=null;s.players.h.lift=null;return s};
+ window.R=(lv=0)=>{const s=__g.st;if((s.lv||0)!==lv){s.money=9e6;s.phase='prep';while((s.lv||0)<lv)S.expand(s)}for(const k in s.tiles)if(!s.tiles[k].fix){const[x,y]=k.split(',').map(Number);if(x>0&&y>0&&x<S.W-1&&y<S.H-1)delete s.tiles[k];else s.tiles[k].i=null}Object.assign(s,{cust:[],floor:[],spawnT:999,phase:'open',time:20,day:9,up:{},rush:9,money:5e5,menu:['fish:bean','fish:custard'],loveT:0,ms:null});s.players.h.hold=null;s.players.h.lift=null;return s};
  window.T=(k,t,o={})=>{__g.st.tiles[k]={t,i:null,p:0,n:0,...(t==='mold'?{st:'empty'}:{}),...(S.HOT[t]?{c:[]}:{}),...o}};
  window.PL=(x,y,dx=0,dy=1)=>{Object.assign(__g.st.players.h,{x,y,dx,dy,mv:0});Object.assign(__g.pos,{x,y,dx,dy})};
  window.CU=(slot,o,id)=>__g.st.cust.push({id:id||900+slot,slot,o,p:70,pm:80,st:'wait',t:2,v:id||31+slot*7});
