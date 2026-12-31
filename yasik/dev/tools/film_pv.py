@@ -34,6 +34,9 @@ MN="__g.st.menu.push(%s);";CLOSE="PL(4.5,2.42,0,1);CAM(4.5,3.2,3.5,3.6)"
 A.update({
 'oden':("R();"+MN%"'oden'"+"T('4,3','oden',{n:4});"+CLOSE,[(1,"G('4,3')"),(1.9,"G('4,3')"),(2.8,"H(null)"),(3.4,"G('4,3')")],4.6),
 'spicy':("R();"+MN%"'spicy'"+"T('4,3','spicy',{n:4});"+CLOSE,[(1,"G('4,3')"),(1.9,"G('4,3')"),(2.8,"H(null)"),(3.4,"G('4,3')")],4.6),
+'st_tteok':("R();"+MN%"'tteok'"+"__g.st.up={au_tteok:3};T('4,3','tteok',{st:'e'});"+CLOSE,[(3.0,"__g.st.tiles['4,3'].p=0.95"),(6.2,"__g.st.tiles['4,3'].p=0.95")],8),
+'st_hotteok':("R();"+MN%"'hotteok'"+"__g.st.up={au_hotteok:3};T('4,3','hotteok',{st:'e'});"+CLOSE,[(2.8,"__g.st.tiles['4,3'].p=0.9"),(6.0,"__g.st.tiles['4,3'].p=0.9"),(7.4,"__g.st.tiles['4,3'].p=0.9")],8.4),
+'st_fryer':("R();"+MN%"'hb:sotteok'"+"__g.st.up={au_fryer:3};T('4,3','fryer',{c:[],w:null});"+CLOSE,[(2.9,"__g.st.tiles['4,3'].p=0.47"),(5.6,"__g.st.tiles['4,3'].p=0.97")],8.4),
 'hotbar':("R();"+MN%"'hb:chili','hb:cheese'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(0.5,"G('4,3')"),(1.1,"G('4,3')"),(1.7,"G('4,3')"),(2.4,"G('4,3')"),(3.2,"__g.st.tiles['4,3'].p=.47"),(3.7,"G('4,3')"),(4.2,"G('4,3')"),(4.9,"__g.st.tiles['4,3'].p=.97"),(5.7,"G('4,3')"),(6.2,"G('4,3')")],7),
 'sotteok':("R();"+MN%"'hb:sotteok'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(0.5,"G('4,3')"),(1.2,"G('4,3')"),(2.0,"G('4,3')"),(2.9,"__g.st.tiles['4,3'].p=.47"),(3.4,"G('4,3')"),(3.9,"G('4,3')"),(4.5,"__g.st.tiles['4,3'].p=.97"),(4.9,"G('4,3')"),(5.25,"G('4,3')"),(5.6,"G('4,3')"),(6.2,"G('4,3')"),(6.7,"G('4,3')")],7.4),
 'tteok':("R();"+MN%"'tteok'"+"T('4,3','tteok',{st:'e'});"+CLOSE,[(0.5,"G('4,3')"),(1.2,"G('4,3')"),(1.9,"G('4,3')"),(2.7,"__g.st.tiles['4,3'].p=.93"),(3.5,"G('4,3')"),(4.0,"G('4,3')"),(4.5,"G('4,3')"),(5.2,"__g.st.tiles['4,3'].p=.93"),(5.9,"G('4,3')"),(6.9,"G('4,3')")],7.6),
@@ -52,7 +55,7 @@ try:
    g=b.new_context(viewport={'width':480,'height':320},device_scale_factor=1).new_page();g.on('pageerror',lambda e:print(n,'ERR',str(e)[:200]))
    g.add_init_script('('+JS+')()');g.goto('http://localhost:'+PT+'/');g.wait_for_function('window.__g',timeout=90000,polling=200);st=lambda k,d=1/FPS:g.evaluate('([n,d])=>__step(n,d)',[k,d])
    st(3);g.click('#so');st(2);g.click('.shop');st(3);g.evaluate("()=>{const s=__g.st;s.day=9;s.mb=0;__g.S.setReady(s,'h')}");st(3);g.evaluate(LIB)
-   setup,tl,sec=A[n];g.evaluate('()=>{'+setup+'}');st(26,.05) if n not in('robo','packer','pourer','filler','picker','belt','flipper','mold','shoe','fire','serve','cook','side','tteok','hotteok','oden','spicy','hotbar','sotteok') else (g.evaluate("()=>{__g.S0=__g.st.phase;__g.st.phase='prep'}"),st(26,.05),g.evaluate("()=>{__g.st.phase='open'}"))
+   setup,tl,sec=A[n];g.evaluate('()=>{'+setup+'}');st(26,.05) if n not in('robo','packer','pourer','filler','picker','belt','flipper','mold','shoe','fire','serve','cook','side','tteok','hotteok','oden','spicy','hotbar','sotteok','st_tteok','st_hotteok','st_fryer') else (g.evaluate("()=>{__g.S0=__g.st.phase;__g.st.phase='prep'}"),st(26,.05),g.evaluate("()=>{__g.st.phase='open'}"))
    g.evaluate('()=>{'+setup+'}');O=f'/tmp/pv_{n}';shutil.rmtree(O,ignore_errors=True);os.makedirs(O);t0=time.time();tl=sorted(tl)
    for f in range(int(sec*FPS)):
     while tl and f/FPS>=tl[0][0]:g.evaluate('()=>{'+tl.pop(0)[1]+'}')
