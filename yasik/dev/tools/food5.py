@@ -64,5 +64,21 @@ def _(m):
     m.box('#b8281f',.98,.42,.90,0,.23,0,'gloss',.03).box(YEL,1.0,.06,.92,0,.36,0,'gloss',.02).box('#fbf8f2',1.03,.05,1.0,0,.47,0,'gloss',.02);m.box(YEL,.46,.010,.32,.18,.50,.12,'gloss',.004).box(IR,.34,.24,.05,-.28,.66,-.10,'gloss',.02,rx=.25).box('#5fc8f0',.28,.18,.012,-.28,.66,-.13,'gloss',.004,rx=.25).box(IR,.12,.08,.12,-.28,.52,-.06,'clay',.015)
 @dish('kb_fastc')
 def _(m):m.box('#b8281f',1.0,.42,.90,0,.23,0,'gloss',.03).box(YEL,1.01,.06,.92,0,.36,0,'gloss',.02).box('#fbf8f2',1.03,.05,1.0,0,.47,0,'gloss',.02)
+# 김밥 3종: 단면이 서로 다름
+def _pl():
+    t=open(D_+'/food2.py',encoding='utf8').read();i=t.index('def plate_(');j=t.index('\n@dish',i);k=t.index('\ndef ',i+5) if '\ndef ' in t[i+5:] else 10**9;return t[i:min(j,k)]
+exec(_pl())
+def _gb(cs,wrap=None):
+    def f(m):
+        plate_(m,.165,'#e9d9bd','#cdb78f')
+        for i in range(7):
+            a=i*PI/3;x,z=(0,0) if i==6 else (math.cos(a)*.088,math.sin(a)*.088);y=.030+(.004 if i==6 else 0)
+            m.lathe('#1f2a22',[(0,-.017),(.040,-.017),(.0425,-.014),(.0425,.014),(.040,.017),(.0385,.0175)],x,y,z,'clay',26);lump(m,(x,y+.015,z),(.0385,.006,.0385),('#ffffff','#f1efe6'),rnd=1,pw=4,amp=.10,fq=14,sub=3)
+            if wrap:m.lathe(wrap,[(0,.0),(.0245,.0),(.0245,.0065),(0,.0065)],x,y+.0165,z,'gloss',18)
+            for j,(c,w,dx,dz) in enumerate(cs):b=i*.9;ca,sa=math.cos(b),math.sin(b);m.box(c,w,.009,w*1.1,x+dx*ca-dz*sa,y+.022,z+dx*sa+dz*ca,'gloss',.003,ry=-b)
+    return f
+dish('gimbap_cheese',1)(_gb([('#ffb41e',.026,0,0),('#e0574a',.013,.020,.004),('#5fa83c',.012,-.019,.008),('#ffe27a',.012,-.004,-.020)]))
+dish('gimbap_tuna',1)(_gb([('#b98a66',.022,.003,.002),('#a87650',.015,-.013,-.004),('#ffd23e',.010,.017,-.010),('#f0813a',.009,.010,.015)],'#3f7a34'))
+dish('gimbap_mayo',1)(_gb([('#c99a74',.022,-.006,.003),('#b98662',.014,.008,-.011),('#fffbe8',.015,.008,.008),('#fff6d2',.010,-.012,-.011),('#ffd23e',.009,.019,.002)],'#4a8a3c'))
 """x"""
 exec(a3[a3.index("F1.clear()"):].replace('fd3','fd4').replace("('kb','bed','cab','chair')","('kb','tb','ts','bike','kiosk','fuse')"))
