@@ -1,5 +1,5 @@
 // 인터넷이 없어도 열리게 저장해 둔다. 인터넷이 있으면 항상 새 파일을 먼저 받는다.
-const C='lost-1',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const C='lost-2',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('lost-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
