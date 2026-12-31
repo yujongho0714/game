@@ -41,7 +41,7 @@ export const SHOPDEF={
   truck:{name:'푸드트럭',ic:'hotdog',open:50000,pm:1,tg:3.5,cn:'봉투',kind:'truck',menu:['hotdog','fries','tornado','shrimp'],st:['hotdog','fries'],d:'날마다 장소 고르기',sg:['푸드트럭','오늘은 어디로 갈까','따끈따끈']},
   tang:{name:'탕후루',ic:'tang',open:150000,pm:1.25,tg:4.3,cn:'봉투',menu:['tang','tang_grape','softcone','bingsu'],st:['tang','tang_grape'],d:'시럽 묻혀 굳히기',sg:['탕후루','바삭 달콤','새콤 과일']},
   cafe:{name:'카페',ic:'cafe',open:250000,pm:1.5,tg:4,cn:'쟁반',menu:['americano','cafe','strawlatte','bubbletea','waffle','croissant','donut'],st:['americano','waffle'],d:'음료와 디저트',sg:['골목 카페','오늘도 한 잔','갓 구운 와플']},
-  burger:{name:'햄버거',ic:'burger',open:350000,pm:1.8,tg:5,cn:'쟁반',menu:['burger','fries','chicken','cola'],st:['burger','cola'],d:'층층이 쌓기',sg:['버거 하우스','육즙 가득','바로 튀긴 감자']},
+  burger:{name:'패스트푸드',ic:'burger',kind:'fast',open:350000,pm:1.8,tg:5,cn:'쟁반',menu:['burger','fries','chicken','cola'],st:['burger','cola'],d:'키오스크와 넓은 홀',sg:['정도버거','주문은 키오스크','바로 튀긴 감자']},
   pizza:{name:'피자',ic:'pizza',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
   rest:{name:'레스토랑',ic:'steak',open:600000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
   buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','mandu','jeon','bibimbap','sundae','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
@@ -58,3 +58,11 @@ export const LOVE=1.3;
 // 레스토랑 테이블 자리(가게 넓이별)
 export const TABLES=[[[2,2],[5,2],[8,2],[3,4],[7,4]],[[2,2],[6,2],[10,2],[4,4],[8,4],[6,6]],[[2,2],[5,2],[9,2],[12,2],[3,4],[7,4],[11,4],[7,7]],[[2,2],[5,2],[8,2],[11,2],[14,2],[4,5],[8,5],[12,5],[6,8],[10,8]]];
 export const price=(shop,x)=>Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;
+
+// 재밌는 일(못 해도 손해 없음): at 처음 나오는 초, gap 사이 초, life 스스로 사라지는 초, pay 상금(음식값 배수는 가게 pm)
+export const FUN={at:34,gap:[30,50],spill:{life:40,tap:3,pay:600},cat:{life:16,pay:1500,spd:2.7},fuse:{life:24,tap:3,pay:1200},coin:{life:30,pay:500},sp:.2,buzz:24,granny:1500};
+// 배달 콜: at 첫 콜, gap 사이 초, ttl 콜이 기다리는 초, ride 기사가 오는 초, pay 값 배수, max 한 번에 맡는 수
+export const CALL={at:12,gap:[20,32],ttl:32,ride:9,pay:1.35,max:2};
+export const MEMO=['소스 많이 주세요','벨 누르지 마세요. 아기가 자요','문 앞에 놔 주세요','젓가락 두 개요','빨리 오면 별 다섯 개','강아지가 짖어도 안 물어요','경비실에 맡겨 주세요','뜨겁게 부탁해요','오늘 생일이에요','리뷰 쓸게요'];
+export const TBN=['붙박이 소파석','동그란 테이블','나무 테이블','바 자리','푹신한 소파','가족 식탁','아기 의자','파라솔'];
+export const TB0={burger:0,pizza:1,cafe:2,rest:5,buffet:5,motel:4,hotel:4};

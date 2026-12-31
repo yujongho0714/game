@@ -1,6 +1,6 @@
 // 게임패드(듀얼센스 등) 두 개: 신호 잡기, 1P·2P 자리, 키 바꾸기, 메뉴 이동
-export const ACT=[['grab','잡기 · 확인'],['act','내려놓기 · 돌리기 · 닫기'],['love','하트 보내기'],['shop','상점'],['start','장사 시작 · 다음 날']];
-const DEF={grab:0,act:1,love:3,shop:2,start:9};
+export const ACT=[['grab','잡기 · 확인'],['act','내려놓기 · 돌리기 · 닫기'],['love','하트 보내기'],['shop','상점'],['start','장사 시작 · 다음 날'],['auto','자동 켜기 · 끄기']];
+const DEF={grab:0,act:1,love:3,shop:2,start:9,auto:8};
 const sv=(d,c='')=>`<svg class="pg ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const G=[sv('<path d="M6 6l12 12M18 6L6 18"/>','x'),sv('<circle cx="12" cy="12" r="7.500"/>','o'),sv('<path d="M5.500 5.500h13v13h-13z"/>','s'),sv('<path d="M12 4.500l8 14H4z"/>','t')];
 const T=['L1','R1','L2','R2','만들기','옵션','L3','R3','위','아래','왼쪽','오른쪽','PS','터치패드'];
@@ -20,6 +20,7 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,S=[null,null],map=[0,1].m
         const p=P[i],h=hat(g),dz=v=>Math.abs(v||0)<.18?0:v,m=map[i];p.b=b;let x=dz(g.axes[0]),y=dz(g.axes[1]);p.ax=g.axes;const dx=(b[15]?1:0)-(b[14]?1:0)||h[0],dy=(b[13]?1:0)-(b[12]?1:0)||h[1];p.dp=[dx,dy];p.x=x;p.y=y;
         if(cap&&cap.i===i){p.now={};p.hit={};const k=nw.findIndex(Boolean);if(k>=0){const o2=Object.keys(m).find(a=>m[a]===k);if(o2)m[o2]=m[cap.a];m[cap.a]=k;LS.s('pad'+i,m);cap=null;AU.p('ding',.8);draw()}continue}
         for(const[a]of ACT){p.now[a]=b[m[a]];p.hit[a]=nw[m[a]]}
+        if(p.lock){p.md=false;p.nav=null;if(foc)focus(null);p.now.grab=false;continue}
         // 메뉴 칸 옮기기: 방향키, 창이 떠 있으면 왼쪽 막대도
         const md=modal(),X=dx||(md?Math.abs(x)>.55?Math.sign(x):0:0),Y=dy||(md?Math.abs(y)>.55?Math.sign(y):0:0),k=X+','+Y;p.rp-=dt;if(k!=='0,0'&&(k!==p.nav||p.rp<=0)){p.rp=k!==p.nav?.38:.13;move(X,Y)}p.nav=k==='0,0'?null:k;if(!md&&(Math.abs(x)>.3||Math.abs(y)>.3)&&foc)focus(null);p.md=md;
         if(p.hit.act&&md){p.hit.act=false;back()}
