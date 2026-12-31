@@ -99,7 +99,7 @@ const auDo=(s,k)=>{const a=s.tiles[k],n=a?auNeed(s,a):0;return n>0&&auLv(s,a.t)>
 // 모텔·호텔 세탁실. 사람이 방을 치울 때만 카트가 필요하고, 알바와 자동 기계는 이불을 알아서 챙김
 const isBed=t=>!!(MENU[t]&&MENU[t].z),lauOn=s=>!!(PLAN&&PLAN.lau&&isRoomShop(s)),isRoomShop=s=>kindOf(s.shop)==='room';
 export function cartDo(s,id,a){if(!lauOn(s)||!isHum(id)||!a)return null;const p=s.players[id],h=p&&p.hold,C=h&&h.k==='cart'?h:null;
-  if(a.t==='cartp')return C?(a.i?{}:{g:'카트 세우기',f(){a.i=h;p.hold=null},e:'put'}):!h&&a.i?{g:'카트 밀기',f(){p.hold=a.i;a.i=null},e:'take'}:{};
+  if(a.t==='cartp')return C?(a.i&&a.i2?{}:{g:'카트 세우기',f(){if(a.i)a.i2=h;else a.i=h;p.hold=null},e:'put'}):!h&&a.i?{g:'카트 밀기',f(){const q=a.i2&&a.i2.n+a.i2.d>a.i.n+a.i.d?'i2':'i';p.hold=a[q];if(q==='i')a.i=a.i2||null;a.i2=null},e:'take'}:{};
   if(a.t==='lwash'){if(a.st==='e'&&C&&C.d)return{g:'이불 '+C.d+'장 넣기',f(){a.n=C.d;C.d=0;a.st='r';a.p=0},e:'wash'};if(a.st==='d'&&(C||!h)){const q=Object.values(s.tiles).find(q=>q.t==='ldry');return q&&q.st==='e'?{g:'건조기로 옮기기',f(){q.n=a.n;q.st='r';q.p=0;a.n=0;a.st='e';a.p=0},e:'wash'}:{m:'건조기가 아직 참'}}return{m:a.st==='r'?'빨래하는 중':C?'헌 이불이 없음':'카트에 헌 이불을 담아 오기'}}
   if(a.t==='ldry'){if(a.st==='d'&&C)return{g:'새 이불 싣기',f(){C.n=Math.min(LAU.cap+2,C.n+a.n);a.n=0;a.st='e';a.p=0},e:'fold'};return{m:a.st==='r'?'말리는 중':a.st==='d'?'카트를 밀고 오기':'비었음'}}
   if(isBed(a.t)){const z=TWO[a.t].st[a.st];if(a.st==='e')return C?C.d<LAU.cap?{g:z[0],go:()=>C.d++}:{m:'카트가 꽉 참. 세탁기에 넣기'}:{m:'카트를 밀고 오기'};if(a.st==='p')return C?C.n>0?{g:z[0],go:()=>C.n--}:{m:'새 이불이 없음. 세탁실 가기'}:{m:'새 이불 실은 카트가 필요'};if(z&&C)return{ok:1};return C?{m:a.st==='z'?'손님이 쉬는 중':'카트를 세우고 열쇠 받기'}:null}
@@ -109,10 +109,10 @@ function lauStep(s,dt){for(const k in s.tiles){const a=s.tiles[k];if((a.t==='lwa
 function lauGuide(s,h,go,near,all,wait){const T=s.tiles,beds=st=>Object.keys(T).filter(k=>isBed(T[k].t)&&T[k].st===st&&!auDo(s,k)),dk=all('cartp')[0],w=all('lwash')[0],d=all('ldry')[0],W=w&&T[w],D=d&&T[d],nm=k=>TWO[T[k].t].st[T[k].st][0];if(!W||!D)return null;
   const e=beds('e'),p=beds('p'),mv=W.st==='d'&&D.st==='e';
   if(h){const q=near([...beds('q'),...beds('m'),...beds('f')]);if(q)return go(q,nm(q));if(p.length&&h.n>0){const k=near(p);return go(k,nm(k))}
-    const rd=x=>Object.values(T).some(a=>a.t===x&&a.st==='d'&&a.n>0);if(T[dk]&&!T[dk].i&&wait.some(c=>c.o.some(x=>isBed(x))&&c.o.every(rd)))return go(dk,'카트 세우기');
+    const rd=x=>Object.values(T).some(a=>a.t===x&&a.st==='d'&&a.n>0);if(T[dk]&&!(T[dk].i&&T[dk].i2)&&wait.some(c=>c.o.some(x=>isBed(x))&&c.o.every(rd)))return go(dk,'카트 세우기');
     if(e.length&&h.n>0&&h.d<LAU.cap){const k=near(e);return go(k,nm(k))}if(D.st==='d')return go(d,'새 이불 싣기');if(mv)return go(w,'건조기로 옮기기');if(h.d&&W.st==='e')return go(w,'세탁기에 넣기');if(e.length&&h.d<LAU.cap){const k=near(e);return go(k,nm(k))}
-    return T[dk]&&!T[dk].i?go(dk,'카트 세우기'):null}
-  if(mv)return go(w,'건조기로 옮기기');const c=T[dk]&&T[dk].i;if(c&&(((e.length||p.length)&&c.n>0)||D.st==='d'||(c.d&&W.st==='e')||(e.length&&c.d<LAU.cap)))return go(dk,'카트 밀기');return null}
+    return T[dk]&&!(T[dk].i&&T[dk].i2)?go(dk,'카트 세우기'):null}
+  if(mv)return go(w,'건조기로 옮기기');const c=T[dk]&&T[dk].i&&(T[dk].i2&&T[dk].i2.n+T[dk].i2.d>T[dk].i.n+T[dk].i.d?T[dk].i2:T[dk].i);if(c&&(((e.length||p.length)&&c.n>0)||D.st==='d'||(c.d&&W.st==='e')||(e.length&&c.d<LAU.cap)))return go(dk,'카트 밀기');return null}
 function restock(s){for(const k in s.tiles){const a=s.tiles[k];if(!TWO[a.t]||a.st!=='d')continue;if(a.res){a.n+=a.res;a.res=0}if(BAL.two[a.t].z||auLv(s,a.t)<4||kindOf(s.shop)==='buffet')continue;const need=Math.max(0,...s.cust.map(c=>c.st==='wait'?c.o.filter(x=>x===a.t).length:0));if(a.n>0&&Object.values(s.tiles).reduce((n,q)=>n+(q.t===a.t?(q.st==='d'?q.n:0)+(q.res||0):0),0)<need){a.res=a.n;a.n=0;a.st='e';a.p=0;a.gd=0}}}
 function autoCook(s,dt){restock(s);for(const k in s.tiles){const a=s.tiles[k];if(!(TWO[a.t]||a.t==='fryer')||!auLv(s,a.t))continue;if(!auDo(s,k)){a.at=0;continue}
     a.at=(a.at||0)+dt;if(a.at<(auNeed(s,a)===2&&!a.rp?BAL.aut.mid:BAL.aut.tap))continue;a.at=0;const[x,y]=k.split(',').map(Number),all=s.players;s.players={...all,w0:{x:x+.5,y:y-.5,dx:0,dy:1,hold:FULL}};grab(s,'w0',k);s.players=all}}
@@ -198,7 +198,7 @@ export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.calls=[];s.dlv=[];s.callT=CALL.at;s.cid=1;for(const i in s.players)s.players[i].pc=0;s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
-  for(const k in s.tiles){const a=s.tiles[k];a.i=null;a.p=0;a.cd=0;delete a.bl;if(a.t==='warmer'){a.c=[];a.gd=0}if(TWO[a.t]){a.st='e';a.n=0;a.gd=0;a.rp=0;a.res=0;a.by={};if(BAL.two[a.t].z){a.st='d';a.n=1}}if(a.t==='cartp')a.i={k:'cart',n:LAU.start,d:0};if(a.t==='lwash'||a.t==='ldry'){a.st='e';a.n=0}if(a.t==='tray'){a.n=3;a.gd=0}if(a.t==='serve')a.dt=0;if(a.t==='freezer')a.c=a.c||[];if(a.t==='robo')a.b=botAt(k);
+  for(const k in s.tiles){const a=s.tiles[k];a.i=null;a.p=0;a.cd=0;delete a.bl;if(a.t==='warmer'){a.c=[];a.gd=0}if(TWO[a.t]){a.st='e';a.n=0;a.gd=0;a.rp=0;a.res=0;a.by={};if(BAL.two[a.t].z){a.st='d';a.n=1}}if(a.t==='cartp'){a.i={k:'cart',n:LAU.start,d:0};a.i2=Object.keys(s.players).length>1?{k:'cart',n:LAU.start,d:0}:null}if(a.t==='lwash'||a.t==='ldry'){a.st='e';a.n=0}if(a.t==='tray'){a.n=3;a.gd=0}if(a.t==='serve')a.dt=0;if(a.t==='freezer')a.c=a.c||[];if(a.t==='robo')a.b=botAt(k);
     if(a.t==='mold'){a.st='empty';a.n=0;a.f=null;a.gd=0}
     if(a.t==='plates')a.n=BAL.plates;if(a.t==='sink')a.n=0;if(POT[a.t])a.n=BAL.oden.max;if(a.t==='fryer'){a.c=[];a.w=null;a.o=0;a.mk=null;a.tn=0;a.g=0}}
   for(const id in s.players){s.players[id].hold=null}
