@@ -40,13 +40,13 @@ export const MENU={
 export const SHOPDEF={
   truck:{name:'푸드트럭',ic:'hotdog',open:50000,pm:1,tg:3.5,cn:'봉투',kind:'truck',menu:['hotdog','fries','tornado','shrimp'],st:['hotdog','fries'],d:'날마다 장소 고르기',sg:['푸드트럭','오늘은 어디로 갈까','따끈따끈']},
   tang:{name:'탕후루',ic:'tang',open:150000,pm:1.25,tg:4.3,cn:'봉투',menu:['tang','tang_grape','softcone','bingsu'],st:['tang','tang_grape'],d:'시럽 묻혀 굳히기',sg:['탕후루','바삭 달콤','새콤 과일']},
-  cafe:{name:'카페',ic:'cafe',open:250000,pm:1.5,tg:4,cn:'쟁반',menu:['americano','cafe','strawlatte','bubbletea','waffle','croissant','donut'],st:['americano','waffle'],d:'음료와 디저트',sg:['골목 카페','오늘도 한 잔','갓 구운 와플']},
+  cafe:{name:'카페',ic:'cafe',kind:'bar',open:250000,pm:1.5,tg:4,cn:'쟁반',menu:['americano','cafe','strawlatte','bubbletea','waffle','croissant','donut'],st:['americano','waffle'],d:'음료와 디저트',sg:['골목 카페','오늘도 한 잔','갓 구운 와플']},
   burger:{name:'패스트푸드',ic:'burger',kind:'fast',open:350000,pm:1.8,tg:5,cn:'쟁반',menu:['burger','fries','chicken','cola'],st:['burger','cola'],d:'키오스크와 넓은 홀',sg:['정도버거','주문은 키오스크','바로 튀긴 감자']},
-  pizza:{name:'피자',ic:'pizza',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
+  pizza:{name:'피자',ic:'pizza',kind:'oven',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
   rest:{name:'레스토랑',ic:'steak',open:600000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
   buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','mandu','jeon','bibimbap','sundae','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
-  motel:{name:'모텔',ic:'room',open:1100000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'방 치우고 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
-  hotel:{name:'호텔',ic:'suite',open:1500000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'스위트룸과 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
+  motel:{name:'모텔',ic:'room',open:1100000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'이불 빨고 방 꾸며 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
+  hotel:{name:'호텔',ic:'suite',open:1500000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'이불 빨래, 스위트룸, 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
 };
 // 푸드트럭 장소: 그곳 손님이 좋아하는 음식은 더 자주 나오고 더 비싸게 팔림
 export const LOCS=[
@@ -55,6 +55,20 @@ export const LOCS=[
   {n:'강변 공원',ic:'shrimp',love:'shrimp',gap:1,d:'새우튀김을 좋아함'},
   {n:'축제 마당',ic:'fries',love:'fries',gap:.75,fest:1,d:'감자튀김, 손님이 많음'}];
 export const LOVE=1.3;
+// 가게마다 다른 뼈대. sp 손님 자리[x,y,손님이 서는 쪽 dx,dy], wall(x,y) 테두리: c 조리대 w 벽, st 기구 놓을 자리(앞에서부터), bag·bin·pc 자리, bed 방 자리, solid 못 들어가는 칸, mid 가운데 조리대
+export function planOf(sh,W,H,n){const R=(a,b,st=1)=>{const l=[];for(let i=a;i<=b;i+=st)l.push(i);return l},c=W>>1,mid=l=>l.sort((a,b)=>Math.abs(a[0]-c)-Math.abs(b[0]-c)),bot=mid(R(1,W-2).map(x=>[x,H-1]));
+  if(sh==='cafe'){const top=[[3,0],[W-4,0],...(n>5?[[c,0]]:[])],k=Math.ceil((n-top.length)/2),sp=top.map(q=>[...q,0,-1]);for(let i=0;i<k;i++)for(const x of[0,W-1])if(sp.length<n)sp.push([x,2+i*2,x?1:-1,0]);return{sp,wall:()=>'c',st:bot,bag:[[1,0],[W-2,0]],bin:[0,H-2],pc:[W-1,H-2],mid:[[c-1,3],[c+1,3]]}}
+  if(sh==='pizza'){const k=Math.min(3,Math.ceil(n/2)),sp=[];for(let i=0;i<k;i++)sp.push([0,2+i*2,-1,0]);for(let i=0;sp.length<n;i++)sp.push([3+i*2,0,0,-1]);return{sp,wall:x=>x===W-1?'w':'c',st:bot,bag:[[0,1],[1,0]],bin:[W-1,H-2],pc:[W-1,4],solid:[[W-3,1],[W-2,1],[W-3,2],[W-2,2]],mid:[[4,4]]}}
+  if(sh==='buffet')return{sp:null,wall:(x,y)=>y===0||y===H-1?'c':'w',st:bot,bag:[[0,2],[W-1,2]],bin:[0,4],pc:[W-1,4],mid:[]};
+  if(sh==='rest')return{sp:null,wall:(x,y)=>y===H-1?'c':'w',st:bot,bag:[[1,H-1],[W-2,H-1]],bin:[0,H-2],pc:[W-1,H-2],mid:[]};
+  if(sh==='hotel'){const sp=[],x0=c-(n-1);for(let i=0;i<n;i++)sp.push([x0+i*2,0,0,-1]);const bed=R(1,W-2,2).map(x=>[x,H-1]);return{sp,wall:(x,y)=>y===H-1?'w':y===0&&(x<x0-1||x>x0+2*n-1)?'w':'c',st:[...R(2,H-3).map(y=>[W-1,y]),...R(6,H-3).map(y=>[0,y])],bed,bag:[[0,1],[W-1,1]],bin:[0,H-2],pc:[0,2],lau:[[0,3],[0,4],[0,5]],mid:[]}}
+  if(sh==='motel'){const ys=R(1,H-3,2).slice(0,n),sp=ys.map(y=>[0,y,-1,0]),bed=R(2,W-2,2).map(x=>[x,H-1]);return{sp,wall:(x,y)=>y===H-1||x===W-1?'w':'c',st:R(3,W-3).map(x=>[x,0]),bed,bag:[[1,0],[W-2,0]],bin:[0,H-2],pc:[W-1,2],lau:[[W-1,3],[W-1,4],[W-1,5]],mid:[]}}
+  if(sh==='truck')return{sp:null,wall:(x,y)=>y===0||y===H-1?'c':'w',st:bot,bag:[[0,1],[W-1,1]],bin:[0,3],pc:[W-1,3],mid:[]};
+  if(sh==='tang')return{sp:null,wall:(x,y)=>'c',st:bot,bag:[[0,1],[W-1,1]],bin:[0,H-2],pc:[W-1,3],mid:[[c,4]]};
+  return null}
+// 세탁실: 카트에 싣는 이불 수, 세탁·건조 시간(초), 처음 싣고 시작하는 새 이불
+export const LAU={cap:4,wash:7,dry:6,start:3};
+export const PLV=2; // 뼈대가 바뀌면 올림: 옛 저장은 기구를 새 자리에 다시 놓음
 // 레스토랑 테이블 자리(가게 넓이별)
 export const TABLES=[[[2,2],[5,2],[8,2],[3,4],[7,4]],[[2,2],[6,2],[10,2],[4,4],[8,4],[6,6]],[[2,2],[5,2],[9,2],[12,2],[3,4],[7,4],[11,4],[7,7]],[[2,2],[5,2],[8,2],[11,2],[14,2],[4,5],[8,5],[12,5],[6,8],[10,8]]];
 export const price=(shop,x)=>Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;
@@ -65,4 +79,4 @@ export const FUN={at:34,gap:[30,50],spill:{life:40,tap:3,pay:600},cat:{life:16,p
 export const CALL={at:12,gap:[20,32],ttl:32,ride:9,pay:1.35,max:2};
 export const MEMO=['소스 많이 주세요','벨 누르지 마세요. 아기가 자요','문 앞에 놔 주세요','젓가락 두 개요','빨리 오면 별 다섯 개','강아지가 짖어도 안 물어요','경비실에 맡겨 주세요','뜨겁게 부탁해요','오늘 생일이에요','리뷰 쓸게요'];
 export const TBN=['붙박이 소파석','동그란 테이블','나무 테이블','바 자리','푹신한 소파','가족 식탁','아기 의자','파라솔'];
-export const TB0={burger:0,pizza:1,cafe:2,rest:5,buffet:5,motel:4,hotel:4};
+export const TB0={burger:0,pizza:1,cafe:2,rest:5,buffet:0,motel:4,hotel:4};
