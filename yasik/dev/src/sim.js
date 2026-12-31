@@ -57,13 +57,14 @@ export const TWO={
   tteok:{st:{e:['육수 붓기','pour'],p:['양념 풀기','sauce'],q:['떡 넣기','rice'],m:['젓기','stir',3],f:['대파 뿌리기','leek']},nx:{e:'p',p:'q',q:'a',a:'m',m:'b',b:'f',f:'d'}},
   hotteok:{st:{e:['반죽 펴기','dough'],p:['설탕 넣기','sugar'],q:['오므리기','pinch'],m:['꾹 누르기','press',3],f:['뒤집기','turn']},nx:{e:'p',p:'q',q:'a',a:'m',m:'b',b:'f',f:'c',c:'d'}}};
 // 튀김기: 만들기 → 튀기기 → 가운데에서 굴리기 → (소떡) 양념 바르기
+export const FRP={1:2,3:3};
 export const fSteps=l=>[...(l[0]==='sotteok'?[['떡 꽂기','stick'],['소시지 꽂기','stick']]:[['반죽 펴기','dough'],['속 넣기','sprk'],['꼬치에 말기','roll']]),['기름에 넣기','fry']];
 const HB=['chili','cheese','sotteok'],hbOf=s=>HB.filter(f=>s.menu.includes('hb:'+f)),isSide=x=>!x.startsWith('fish'),POT={oden:1,spicy:1};
 export function sideSet(s,k,on){const d=SIDES[k];if(s.phase!=='prep'||!d||s.shop!=='bung')return;const has=s.menu.includes(d.menu[0]);if(!!on===has)return;s.ready={};if(on){if(!Object.values(s.tiles).some(a=>a.t===d.st)&&!addStation(s,d.st))return emit(s,'msg',{m:'놓을 자리가 없음. 조리대를 하나 비우기'});s.menu.push(...d.menu)}else{s.menu=s.menu.filter(m=>!d.menu.includes(m));if(!Object.values(SIDES).some(q=>q.st===d.st&&s.menu.includes(q.menu[0])))dropSt(s,d.st)}emit(s,'side',{on:on?1:0})}
 export const menuOK=s=>{s.mb=0};
 function dropSt(s,t){for(const k in s.tiles)if(s.tiles[k].t===t){const[x,y]=k.split(',').map(Number);if(x===0||y===0||x===W-1||y===H-1)s.tiles[k]={t:'counter'};else delete s.tiles[k]}for(const p of Object.values(s.players))if(p.lift&&p.lift.t===t)p.lift=null}
 // 튀김기: 누르면 고추맛 2개·치즈맛 2개까지 채워 튀기고, 다 되면 주문에 맞는 맛부터 집음
-function fryAct(s,a,h){if(h&&h.k!=='bag')return null;if(a.tn===1)return{do:'굴리기'};if(a.tn===3)return{do:'양념 바르기'};const c=a.c||[],w=a.w||[];if(!h||h.c.length<BAL.bagMax)for(const q of s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p)){const l=left(q.o,h?h.c:[]);const f=l&&hbOf(s).find(f=>l.includes('hb:'+f)&&c.includes(f));if(f)return{take:f}}
+function fryAct(s,a,h){if(h&&h.k!=='bag')return null;if(a.tn===1)return{do:'굴리기'};if(a.tn===3)return{do:'바르기'};const c=a.c||[],w=a.w||[];if(!h||h.c.length<BAL.bagMax)for(const q of s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p)){const l=left(q.o,h?h.c:[]);const f=l&&hbOf(s).find(f=>l.includes('hb:'+f)&&c.includes(f));if(f)return{take:f}}
   if(a.mk)return{do:fSteps(a.mk.l)[a.mk.i][0]};let miss=hbOf(s).flatMap(f=>Array(Math.max(0,2-c.filter(x=>x===f).length-w.filter(x=>x===f).length)).fill(f));if(miss.length&&!w.length){const G=f=>f==='sotteok',d=s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p).flatMap(q=>q.o).filter(x=>x.startsWith('hb:')).map(x=>x.slice(3)).find(f=>miss.includes(f))||miss[0];miss=miss.filter(f=>G(f)===G(d));return{do:fSteps(miss)[0][0],new:miss}}if(c.length&&(!h||h.c.length<BAL.bagMax))return{take:c[0]};return null}
 export const CARDS={
   custard:{shop:'bung',t:'슈크림 붕어빵',d:'새 메뉴 · 900원',g:'fish:custard',st:'custard',menu:'fish:custard'},
@@ -254,8 +255,8 @@ export function grab(s,id,tk){const p=s.players[id];if(!p)return;
       if(h){if(h.k==='plate'&&o.k==='patty'&&plateAdd(h,by(o,id))){a.i=null;a.p=0;return E('take')}return bad('불판이 참')}
       if(o.k==='pattyraw')return bad('아직 익는 중');p.hold=by(o,id);a.i=null;a.p=0;return E('take')}
     case'fryer':{const q=fryAct(s,a,h);if(!q)return bad(h&&h.k!=='bag'?'봉투에 담기':(a.w||[]).length?'튀기는 중':'봉투가 꽉 참');
-      if(a.tn===1){a.tn=2;a.gd=a.o<=goldSec(s)?1:0;a.o=0;if(a.gd)E('gold');return E('roll')}if(a.tn===3){fryDone(a);return E('brush')}
-      if(q.new)a.mk={l:q.new,i:0};if(q.do){const z=fSteps(a.mk.l),e=z[a.mk.i][1];if(++a.mk.i>=z.length){a.w=a.mk.l;a.mk=null;a.p=0;a.tn=0;a.o=0;a.gd=0}return E(e)}
+      if(a.tn===1){a.rp=(a.rp||0)+1;if(a.rp<FRP[1])return E('roll');a.rp=0;a.tn=2;a.gd=a.o<=goldSec(s)?1:0;a.o=0;if(a.gd)E('gold');return E('roll')}if(a.tn===3){a.rp=(a.rp||0)+1;if(a.rp<FRP[3])return E('brush');a.rp=0;fryDone(a);return E('brush')}
+      if(q.new)a.mk={l:q.new,i:0};if(q.do){const z=fSteps(a.mk.l),e=z[a.mk.i][1];if(++a.mk.i>=z.length){a.w=a.mk.l;a.mk=null;a.p=0;a.tn=0;a.rp=0;a.o=0;a.gd=0}return E(e)}
       const gd=a.g>0?(a.g--,{gd:1}):{};
       if(!h)p.hold=by({k:'bag',c:['hb:'+q.take],...gd},id);else bagAdd(h,'hb:'+q.take,by(gd,id));a.c.splice(a.c.indexOf(q.take),1);return E('take')}
     case'spicy':case'oden':{if(a.n<1)return bad('끓는 중');if(!h){p.hold=by({k:'bag',c:[a.t]},id);a.n--;return E('broth')}
@@ -396,7 +397,7 @@ export function step(s,dt){
   // 마감 시각이 되면 남은 손님은 길어도 45초만 더 기다리고, 못 줘도 놓친 것으로 안 침
   if(s.time>=BAL.dayLen&&s.time-dt<BAL.dayLen){for(const c of s.cust)c.p=Math.max(30,Math.min(45,c.p));emit(s,'closing',{n:s.cust.filter(c=>c.st==='wait'||c.st==='come').length})}
   const free=()=>{const u=new Set(s.cust.filter(c=>c.st!=='happy'&&c.st!=='angry').map(c=>c.slot));return SLOTS.map((_,i)=>i).filter(i=>!u.has(i))};
-  const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(s.shop==='bung'?(o.length-1)*6+(s.hard?.5:1)*BAL.wait.hand*new Set(o.filter(handy)).size:(o.length-2)*5);s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)})};
+  const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(s.shop==='bung'?(o.length-1)*6+(s.hard?.65:1)*BAL.wait.hand*new Set(o.filter(handy)).size:(o.length-2)*5);s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)})};
   if(s.day>=3&&s.rush<4){const at=BAL.rush[s.rush>>1]*BAL.dayLen;if(!(s.rush&1)&&s.time>at-5){s.rush++;emit(s,'rush',{})}else if((s.rush&1)&&s.time>at){s.rush++;for(let i=0;i<2+Math.min(s.dm||0,s.lv||0);i++){const f=free();if(f.length)come(f[Math.floor(rnd(s)*f.length)])}s.spawnT=Math.max(s.spawnT,0)+cfg.gap}}
   if(s.time<BAL.dayLen){s.spawnT-=dt;if(s.spawnT<=0){const fr=free();
       if(fr.length){come(fr[Math.floor(rnd(s)*fr.length)]);s.spawnT=cfg.gap*(.75+rnd(s)*.5)}else s.spawnT=1}
@@ -511,8 +512,8 @@ export function hint(s,id,tk){const p=s.players[id];if(!p)return{};if(s.phase===
   if(a.t==='packer')return{g:!h&&a.i&&a.p>=1?'봉투 받기':''};if(a.t==='belt')return{g:!h&&a.i?'잡기':h&&((h.k==='fish'&&!a.i)||(h.k==='bag'&&a.i))?'담기':''};if(isHot(a))return{g:h?(h.k==='fish'&&a.c.length<hcap(a)?'넣기':h.k==='bag'&&a.c.length&&h.c.length<BAL.bagMax&&s.cust.some(c=>c.st==='wait'&&(left(c.o,h.c)||[]).some(x=>a.c.includes(x.slice(5))))?'담기':''):a.c.length?'꺼내기':''};
   if(SUP[a.t]){const k=SUP[a.t];return{g:!h?'잡기':h.k===k?'놓기':ING[h.k]&&ING[k]?'바꾸기':h.k==='fish'&&k==='bag'?'담기':''}}
   switch(a.t){case'counter':return{g:h?(a.i?((h.k==='bag'&&a.i.k==='fish')||(h.k==='fish'&&a.i.k==='bag')?'담기':isBag(h)&&isBag(a.i)?(pourDir(p,h,a.i,tk,1)?'옮겨 담기':''):'바꾸기'):'놓기'):a.i?'잡기':''};case'bin':return{g:h?'버리기':''};
-    case'fryer':{const q=fryAct(s,a,h);return q?{g:q.do||'담기',a:a.tn===1||a.tn===3?1:0}:{g:''}}case'spicy':case'oden':return{g:a.n?(!h||h.k==='bag'?'담기':''):''};case'serve':{const c=h&&s.cust.find(c=>c.slot===a.slot&&c.st==='wait');return{g:c&&same(h.c||[h.k==='fish'?'fish:'+h.f:h.k],c.o)?'주기':''}};
-    case'tteok':case'hotteok':return h&&h.k!=='bag'?{}:TWO[a.t].st[a.st]?{g:TWO[a.t].st[a.st][0]+(a.st==='m'?' '+(TWO[a.t].st.m[2]-(a.rp||0)):''),a:a.st==='m'||a.st==='f'?1:0}:a.st==='d'&&(!h||h.c.length<BAL.bagMax)?{g:'담기'}:{};
+    case'fryer':{const q=fryAct(s,a,h);const fr=a.tn===1||a.tn===3;return q?{g:(q.do||'담기')+(fr?' '+(FRP[a.tn]-(a.rp||0)):''),a:fr?1:0,...(fr?{z:a.tn===1?'roll':'brush'}:{})}:{g:''}}case'spicy':case'oden':return{g:a.n?(!h||h.k==='bag'?'담기':''):''};case'serve':{const c=h&&s.cust.find(c=>c.slot===a.slot&&c.st==='wait');return{g:c&&same(h.c||[h.k==='fish'?'fish:'+h.f:h.k],c.o)?'주기':''}};
+    case'tteok':case'hotteok':return h&&h.k!=='bag'?{}:TWO[a.t].st[a.st]?{g:TWO[a.t].st[a.st][0]+(a.st==='m'?' '+(TWO[a.t].st.m[2]-(a.rp||0)):''),a:a.st==='m'||a.st==='f'?1:0,...(a.st==='m'?{z:TWO[a.t].st.m[1]}:{})}:a.st==='d'&&(!h||h.c.length<BAL.bagMax)?{g:'담기'}:{};
     case'mold':return a.st==='empty'?{g:h&&h.k==='batter'?'붓기':''}:a.st==='batter'?{g:h&&isFill(h.k)?'속 넣기':''}:a.st==='fill'?{g:h&&h.k==='batter'?'반죽 덮기':''}:a.st==='flip'?{g:'뒤집기',a:1}:a.st==='burnt'?{g:'긁어내기',a:1}:a.st==='done'?{g:!h?'꺼내기':h.k==='bag'?'담기':''}:{}}
   return{}}
 export const NM={'fish:bean':'팥','fish:custard':'슈크림','fish:sweet':'고구마','fish:pz':'피자',oden:'어묵',spicy:'매운 오뎅','hb:chili':'고추 핫바','hb:cheese':'치즈 핫바','hb:sotteok':'소떡소떡',tteok:'떡볶이',hotteok:'호떡'};

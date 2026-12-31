@@ -50,7 +50,7 @@ def ribbon(m,P,w,th,cols,z=0,kind='clay',seed=0):  # 구불구불 접힌 판(어
     for e,f in((0,1),(-1,0)):
         me=bpy.data.meshes.new('e');me.from_pydata([[X[e,i],Y[e,i],Z[e,i]] for i in range(k)],[],[list(range(k))[::-1 if f else 1]]);me.update();m.push(me,cols[0],kind,smooth=False)
 def fold(n=3,h=.075,w=.052,y0=-.02):
-    t=np.linspace(0,1,54);x=np.sign(np.sin(t*2*PI*n/2+PI/2))*np.abs(np.sin(t*2*PI*n/2+PI/2))**.8*w;y=y0+t*h*n;return np.stack([x,y],1)
+    t=np.linspace(0,1,54);w=w*(1+.16*np.sin(t*9.7+1)+.10*np.sin(t*23));x=np.sign(np.sin(t*2*PI*n/2+PI/2))*np.abs(np.sin(t*2*PI*n/2+PI/2))**.8*w;y=y0+t*h*n;return np.stack([x,y],1)
 F1={};F2={}
 def food(name,m,later=0,**kw):
     k=dict(ao=.10,floor=False,strength=.62);k.update(kw);d=m.done(**k);(F2 if later else F1)[name]=d;print(name,len(d[0]),'점',len(d[4]),'면',flush=True)
@@ -74,9 +74,9 @@ def _(m):
 def hotbar(m,a,b,fl,sz,n):
     stick(m,-.14,.10,.010);lump(m,(0,.085,0),(.046,.108,.040),(a,b),pw=2.7,amp=.05,fq=4.5,sub=4,seed=n,spot=2.6,dec=.55,kind='gloss');flecks(m,(0,.085,0),(.049,.106,.043),n,fl,sz,n,lift=1.0)
 @dish('hb_chili')
-def _(m):hotbar(m,'#d9793a','#9c4218',['#e0261a','#3f8f34','#c81e12','#5aa83c'],.0078,34)
+def _(m):hotbar(m,'#d9793a','#9c4218',['#e0261a','#3f8f34','#c81e12','#5aa83c'],.0118,30)
 @dish('hb_cheese')
-def _(m):hotbar(m,'#eeb350','#c27a26',['#fff1a6','#ffd84a','#ffe98a'],.0112,24)
+def _(m):hotbar(m,'#eeb350','#c27a26',['#fff1a6','#ffd84a','#ffe98a'],.0165,16)
 def sausage(m,x,y,z,L,r,cols=('#d2553a','#a5301c'),cut=1,seed=0,rot=(0,0,PI/2)):
     def fn(U,V,C):
         if cut:g=np.exp(-((((U[:,1]*3.2)%1)-.5)/.10)**2)*(U[:,2]>.1);V=V*(1-.10*g)[:,None];C=C*(1-g[:,None]*.55)+C_('#f0b08a')*g[:,None]*.55
@@ -88,9 +88,9 @@ def _(m):
     stick(m,-.14,.255)
     for i in range(6):
         y=-.025+i*.047
-        if i%2:ricecake(m,0,y,0,.098,.0215,('#fae3bd','#e29a52'),seed=i)
-        else:sausage(m,0,y,0,.108,.0235,seed=i)
-    for s in(-1,1):drizzle(m,[(s*.030*math.cos(j*2.1),-.03+j*.030,.026) for j in range(10)],'#d1260f',.0052)
+        if i%2:ricecake(m,0,y,0,.112,.0255,('#fae3bd','#e29a52'),seed=i)
+        else:sausage(m,0,y,0,.124,.0275,seed=i)
+    drizzle(m,[((.034 if i%2 else -.034),-.03+i*.040,.029) for i in range(8)],'#d1260f',.0075)
     flecks(m,(0,.09,0),(.045,.13,.030),16,['#fff3cf','#ffe9a8'],.0040,7,zr=(.4,1))
 def tteokpile(m,y,R,n,seed,cols=('#f2743a','#cf3413'),r=.0165,L=.066,h=.02):
     g=random.Random(seed)
@@ -102,16 +102,16 @@ def greens(m,y,R,n,seed,h=.0):
         a=g.uniform(0,6.3);q=R*math.sqrt(g.random());m.lathe(g.choice(['#4f9a35','#7cc257','#a8d97c']),[(.0045,0),(.0085,0),(.0085,.006),(.0045,.006),(.0045,0)],math.cos(a)*q,y+h*(1-q/R),math.sin(a)*q,'clay',8,rx=g.uniform(-.5,.5),rz=g.uniform(-.5,.5))
 @dish('tteok')
 def _(m):
-    cup(m,.135,.050,.073);m.lathe('#c42a10',[(0,.128),(.070,.124)][::-1],kind='gloss',n=30);tteokpile(m,.134,.050,9,3,h=.026)
-    for a,x,z in((.4,.030,.026),(2.6,-.032,.012)):lump(m,(x,.158,z),(.030,.0045,.022),('#eab271','#cf7d38'),rot=(.5,a,.25),pw=5,amp=.03,sub=2,kind='gloss')
-    greens(m,.170,.048,9,2);flecks(m,(0,.142,0),(.055,.035,.055),14,['#fff3cf'],.0034,4,yr=(.4,1));m.lathe('#e6c78e',[(0,0),(.0035,.004),(.0035,.16),(0,.162)],.014,.145,.0,'woody',8,rz=-.35,rx=.15)
-def hotdisc(m,y=0,r=.105,seed=0,cols=('#e9ad55','#a45a1a'),pos=(0,0),rot=(0,0,0),bite=0,sub=4,th=.019,dec=.5):
+    cup(m,.104,.052,.073);m.lathe('#c42a10',[(0,.098),(.070,.094)][::-1],kind='gloss',n=30);tteokpile(m,.106,.054,11,3,r=.0195,L=.070,h=.034)
+    for a,x,z in((.4,.030,.026),(2.6,-.032,.012)):lump(m,(x,.142,z),(.030,.0045,.022),('#eab271','#cf7d38'),rot=(.5,a,.25),pw=5,amp=.03,sub=2,kind='gloss')
+    greens(m,.158,.048,9,2);flecks(m,(0,.122,0),(.058,.040,.058),14,['#fff3cf'],.0034,4,yr=(.4,1));m.lathe('#e6c78e',[(0,0),(.0035,.004),(.0035,.16),(0,.162)],.014,.125,.0,'woody',8,rz=-.35,rx=.15)
+def hotdisc(m,y=0,r=.105,seed=0,cols=('#efb75f','#9a4f14'),pos=(0,0),rot=(0,0,0),bite=0,sub=4,th=.019,dec=.5):
     def fn(U,V,C):
         q=np.hypot(U[:,0],U[:,2]);c=sm(1-q,.0,.62)*(np.abs(U[:,1])>.2);t=(sm(NZ(U,3.4,seed+3)+.42*c,.0,.42)*(q<.9))[:,None];C=C*(1-t*.9)+C_(cols[1])*t*.9;e=sm(q,.86,1)[:,None];C=C*(1-e*.6)+C_('#f7deac')*e*.6;return V,C
     lump(m,(pos[0],y+th,pos[1]),(r,th,r),(cols[0],cols[0]),rot=rot,pw=2.9,amp=.035,fq=2.4,sub=sub,seed=seed,fn=fn,kind='gloss',dec=dec,rnd=1)
 @dish('hotteok')
 def _(m):
-    hotdisc(m,.125,.088,2,rot=(PI/2-.10,0,0),th=.0175);X=np.linspace(-.098,.098,20);Y=np.linspace(-.02,.105,14);Xg,Yg=np.meshgrid(X,Y)
+    hotdisc(m,.125,.088,2,rot=(PI/2-.10,0,0),th=.0115);X=np.linspace(-.098,.098,20);Y=np.linspace(-.02,.105,14);Xg,Yg=np.meshgrid(X,Y)
     for s in(1,-1):m.grid('#fffaf0',Xg,Yg+.010*np.sin(Xg*70)*(Yg>.09)+np.where(s<0,.022,0)*(Yg>.02),s*(.030-.022*np.abs(Xg/.098)**3)+.004*np.sin(Xg*38+s),None,'clay',flip=s<0)
     for i in range(3):m.box('#e8472f',.12,.007,.0016,0,.012+i*.020,.0315,'clay',0)
     lump(m,(.034,.118,.026),(.013,.018,.007),('#7a2e08','#5a1e05'),amp=.2,sub=2,kind='gloss');lump(m,(.040,.094,.029),(.0065,.012,.0055),('#7a2e08','#6a2406'),sub=2,kind='gloss')

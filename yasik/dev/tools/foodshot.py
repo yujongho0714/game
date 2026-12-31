@@ -10,7 +10,7 @@ want=[a for a in sys.argv[1:] if not a.endswith('.png')];want=want[0].split(',')
 import re;KIND['gloss']=eval(re.search(r"KIND=(\{.*?\}|dict\(.*?\))",open('tools/bl.py').read()).group(1))['gloss'] if re.search(r"KIND=(\{.*?\}|dict\(.*?\))",open('tools/bl.py').read()) else 0
 png=[a for a in sys.argv if a.endswith('.png')]
 if png:
-    L=[n for n in A if not n.startswith(('pan','dough','raw'))] if not want else want;cols=int(os.environ.get('COLS','6'));sc=bpy.context.scene
+    L=[n for n in A if not n.startswith(('pan','dough','raw','mk_','so_','paddle'))] if not want else want;cols=int(os.environ.get('COLS','6'));sc=bpy.context.scene
     for o in list(bpy.data.objects):bpy.data.objects.remove(o)
     mt=bpy.data.materials.new('v');mt.use_nodes=True;nt=mt.node_tree;bs=nt.nodes['Principled BSDF'];at=nt.nodes.new('ShaderNodeVertexColor');at.layer_name='c';nt.links.new(at.outputs[0],bs.inputs['Base Color']);bs.inputs['Roughness'].default_value=.62
     mg_=mt.copy();mg_.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.24

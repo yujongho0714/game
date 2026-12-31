@@ -210,5 +210,5 @@ def _(m):
         a=i*2.399;q=.092*math.sqrt((i+.3)/10);x,z=math.cos(a)*q,math.sin(a)*q;rx=.35*math.sin(a*2);m.lathe('#3a201c',[(0,-.013),(.030,-.013),(.033,-.009),(.033,.009),(.030,.013)],x,.034+.008*(i%2),z,'gloss',20,rx=rx);lump(m,(x,.034+.008*(i%2)+.0125*math.cos(rx),z+.0125*math.sin(rx)),(.029,.003,.029),('#7a4a3a','#f0dcc8'),rot=(rx,0,0),spot=9,mix=(.1,.35),amp=.03,sub=3)
 @dish('tornado',1,ao=0)
 def _(m):
-    stick(m,-.15,.30,.008);t=np.linspace(0,1,170);a=t*2*PI*8;y=-.02+t*.28;R=np.array([.012,.030,.050,.058]);X=np.stack([np.cos(a)*r for r in R]);Z=np.stack([np.sin(a)*r for r in R]);W=np.stack([y+.010*np.sin(a*5.3+i)*(i/3)+i*.004 for i in range(4)]);e=np.linspace(0,1,4)[:,None,None]**2*np.ones((4,170,1));C=C_('#ffdc7a')*(1-e)+C_('#c8781f')*e
+    stick(m,-.15,.30,.008);t=np.linspace(0,1,300);a=t*2*PI*8;y=-.02+t*.28;R=np.array([.012,.030,.050,.058]);X=np.stack([np.cos(a)*r for r in R]);Z=np.stack([np.sin(a)*r for r in R]);W=np.stack([y+.005*np.sin(a*2.3)*(i/3)+i*.004 for i in range(4)]);e=np.linspace(0,1,4)[:,None,None]**2*np.ones((4,300,1));C=C_('#ffdc7a')*(1-e)+C_('#c8781f')*e
     m.grid(None,X,W+.0025,Z,C,'gloss');m.grid(None,X,W-.0025,Z,C,'gloss',flip=True)
