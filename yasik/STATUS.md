@@ -128,3 +128,13 @@
 - 완성 기준 5개: 돈 복사·소실 0 / 혼자·둘 다 할 일이 있음 / 배치가 여러 가지로 됨 / 20일 해도 살 것이 남음 / 진짜 폰에서 안 잘림
 - 순서: 종호 님이 12/31 16:44 "좋아". 붕어빵 → 푸드트럭 → 탕후루 → 카페 → 햄버거 → 피자 → 레스토랑 → 뷔페 → 모텔 → 호텔(모텔을 증축). GPT 제안 여는 값(시험값): 5만/15만/30만/48만/72만/96만/120만/150만/180만
 - 에셋: OpenAssets(CC0) openvfx.ai/assets/files/<묶음>/<이름>.webp 로 미리보기. 묶음 wave20-3d-kitchen-restaurant-props, wave18-3d-cozy-cafe-bakery-props, wave24-3d-cozy-bakery-patisserie-props, wave22-3d-suburban-house-furniture, wave16-3d-vehicles-cars-trucks, wave16-3d-modern-city-buildings, wave20-3d-medieval-market-stalls, hr3-world-street-food-skewers-icons(붕어빵·계란빵·빙수 그림), wave10-2d-hotel-resort-tycoon-sprites. KayKit Restaurant·City·Furniture Bits(CC0, github KayKit-Game-Assets)가 그림체가 제일 가까움
+
+
+## v9 (2026-12-31) 요리 전부 블렌더 3D + 진짜 만드는 순서
+- 사용자 말: "요리도 전부 3d화 블렌더로" / "만드는 과정이 재밌어야해 실제 어케 만드는지 참고" / "그대신 손님들 인내심이나 이런것도 높아야함"
+- 모형: `tools/food.py`(지금 메뉴, 중간 모습) + `tools/food2.py`(나중 가게 28가지) → `dist/a/fd.bin`(게임이 읽음), `fd2.bin`(아직 게임이 안 읽음). 모아 보기 `tools/foodshot.py`.
+- 순서(`TWO`, `fSteps`): 떡볶이 육수>양념>떡>끓음>젓기3>졸임>대파 / 호떡 펴기>설탕>오므리기>익음>누르기3>익음>뒤집기>익음 / 핫바 펴기>속>말기>기름>굴리기 / 소떡 떡>소시지>기름>굴리기>양념. 늦게 눌러도 손해 없음, 빨리 하면 황금 덤.
+- 크게 보기 창 `#zoom`(`W.zoom`, `S.makeStep`): 만드는 기구 앞에서만 보임. 설정에서 끔.
+- 참을성 `BAL.wait`: 전체 1.3배, 손 많이 가는 음식 종류마다 +12초, 내 음식을 만드는 동안 35% 빠르기로만 줄어듦(하드는 +6초만).
+- 값: 고추 1800 치즈 2000 소떡 2200 떡볶이 2500 호떡 1700.
+- 시험 `test/make.mjs`. 진짜 폰, 두 폰 확인은 아직.

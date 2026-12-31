@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {twoFood,staffLook,bl,VMD,warmFood,coldFood,fryFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
+import {twoFood,mkFood,HP,staffLook,bl,VMD,warmFood,coldFood,fryFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
 import {W,H,SLOTS,DIR,setSize,DECO,SIGN,DZ0} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
@@ -140,11 +140,15 @@ export class World{
         if(a.t==='packer'){e.it.position.y=.46;e.it.scale.setScalar(a.i?.6+.75*Math.min(1,a.p):1)}
         if(['picker','pourer','filler'].includes(a.t)){if(e.ac!==a.ac){if(e.ac!=null||a.ac===1)e.an=1;e.ac=a.ac}e.an=Math.max(0,(e.an||0)-dt*(a.t==='picker'?1.7:2.2));const q=e.an,ar=e.g.userData.arm;
           if(ar){const D=d=>Math.PI/2-(d||0)*Math.PI/2,to=q>.5?D(a.dr):q>0?D(a.to):D(a.to??a.dr??1);ar.rotation.y=lerpA(ar.rotation.y,to,1-Math.pow(.00004,dt));ar.position.y=.8-Math.abs(Math.sin(q*Math.PI*2))*.1}else if(q>0){const d=DIR[a.dr||0],w=Math.sin(q*Math.PI);e.g.children[0].position.set(d[0]*.14*w,w*.03,d[1]*.14*w)}else e.g.children[0].position.set(0,0,0)}
-        if(a.t==='fryer'){const u=e.g.userData,key=(a.c||[]).join()+'/'+(a.w||[]).join();if(u.key!==key){u.key=key;u.food.clear();if(key!=='/')u.food.add(fryFood(a.c||[],a.w))}if(a.w){u.food.position.y=Math.sin(this.tm*17)*.008;if(Math.random()<dt*9)this.puff(e.g.position.x+(Math.random()-.5)*.6,.76,e.g.position.z+(Math.random()-.5)*.4,{op:.34,sz:.16,l:.5,v:.5,c:'#fff0c8'})}else u.food.position.y=0}
-        if(a.t==='tteok'||a.t==='hotteok'){const u=e.g.userData,key=a.st==='e'?'':[a.st,a.st==='d'?a.n:0].join();if(u.key!==key){u.key=key;u.food.clear();if(key)u.food.add(twoFood(a.t,a.st,a.n||0,0))}
-          if(u.pr){const m=a.st==='m',q=u.pq=Math.max(0,(u.pq||0)-dt*1.1);if(u.st==='m'&&a.st==='b')u.pq=1;const i=q>0?Math.min(2,Math.floor((1-q)*3)):1,f=((1-q)*3)%1;q>0?u.pr.position.set([-.27,0,.27][i],.60+Math.abs(Math.cos(f*Math.PI))*.12,[.13,.20,.13][i]):m?u.pr.position.set(0,.80+Math.sin(this.tm*6)*.05,.18):u.pr.position.set(.02,.568,-.22)}
-          if(a.t==='tteok'){u.food.rotation.y=0;const r=u.pq=Math.max(0,(u.pq||0)-dt*1.4);if(u.st==='m'&&a.st==='b')u.pq=1;u.food.position.set(Math.sin(r*13)*.018*r,a.st==='m'?Math.sin(this.tm*19)*.005:0,Math.cos(r*13)*.018*r)}u.st=a.st;
-          if(s.phase==='open'&&a.st!=='e'&&Math.random()<dt*(a.st==='m'?7:3))this.puff(e.g.position.x,.72,e.g.position.z,{op:.32})}
+        if(a.t==='fryer'){const u=e.g.userData,key=(a.c||[]).join()+'/'+(a.w||[]).join()+'/'+(a.w?a.tn||0:0),mk=a.mk?a.mk.l.join()+a.mk.i:'';if(u.key!==key){if(u.tn===1&&a.tn===2)u.rq=1;u.tn=a.tn;u.key=key;u.food.clear();if(key!=='//0')u.food.add(fryFood(a.c||[],a.w,a.tn))}
+          if(u.mkk!==mk){u.mkk=mk;u.mp=1;u.mk.clear();if(mk&&a.mk.i)u.mk.add(mkFood(a.mk.l,a.mk.i))}u.mp=Math.max(0,(u.mp||0)-dt*5);u.mk.position.y=Math.sin(u.mp*Math.PI)*.05;u.rq=Math.max(0,(u.rq||0)-dt*2.2);u.food.rotation.z=Math.sin(u.rq*Math.PI*2)*.10;
+          if(a.w){const on=a.tn!==3;u.food.position.y=(on?Math.sin(this.tm*17)*.008:.05)+Math.sin(u.rq*Math.PI)*.09;if(on&&Math.random()<dt*9)this.puff(e.g.position.x+(Math.random()-.5)*.6,.76,e.g.position.z+(Math.random()-.5)*.4,{op:.34,sz:.16,l:.5,v:.5,c:'#fff0c8'})}else u.food.position.y=0}
+        if(a.t==='tteok'||a.t==='hotteok'){const u=e.g.userData,rp=a.st==='m'?a.rp||0:0,key=a.st==='e'?'':[a.st,a.st==='d'?a.n:0,rp].join();if(u.key!==key){if(u.st==='m'&&(a.st==='b'||rp>(u.rp||0))){u.pq=1;u.pi=u.rp||0}if(u.st==='f'&&a.st==='c')u.fq=1;u.dq=1;u.rp=rp;u.key=key;u.food.clear();if(key)u.food.add(twoFood(a.t,a.st,a.n||0,rp))}
+          u.pq=Math.max(0,(u.pq||0)-dt*(u.pr?2.6:1.5));u.dq=Math.max(0,(u.dq||0)-dt*4);u.fq=Math.max(0,(u.fq||0)-dt*1.5);const G=u.food.children[0],q=u.pq;
+          if(u.pr){if(q>0)u.pr.position.set(HP[u.pi][0],.60+Math.abs(Math.cos((1-q)*Math.PI))*.14,HP[u.pi][1]);else if(a.st==='m')u.pr.position.set(HP[rp][0],.80+Math.sin(this.tm*6)*.04,HP[rp][1]);else u.pr.position.set(.02,.568,-.22);
+            if(G)G.children.forEach((o,i)=>{const f=Math.max(0,Math.min(1,(1-u.fq)*1.5-i*.25));o.position.y=.566+(u.fq>0?Math.sin(f*Math.PI)*.30:0)+(a.st==='q'||a.st==='p'?Math.sin(u.dq*Math.PI)*.05:0);o.rotation.x=u.fq>0?f*Math.PI*2:0;const w=a.st==='m'&&q>.3&&i===u.pi?1+.12*Math.sin(q*Math.PI):1;o.scale.set(w,2-w,w)})}
+          if(u.pd){const on=a.st==='m'||q>0;u.pd.visible=on;if(on){const r=q>0?(1-q)*Math.PI*2:0;u.pd.position.set(Math.cos(r)*.20,.58,Math.sin(r)*.16+.02);u.pd.rotation.set(-.35,-r,.45)}u.food.position.set(Math.sin(q*13)*.018*q,a.st==='m'?Math.sin(this.tm*19)*.005:0,Math.cos(q*13)*.018*q)}u.st=a.st;
+          if(s.phase==='open'&&!'epq'.includes(a.st)&&Math.random()<dt*(a.st==='m'?7:3))this.puff(e.g.position.x,.72,e.g.position.z,{op:.32})}
         if(a.gd&&s.phase==='open'&&(a.st==='done'||a.st==='d')&&Math.random()<dt*6){const p=this.puff(e.g.position.x+(Math.random()-.5)*.6,.72,e.g.position.z+(Math.random()-.5)*.3,{op:.95,sz:.13,l:.8,v:.4,c:'#ffd84a'})}
         if(a.t==='oden'||a.t==='spicy'){e.g.userData.sk.forEach((m,i)=>m.visible=i<a.n);if(Math.random()<dt*2.4)this.puff(e.g.position.x,.85,e.g.position.z,{op:.28})}
         e.pop=Math.max(0,e.pop-dt*4);const q=1+Math.sin(e.pop*Math.PI)*.09;e.g.scale.set(q,2-q,q)}
@@ -189,7 +193,10 @@ export class World{
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
     const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(this.view==='play'?.03:.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
-    if(!this.skip&&!this.vault)this.R.render(this.S,this.C)}
+    if(!this.skip&&!this.vault){this.R.render(this.S,this.C);if(this.zm)this.zoom(this.zm)}}
+  // 만드는 기구만 크게 한 번 더 그림(k: 칸, r: 창 자리)
+  zoom({k,r}){const[x,y]=k.split(',').map(Number),R=this.R,X=wx(x+.5),Z=wz(y+.5),C=this.zC||(this.zC=new T.PerspectiveCamera(33,1,.1,40));C.aspect=r.width/r.height;C.updateProjectionMatrix();C.position.set(X,2.42,Z+1.22);C.lookAt(X,.62,Z-.02);
+    const hid=[];for(const c of this.people.values()){const q=c.ch.root;if(q.visible&&q.position.z>Z){q.visible=false;hid.push(q)}}const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const vy=this.h-r.bottom;R.setScissorTest(true);R.setScissor(r.left,vy,r.width,r.height);R.setViewport(r.left,vy,r.width,r.height);R.render(this.S,C);R.setScissorTest(false);R.setViewport(0,0,this.w,this.h);R.shadowMap.autoUpdate=au;hid.forEach(o=>o.visible=true)}
   pick(x,y,s){const r=new T.Raycaster;r.setFromCamera(new T.Vector2(x/this.w*2-1,1-y/this.h*2),this.C);const at=h=>{const p=new T.Vector3;r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-h),p);return[p.x+W/2,p.z+H/2]};
     const a=at(.5);if(s.tiles[Math.floor(a[0])+','+Math.floor(a[1])])return a;return at(0)}
   mark(x,y){if(!this.mk){this.mk=new T.Mesh(new T.RingGeometry(.26,.36,28),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,depthTest:false}));this.mk.rotation.x=-Math.PI/2;this.S.add(this.mk)}this.mk.position.set(wx(x+.5),.55,wz(y+.5));this.mkT=.45}

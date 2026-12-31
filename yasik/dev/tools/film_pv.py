@@ -4,7 +4,7 @@ PT=sys.argv[2] if len(sys.argv)>2 else '8129';PD='/tmp/pvdist'+PT
 from playwright.sync_api import sync_playwright as P
 s=subprocess.Popen(['python3','-m','http.server',PT,'-d',PD],stdout=-3,stderr=-3);time.sleep(.7)
 JS=open('tools/shot2.py').read().split('JS="""')[1].split('"""')[0];FPS=20
-LIB='''()=>{const S=__g.S,W=__g.W;document.head.insertAdjacentHTML('beforeend','<style>#hud,#pad,#tools,#coach,#banner,#toast,#ui,.nm,.ring.lab:not(.bl){display:none!important}</style>');
+LIB='''()=>{const S=__g.S,W=__g.W;document.head.insertAdjacentHTML('beforeend','<style>#zoom,#hud,#pad,#tools,#coach,#banner,#toast,#ui,.nm,.ring.lab:not(.bl){display:none!important}</style>');
  window.R=(lv=0)=>{const s=__g.st;if((s.lv||0)!==lv){s.money=9e6;s.phase='prep';while((s.lv||0)<lv)S.expand(s)}for(const k in s.tiles)if(!s.tiles[k].fix){const[x,y]=k.split(',').map(Number);if(x>0&&y>0&&x<S.W-1&&y<S.H-1)delete s.tiles[k];else s.tiles[k].i=null}Object.assign(s,{cust:[],floor:[],spawnT:999,phase:'open',time:20,day:9,up:{},rush:9,money:5e5,menu:['fish:bean','fish:custard'],loveT:0,ms:null,staff:[]});s.players.h.hold=null;s.players.h.lift=null;return s};
  window.T=(k,t,o={})=>{__g.st.tiles[k]={t,i:null,p:0,n:0,...(t==='mold'?{st:'empty'}:{}),...(S.HOT[t]?{c:[]}:{}),...o}};
  window.PL=(x,y,dx=0,dy=1)=>{Object.assign(__g.st.players.h,{x,y,dx,dy,mv:0});Object.assign(__g.pos,{x,y,dx,dy})};
@@ -34,10 +34,10 @@ MN="__g.st.menu.push(%s);";CLOSE="PL(4.5,2.42,0,1);CAM(4.5,3.2,3.5,3.6)"
 A.update({
 'oden':("R();"+MN%"'oden'"+"T('4,3','oden',{n:4});"+CLOSE,[(1,"G('4,3')"),(1.9,"G('4,3')"),(2.8,"H(null)"),(3.4,"G('4,3')")],4.6),
 'spicy':("R();"+MN%"'spicy'"+"T('4,3','spicy',{n:4});"+CLOSE,[(1,"G('4,3')"),(1.9,"G('4,3')"),(2.8,"H(null)"),(3.4,"G('4,3')")],4.6),
-'hotbar':("R();"+MN%"'hb:chili','hb:cheese'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(.7,"G('4,3')"),(2.2,"__g.st.tiles['4,3'].p=.8"),(4.3,"G('4,3')"),(5,"G('4,3')")],5.8),
-'sotteok':("R();"+MN%"'hb:sotteok'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(.7,"G('4,3')"),(2.2,"__g.st.tiles['4,3'].p=.8"),(4.3,"G('4,3')"),(5,"G('4,3')")],5.8),
-'tteok':("R();"+MN%"'tteok'"+"T('4,3','tteok',{st:'e'});"+CLOSE,[(.7,"G('4,3')"),(1.7,"__g.st.tiles['4,3'].p=.85"),(3.4,"G('4,3')"),(4.4,"__g.st.tiles['4,3'].p=.85"),(5.8,"G('4,3')")],6.8),
-'hotteok':("R();"+MN%"'hotteok'"+"T('4,3','hotteok',{st:'e'});"+CLOSE,[(.7,"G('4,3')"),(1.7,"__g.st.tiles['4,3'].p=.8"),(3.2,"G('4,3')"),(4.4,"__g.st.tiles['4,3'].p=.8"),(5.8,"G('4,3')")],6.8),
+'hotbar':("R();"+MN%"'hb:chili','hb:cheese'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(0.5,"G('4,3')"),(1.1,"G('4,3')"),(1.7,"G('4,3')"),(2.4,"G('4,3')"),(3.2,"__g.st.tiles['4,3'].p=.47"),(4.0,"G('4,3')"),(4.9,"__g.st.tiles['4,3'].p=.97"),(5.7,"G('4,3')"),(6.2,"G('4,3')")],7),
+'sotteok':("R();"+MN%"'hb:sotteok'"+"T('4,3','fryer',{c:[],w:null});"+CLOSE,[(0.5,"G('4,3')"),(1.2,"G('4,3')"),(2.0,"G('4,3')"),(2.9,"__g.st.tiles['4,3'].p=.47"),(3.7,"G('4,3')"),(4.5,"__g.st.tiles['4,3'].p=.97"),(5.3,"G('4,3')"),(6.2,"G('4,3')"),(6.7,"G('4,3')")],7.4),
+'tteok':("R();"+MN%"'tteok'"+"T('4,3','tteok',{st:'e'});"+CLOSE,[(0.5,"G('4,3')"),(1.2,"G('4,3')"),(1.9,"G('4,3')"),(2.7,"__g.st.tiles['4,3'].p=.93"),(3.5,"G('4,3')"),(4.0,"G('4,3')"),(4.5,"G('4,3')"),(5.2,"__g.st.tiles['4,3'].p=.93"),(5.9,"G('4,3')"),(6.9,"G('4,3')")],7.6),
+'hotteok':("R();"+MN%"'hotteok'"+"T('4,3','hotteok',{st:'e'});"+CLOSE,[(0.5,"G('4,3')"),(1.1,"G('4,3')"),(1.7,"G('4,3')"),(2.4,"__g.st.tiles['4,3'].p=.9"),(3.0,"G('4,3')"),(3.5,"G('4,3')"),(4.0,"G('4,3')"),(4.6,"__g.st.tiles['4,3'].p=.9"),(5.2,"G('4,3')"),(6.0,"__g.st.tiles['4,3'].p=.9"),(6.8,"G('4,3')")],7.6),
 'serve':("R();T('4,4','warmer',{c:['bean','bean','bean','custard','bean']});ST('serve',2.5,3.5);CU(1,['fish:bean']);CU(2,['fish:bean','fish:custard']);PL(8.6,5.5,-1,0);CAM(3.6,2.2,5.8,6.2)",[],9),
 'cook':("R();T('3,3','mold');T('3,5','warmer');ST('cook',2.5,2.5);PL(8.6,5.5,-1,0);CAM(2.6,3.3,5,5.2)",[(4.6,"const q=__g.st.tiles['3,3'];if(q.st==='a')q.p=.9"),(6.4,"const q=__g.st.tiles['3,3'];if(q.st==='b')q.p=.9")],9.5),
 'side':("R();"+MN%"'tteok','hotteok'"+"T('3,4','tteok',{st:'m',p:0,by:{}});T('5,4','hotteok',{st:'e'});ST('side',4.5,2.5);PL(8.6,5.5,-1,0);CAM(4.5,3.6,4.6,4.8)",[(3.4,"__g.st.tiles['3,4'].p=.9;__g.st.tiles['5,4'].p=.9")],7),
