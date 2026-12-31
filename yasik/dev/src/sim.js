@@ -2,7 +2,7 @@
 import {B0,bankDay} from './bank.js';
 export const BAL={
   // 황금 굽기: 뒤집기·젓기·누르기를 때맞춰(초) 하면 한 개에 팁(원)
-  gold:{sec:5,hard:2.5,tip:200},two:{tteok:{a:4.5,b:3.5,n:3},hotteok:{a:2.5,b:2.5,c:2.5,n:3}},
+  gold:{tip:200},two:{tteok:{a:4.5,b:3.5,n:3},hotteok:{a:2.5,b:2.5,c:2.5,n:3}},
   // 알바: 뽑는 값, 일당(레벨별), 걷는 속도, 손 빠르기(초), 레벨에 필요한 일 횟수, 가게 넓이별 인원
   crew:{hire:[10000,20000,35000,50000,70000],pay:[2000,2400,2800,3200,3600],spd:[2.5,2.8,3.1,3.4,3.7],lag:[.75,.6,.48,.38,.3],xp:[0,40,120,260,450],max:[2,3,4,5],cap:.4},
   speed:4.8, walk:4.1, radius:.23, dayLen:125,rush:[.45,.8],
@@ -10,10 +10,12 @@ export const BAL={
   chop:1.5, wash:1.6, scrape:1.0, jug:4, plates:4, bagMax:4,
   // 날짜별: 손님 간격(초) · 참을성(초) · 주문 최대 크기
   days:[[15,80,2],[14.5,80,2],[14,78,2],[13.5,78,3],[13,75,3],[12.4,72,3],[11.8,70,3]],
-  wait:{all:1.3,hand:12,see:.35}, // 손님 참을성: 전체 배수, 손 많이 가는 음식 하나마다 더 기다리는 초, 내 음식을 만드는 동안 줄어드는 빠르기
-  // 느긋(처음 기본값): 손님 간격·참을성 배수, 붕어빵 타는 시간(초), 하루 길이(초), 목표 배수, 황금 시간(초), 주문 최대 크기, 참을성이 더 안 줄어드는 선
-  slow:{gap:1.35,pat:1.8,burn:90,day:230,tgt:.6,gold:10,size:2,floor:.28},
-  pay:{slow:1,norm:2.2,hard:3.2}, // 난이도별 음식값 배수
+  wait:{hand:12}, // 손 많이 가는 음식 종류마다 더 기다리는 초
+  // 난이도 [보통, 하드, 느긋(처음 기본값)]. 하드도 힘들지 않게: 손님이 더 자주 오고 더 버는 것이 차이
+  // gap 손님 간격 배수, pat 참을성 배수, burn 붕어빵 타는 시간(초), day 하루(초), tgt 목표 배수, gold 황금 시간(초), size 주문 최대, floor 참을성이 안 내려가는 선, see 내 음식 만드는 동안 지치는 빠르기, rush 몰려오기, end 마감 뒤 기다리는 초, pay 음식값 배수
+  lvl:[{gap:1.15,pat:2.05,burn:70,day:200,tgt:.8,gold:8,size:3,floor:.12,see:.3,rush:0,end:75,pay:1.3},
+       {gap:1,pat:2.1,burn:50,day:190,tgt:.8,gold:6,size:3,floor:0,see:.35,rush:1,end:60,pay:1.7},
+       {gap:1.35,pat:2.34,burn:90,day:230,tgt:.6,gold:10,size:2,floor:.28,see:.35,rush:0,end:90,pay:1}],
   solo:{gap:1.75,pat:1.4}, price:{'fish:bean':700,'fish:custard':900,'fish:sweet':1000,'fish:pz':1200,crisp:200,oden:1000,spicy:1300,'hb:chili':1800,'hb:cheese':2000,'hb:sotteok':2200,tteok:2500,hotteok:1700,bun:800,patty:1800,lettuce_c:500,tomato_c:600,cheese_c:700},
   tip:.35, combo:.05, comboMax:8, teamBonus:.2, loveServe:20, loveTime:9,
   // 가게 넓히기: [가로,세로,창구,값,손님 간격 배수,목표 배수]
@@ -167,13 +169,14 @@ export const msNow=s=>{const m=s.ms;return!m?0:m.k==='combo'?s.bestCombo:m.k==='
 export const msText=m=>m.k==='combo'?`콤보 ${m.n}`:m.k==='served'?`손님 ${m.n}명 받기`:m.k==='clean'?'하나도 안 태우기':`${NM[m.f]||'붕어빵'}${isSide(m.f||'fish')?'':' 붕어빵'} ${m.n}개 팔기`;
 export const mod=(s,c)=>(s.cards[c]||0)+((s.up||{})[c]||0);
 export const spd=s=>BAL.speed*(1+.1*(s.cards.shoes||0)+.12*((s.up||{}).shoes||0));
-export function dayCfg(s){const i=Math.min(s.day,7)-1,over=s.hard?Math.max(0,s.day-7):0;let[g,p,z]=BAL.days[i];
-  g*=Math.pow(.96,over)*Math.pow(.87,mod(s,'rumor'))*BAL.size[Math.min(s.dm??0,s.lv||0)][4];p*=1.2*Math.pow(.98,over)*(1+.15*mod(s,'regular')+.2*mod(s,'radio')+heatN(s));if(s.hard)p*=.8;{const e=s.ez||0;g*=1+.14*e;p*=1+.12*e}
+export const LV=s=>BAL.lvl[s.hard?1:s.slow?2:0];
+export function dayCfg(s){const L=LV(s),i=Math.min(s.day,7)-1;let[g,p,z]=BAL.days[i];
+  g*=Math.pow(.87,mod(s,'rumor'))*BAL.size[Math.min(s.dm??0,s.lv||0)][4];p*=1.2*(1+.15*mod(s,'regular')+.2*mod(s,'radio')+heatN(s));{const e=s.ez||0;g*=1+.14*e;p*=1+.12*e}
   if(s.shop==='burger'){g*=1.35;p*=1.3}
   if(Object.keys(s.players).length<2){g*=BAL.solo.gap;p*=BAL.solo.pat}
-  if(!s.hard)p*=BAL.wait.all;if(s.slow&&!s.hard){g*=BAL.slow.gap;p*=BAL.slow.pat;z=Math.min(z,BAL.slow.size)}return{gap:Math.max(3,g),pat:Math.max(28,p),size:z}}
+  g*=L.gap;p*=L.pat;z=Math.min(z,L.size);return{gap:Math.max(3,g),pat:Math.max(28,p),size:z}}
 export const estCust=s=>Math.round(dayLen(s)/dayCfg(s).gap)+1; // 오늘 올 손님 어림
-export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i]*Math.pow(BAL.growth,s.hard?Math.max(0,s.day-7):0);t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];if(s.shop==='burger')t*=2.3;if(Object.keys(s.players).length<2)t*=.6;t*=s.hard?BAL.pay.hard/1.3:s.slow?BAL.slow.tgt:BAL.pay.norm;return Math.max(1000,Math.round(t/500)*500)}
+export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i];t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];if(s.shop==='burger')t*=2.3;if(Object.keys(s.players).length<2)t*=.6;t*=LV(s).tgt;return Math.max(1000,Math.round(t/500)*500)}
 export function solid(s,x,y){return x<0||y<0||x>=W||y>=H||!!s.tiles[key(x,y)]}
 const BR=.5;
 export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.players[k]!==p)o.push(s.players[k]);for(const k in s.tiles){const b=s.tiles[k].b;if(b&&b!==p&&!s.tiles[Math.floor(b.x)+','+Math.floor(b.y)])o.push(b)}return o}
@@ -296,10 +299,10 @@ return bad('굽는 중')}
   }
 }
 const ING={batter:1,bean:1,custard:1,sweet:1,pz:1};
-export const goldSec=s=>s.hard?BAL.gold.hard:s.slow?BAL.slow.gold:BAL.gold.sec;
-export const payX=s=>s.hard?BAL.pay.hard:s.slow?BAL.pay.slow:BAL.pay.norm;
-export const burnT=s=>(s.slow&&!s.hard?BAL.slow.burn:BAL.mold.burn)+12*mod(s,'thick');
-export const dayLen=s=>s.slow&&!s.hard?BAL.slow.day:BAL.dayLen;
+export const goldSec=s=>LV(s).gold;
+export const payX=s=>LV(s).pay;
+export const burnT=s=>LV(s).burn+12*mod(s,'thick');
+export const dayLen=s=>LV(s).day;
 function use(){}
 function fryDone(a){a.c.push(...a.w);a.g=(a.g||0)+(a.gd?a.w.length:0);a.w=null;a.p=0;a.o=0;a.tn=0;a.gd=0}
 const isHum=k=>k[0]!=='w';
@@ -404,7 +407,7 @@ export function step(s,dt){
       else if((a.st==='flip'||a.st==='done')&&!love){const o=a.p;a.p+=dt/burnT(s);if(o<.72&&a.p>=.72)E('warn');if(a.p>=1){s.stat.burnt+=a.st==='done'?a.n:2;a.st='burnt';a.n=0;a.p=0;E('burnt')}}}
     if(a.t==='grill'&&a.i){const G=BAL.grill;if(a.i.k==='pattyraw'){a.p+=dt*sp/G.cook;if(a.p>=1){a.i.k='patty';a.p=0;E('done')}}
       else if(a.i.k==='patty'&&!love){const o=a.p;a.p+=dt/(G.burn+xb);if(o<.72&&a.p>=.72)E('warn');if(a.p>=1){s.stat.burnt++;a.i={k:'pattyburnt'};a.p=0;E('burnt')}}}
-    if(a.t==='fryer'){if(a.w){if(a.tn===1||a.tn===3)a.o=Math.min(99,(a.o||0)+dt);else{a.p+=dt*sp/BAL.fry.t;if(!a.tn&&a.p>=.5){a.tn=1;a.o=0;E('ding')}else if(a.p>=1){a.p=1;if(a.w.includes('sotteok'))a.tn=3;else fryDone(a);E('ding')}}}else if(s.hard&&a.c.length){a.o=(a.o||0)+dt;if(a.o>BAL.fry.hot){s.stat.burnt+=a.c.length;a.c=[];a.g=0;a.o=0;E('burnt')}}}
+    if(a.t==='fryer'){if(a.w){if(a.tn===1||a.tn===3)a.o=Math.min(99,(a.o||0)+dt);else{a.p+=dt*sp/BAL.fry.t;if(!a.tn&&a.p>=.5){a.tn=1;a.o=0;E('ding')}else if(a.p>=1){a.p=1;if(a.w.includes('sotteok'))a.tn=3;else fryDone(a);E('ding')}}}}
     if(TWO[a.t]){const B=BAL.two[a.t];if(B[a.st]&&a.st!=='n'){a.p+=dt*sp/B[a.st];if(a.p>=1){a.p=0;a.st=TWO[a.t].nx[a.st];if(a.st==='d'){a.n=B.n;E('done')}else E('ding')}}else if(a.st==='m')a.p=Math.min(99,a.p+dt)}
     if(POT[a.t]&&a.n<BAL.oden.max){a.p+=dt*sp/BAL.oden.refill;if(a.p>=1){a.p=0;a.n++;E('ding')}}
   }
@@ -412,16 +415,16 @@ export function step(s,dt){
   s.dirtyQ=s.dirtyQ.map(t=>t-dt).filter(t=>{if(t<=0){returnPlate(s);return false}return true});
   s.time+=dt;
   // 마감 시각이 되면 남은 손님은 길어도 45초만 더 기다리고, 못 줘도 놓친 것으로 안 침
-  if(s.time>=dayLen(s)&&s.time-dt<dayLen(s)){for(const c of s.cust)c.p=s.slow&&!s.hard?Math.max(90,Math.min(120,c.p)):Math.max(30,Math.min(45,c.p));emit(s,'closing',{n:s.cust.filter(c=>c.st==='wait'||c.st==='come').length})}
+  if(s.time>=dayLen(s)&&s.time-dt<dayLen(s)){for(const c of s.cust)c.p=Math.max(LV(s).end,Math.min(LV(s).end+30,c.p));emit(s,'closing',{n:s.cust.filter(c=>c.st==='wait'||c.st==='come').length})}
   const free=()=>{const u=new Set(s.cust.filter(c=>c.st!=='happy'&&c.st!=='angry').map(c=>c.slot));return SLOTS.map((_,i)=>i).filter(i=>!u.has(i))};
-  const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(s.shop==='bung'?(o.length-1)*6+(s.hard?.65:1)*BAL.wait.hand*new Set(o.filter(handy)).size:(o.length-2)*5);s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)})};
-  if(s.day>=3&&s.rush<4&&!(s.slow&&!s.hard)){const at=BAL.rush[s.rush>>1]*dayLen(s);if(!(s.rush&1)&&s.time>at-5){s.rush++;emit(s,'rush',{})}else if((s.rush&1)&&s.time>at){s.rush++;for(let i=0;i<2+Math.min(s.dm||0,s.lv||0);i++){const f=free();if(f.length)come(f[Math.floor(rnd(s)*f.length)])}s.spawnT=Math.max(s.spawnT,0)+cfg.gap}}
+  const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(s.shop==='bung'?(o.length-1)*6+BAL.wait.hand*new Set(o.filter(handy)).size:(o.length-2)*5);s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)})};
+  if(s.day>=3&&s.rush<4&&LV(s).rush){const at=BAL.rush[s.rush>>1]*dayLen(s);if(!(s.rush&1)&&s.time>at-5){s.rush++;emit(s,'rush',{})}else if((s.rush&1)&&s.time>at){s.rush++;for(let i=0;i<2+Math.min(s.dm||0,s.lv||0);i++){const f=free();if(f.length)come(f[Math.floor(rnd(s)*f.length)])}s.spawnT=Math.max(s.spawnT,0)+cfg.gap}}
   if(s.time<dayLen(s)){s.spawnT-=dt;if(s.spawnT<=0){const fr=free();
       if(fr.length){come(fr[Math.floor(rnd(s)*fr.length)]);s.spawnT=cfg.gap*(.75+rnd(s)*.5)}else s.spawnT=1}
     // 손님이 하나도 없으면 바로 부름(멍하니 기다리지 않게)
     if(!s.cust.some(c=>c.st==='wait'||c.st==='come')&&s.spawnT>(s.dm?1:2.5))s.spawnT=s.dm?1:2.5}
   for(const c of s.cust){c.t+=dt;if(c.st==='come'&&c.t>1.1){c.st='wait';emit(s,'cust',{slot:c.slot})}
-    else if(c.st==='wait'&&!love&&!onWay(s,c)&&!(c.t<11.1&&mod(s,'cat'))){const o=c.p;c.p-=dt*(!s.hard&&making(s,c)?BAL.wait.see:1);if(s.slow&&!s.hard&&s.time<dayLen(s))c.p=Math.max(c.p,Math.min(o,c.pm*BAL.slow.floor));if(o/c.pm>=.25&&c.p/c.pm<.25)emit(s,'hurry',{slot:c.slot});if(c.p<=0){c.st='angry';c.t=0;if(s.time<dayLen(s)){s.lost++;s.combo>>=1}emit(s,'lost',{slot:c.slot})}}}
+    else if(c.st==='wait'&&!love&&!onWay(s,c)&&!(c.t<11.1&&mod(s,'cat'))){const o=c.p;c.p-=dt*(making(s,c)?LV(s).see:1);if(s.time<dayLen(s))c.p=Math.max(c.p,Math.min(o,c.pm*LV(s).floor));if(o/c.pm>=.25&&c.p/c.pm<.25)emit(s,'hurry',{slot:c.slot});if(c.p<=0){c.st='angry';c.t=0;if(s.time<dayLen(s)){s.lost++;s.combo>>=1}emit(s,'lost',{slot:c.slot})}}}
   s.cust=s.cust.filter(c=>!((c.st==='happy'||c.st==='angry')&&c.t>2));
   if(s.time>=dayLen(s)&&!s.cust.some(c=>c.st==='wait'||c.st==='come'))endDay(s)}
 // 붕어빵 개수(맛별): 굽는 중 + 옮기는 중 + 진열대 + 봉투
