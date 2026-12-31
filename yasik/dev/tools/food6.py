@@ -99,8 +99,8 @@ def shari(m,x,y,z,s,seed=0,k0=1):
         u=g.uniform(-1,1);a=g.uniform(-.35,PI+.35);k=(1-abs(u)**3)**.4;px=x+math.cos(a)*.052*s*k;py=y+(.030*s+math.sin(a)*.031*s*k)*h0;lump(m,(px,max(y+.004*s,py),z+u*.086*s),(.0090*s,.0044*s,.0048*s),('#ffffff','#faf7ec'),rot=(g.uniform(-.5,.5),g.uniform(0,3),a-PI/2),sub=1,amp=0,kind='gloss')
 def neta(m,x,y,z,s,kind,flat=0,seed=0):
     nu,nv=17,37;u=np.linspace(-1,1,nu);v=np.linspace(-1,1,nv);U,V=np.meshgrid(u,v)
-    w=.0435*(1-.26*np.abs(V)**3.2+.04*np.sin(V*3+seed));L=.128;X=U*w+.010*np.sin(V*1.6+seed)*(1-flat);Z=V*L
-    dr=0 if flat else 1;top=.0735-dr*(.020*np.abs(U)**2.8+.046*np.maximum(0,np.abs(V)-.55)**1.5*2.1);th=.0145*(1-.45*np.abs(U)**4)*(1-.4*np.abs(V)**6)
+    w=.0435*(1-.26*np.abs(V)**3.2+.04*np.sin(V*3+seed));L=.110;X=U*w+.010*np.sin(V*1.6+seed)*(1-flat);Z=V*L
+    dr=0 if flat else 1;top=.0735-dr*(.020*np.abs(U)**2.8+.070*np.maximum(0,np.abs(V)-.50)**1.5*2.1);th=.0145*(1-.45*np.abs(U)**4)*(1-.4*np.abs(V)**6)
     if flat:top=0*top+th*1.0
     n=NZ(np.stack([X.ravel(),Z.ravel(),0*X.ravel()],1),18,seed).reshape(X.shape)
     if kind=='sal':
@@ -110,12 +110,12 @@ def neta(m,x,y,z,s,kind,flat=0,seed=0):
     if kind=='shr':
         k=sm(np.sin((V+.02*n)*PI*5.2),-.15,.45)*sm(np.abs(U),.05,.75);C=lerp(C_('#fff3e8'),C_('#f4793f'),(k*.88)[...,None]);C=lerp(C,C_('#e86a3a'),(np.exp(-(U/.09)**2)*.55)[...,None]);top=top+.0035*np.abs(np.sin(V*PI*2.6))
     if kind=='egg':
-        X=U*.043;Z=V*.108;top=(.082 if not flat else .034)+0*U;top=top-.006*np.abs(U)**8-.006*np.abs(V)**14;th=.032+0*U;C=lerp(C_('#ffd84f'),C_('#f4b52c'),sm(n,-.1,.5)[...,None]);C=lerp(C,C_('#d98f2a'),(np.exp(-(((V*4)%1-.5)/.08)**2)*.35)[...,None])
+        X=U*.043;Z=V*.097;top=(.082 if not flat else .034)+0*U;top=top-.006*np.abs(U)**8-.006*np.abs(V)**14;th=.032+0*U;C=lerp(C_('#ffd84f'),C_('#f4b52c'),sm(n,-.1,.5)[...,None]);C=lerp(C,C_('#d98f2a'),(np.exp(-(((V*4)%1-.5)/.08)**2)*.35)[...,None])
     pt=lambda A,B,D:(x+A*s,y+B*s,z+D*s);kd='gloss';X1,Y1,Z1=pt(X,top,Z);m.grid(None,X1,Y1,Z1,C,kd,flip=True);X2,Y2,Z2=pt(X,top-th,Z);m.grid(None,X2,Y2,Z2,C*.92,kd)
     for S_,fl in(((slice(None),0),0),((slice(None),-1),1),((0,slice(None)),0),((-1,slice(None)),1)):
         m.grid(None,np.stack([X1[S_],X2[S_]]),np.stack([Y1[S_],Y2[S_]]),np.stack([Z1[S_],Z2[S_]]),np.stack([C[S_],C[S_]*.94]),kd,flip=bool(fl))
     if kind=='shr':
-        for d in(-1,1):lump(m,pt(d*.020,(.030 if not flat else .014),.146),(.018*s,.0045*s,.034*s),('#f2612e','#c83a16'),rot=(.15,d*.50,0),sub=2,amp=.05,kind='gloss')
+        for d in(-1,1):lump(m,pt(d*.020,(.022 if not flat else .014),.126),(.018*s,.0045*s,.034*s),('#f2612e','#c83a16'),rot=(.15,d*.50,0),sub=2,amp=.05,kind='gloss')
     if kind=='egg' and not flat:
         y0,y1=.004,.086;P=[(-.058,y0),(-.057,.045),(-.046,y1),(0,y1+.0015),(.046,y1),(.057,.045),(.058,y0)];Xb=np.array([[p[0]]*2 for p in P])*s+x;Yb=np.array([[p[1]]*2 for p in P])*s+y;Zb=np.array([[-.014,.014]]*len(P))*s+z;m.grid('#1c2a20',Xb,Yb,Zb,None,'clay');m.grid('#1c2a20',Xb,Yb,Zb,None,'clay',flip=True)
 dish('su_ri')(lambda m:shari(m,0,0,0,1,1))

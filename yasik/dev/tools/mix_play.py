@@ -2,14 +2,14 @@
 import json,subprocess,os,glob,re,numpy as np,soundfile as sf
 from PIL import Image,ImageDraw,ImageFont
 src=open('/home/claude/foodstreet/tools/mix_v12.py').read();exec(src[:src.index('for k in sys.argv')].replace('import json','import sys,json',1));FPS=15
-N=[('tang','탕후루 딸기 하나씩 꽂기'),('gimbap_mayo','참치마요김밥 싸기'),('steak','스테이크 굽기'),('pizza','피자 만들기'),('sushi','초밥 쥐기'),('hotdog','핫도그 굽기'),('gimbap_cheese','치즈김밥 싸기'),('bingsu','팥빙수 만들기')]
+N=[('ck_fri','후라이드: 튀기고 박스에 담기'),('ck_yang','양념치킨: 버무려 담기'),('burger','햄버거 층층이 쌓기'),('steak','스테이크 뒤집기'),('sushi','초밥 만들기')]
 os.system('rm -rf /tmp/fpall;mkdir /tmp/fpall');q=0;A=[]
 for k,t in N:
     if not os.path.exists(f'/tmp/fq_{k}.json'):print('없음',k);continue
     J=json.load(open(f'/tmp/fq_{k}.json'));P=sorted(glob.glob(f'/tmp/fq_{k}/*.jpg'));n=len(P);T=int(n/FPS*sr);m=np.zeros((T+sr*4,2))
     for f,s,v,r,dl in J['log']:
         w=rate(rd(s),r)*v;i=int((f/FPS+dl)*sr);m[i:i+len(w)]+=w[:max(0,len(m)-i)]
-    for L in('lp_wash','lp_cart','lp_grill','lp_fire'):
+    for L in('lp_wash','lp_cart','lp_grill','lp_fire','lp_fry'):
         g=np.array([z.get(L,0) for z in J['lp']]);
         if g.max():
             w=rd(L)[4410:-4410];w=np.tile(w,(T//len(w)+2,1))[:T];m[:T]+=w*np.interp(np.arange(T)/sr*FPS,np.arange(len(g)),g)[:,None]

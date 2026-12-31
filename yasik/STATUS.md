@@ -223,3 +223,4 @@
 - 소리: lp_fry frydrop toss fridge boxin slip (ElevenLabs 약 27, 구독 안)
 - 시험: test/chick.mjs 새로. hold 55 au 7 make 11 slow 16 side 7 fun 63 crew 27 safe 16 shops 23 chick, 틀림 0. 옛 저장 30가지 정상. 진짜 폰·패드·귀로 듣기는 아직
 - CSS 클래스 .nm .bt 는 이미 쓰임(쓰지 말 것)
+- v15.1: GPT 결과 검수(채팅 "요리 과정 검수") 지적 5개 중 4개 반영 — 팬 안 불꽃, 초밥 길이와 끝 휘기, 양념 줄기, 기름 거품. 남은 제안: 햄버거에 빵 굽기, 토마토 썰기, 치즈 녹이기
