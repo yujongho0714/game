@@ -7,6 +7,6 @@ try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   for i,L in enumerate(sys.argv[1:]):
-    L=L.split(',');g=b.new_page(viewport={'width':2600,'height':200*len(L)});g.set_default_timeout(200000);g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.goto('http://localhost:8733/_ck.html');g.evaluate('l=>go(l)',L);print(g.title());g.screenshot(path=f'/tmp/ck{i}.png');g.close()
+    L=L.split(',');g=b.new_page(viewport={'width':3200,'height':200*len(L)});g.set_default_timeout(200000);g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.goto('http://localhost:8733/_ck.html');g.evaluate('l=>go(l)',L);print(g.title());g.screenshot(path=f'/tmp/ck{i}.png');g.close()
 finally:
   s.kill();subprocess.run('rm -f dist/_ck.js dist/_ck.html',shell=True)

@@ -251,3 +251,5 @@ body.vault #zoom{display:none}@media(orientation:landscape) and (max-height:430p
 
 #bGrab.lg>:first-child{white-space:normal;word-break:keep-all;line-height:1.12;font-size:.86em;text-align:center;display:block;max-width:4.6em}
 @media(max-width:480px) and (orientation:portrait){#tools{top:calc(max(8px,env(safe-area-inset-top)) + 72px)}#combo{top:calc(max(8px,env(safe-area-inset-top)) + 122px)}}
+
+.cc p.nomuq{color:#c8301c;font-weight:700}.bill u{text-decoration:none;background:#c8301c;color:#fff;padding:2px 6px;font-size:.9em;justify-self:start}.bill.ok{opacity:.86;padding-bottom:12px}.bill.ok>:not(h4){display:none}.bill.ok h4 small{color:#2f8a4a}

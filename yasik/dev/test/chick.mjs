@@ -1,0 +1,11 @@
+import * as S from '../src/sim.js';
+const ok=(n,c,x='')=>console.log(c?'맞음':'틀림',n,x);
+const mk=()=>{const s=S.newGame('chick',null);S.addPlayer(s,'h');s.day=3;s.seed=5;S.setReady(s,'h');s.spawnT=1e9;s.cust=[];s.funT=1e9;return s};
+{const s=mk();ok('열림',s.phase==='open',s.phase);const pc=Object.keys(s.tiles).find(k=>s.tiles[k].t==='pc');ok('배달 자리',!!pc,pc);
+ let nm=0,n=0,co=0;for(let q=0;q<30*150;q++){S.step(s,1/30);s.cust=[];s.spawnT=1e9;for(const e of s.ev.splice(0))if(e.k==='call'){co++;const c=s.calls[s.calls.length-1];if(c&&c.o.some(x=>S.CHK[x])){n++;if(c.nm)nm++}}if(s.calls.length>3)s.calls=[]}ok('콜이 많음',co>=9,co+'건/150초');ok('치킨무 빼기가 가끔',nm>0&&nm<n*.7,nm+'/'+n)}
+for(const want of[1,0]){const s=mk(),p=s.players.h,pc=Object.keys(s.tiles).find(k=>s.tiles[k].t==='pc');s.calls=[{id:900,o:['ck_fri'],v:20000,p:30,km:1,m:want?0:2,ck:1,...(want?{nm:1}:{})}];s.callT=1e9;S.callTake(s,900,'h');const d=s.dlv[0];ok('주문번호',d&&d.no>0,d&&d.no);
+ const k=Object.keys(s.tiles).find(k=>s.tiles[k].t==='ck_fri'),a=s.tiles[k],seen=[];for(let i=0;i<30*60&&a.st!=='d';i++){S.step(s,1/30);if(S.TWO.ck_fri.st[a.st]&&i%12===0){const[x,y]=k.split(',').map(Number);p.x=x+.5;p.y=y+.5;const h=S.hint(s,'h',k);if(a.st==='f'||a.st==='e')seen.push(h.g);S.grab(s,'h',k,1)}}
+ ok('완성',a.st==='d'&&a.n===2,a.st+a.n);ok('단추 말',want?seen.includes('치킨무 빼기'):seen.includes('치킨무 넣기'),seen.join('>'));
+ S.grab(s,'h',k);ok('봉투',p.hold&&!!p.hold.nm===!!want,JSON.stringify(p.hold));const g=S.hint(s,'h',pc).g;ok('영수증 단추',g===d.no+'번 영수증 붙이기',g);S.grab(s,'h',pc);ok('선반에 올라감',!p.hold&&!!d.rdy);
+ const r0=s.rev;let tip=0;for(let i=0;i<30*40&&s.rev===r0;i++){S.step(s,1/30);for(const e of s.ev)if(e.k==='serve')tip=e.nm||0}ok('기사가 가져감',s.rev>r0,s.rev-r0);ok('요청 팁',!!tip===!!want);for(let i=0;i<90;i++)S.step(s,1/30);ok('빌지 정리',!s.dlv.length)}
+{const s=mk(),p=s.players.h,pc=Object.keys(s.tiles).find(k=>s.tiles[k].t==='pc');s.calls=[{id:900,o:['ck_yang'],v:1,p:30,m:0,ck:1,nm:1}];s.callT=1e9;S.callTake(s,900,'h');p.hold={k:'bag',c:['ck_yang'],by:{}};S.grab(s,'h',pc);const r0=s.rev;for(let i=0;i<1200;i++)S.step(s,1/30);ok('치킨무 넣었어도 받음(벌 없음)',s.rev>r0&&!s.lost,s.rev-r0);p.hold={k:'bag',c:['cola'],by:{}};ok('맞는 배달 없으면 콜 화면',!/영수증/.test(S.hint(s,'h',pc).g||''))}

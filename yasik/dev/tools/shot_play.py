@@ -9,7 +9,7 @@ try:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   for n in L:
     k,lv=n.rstrip('0123'),int(n[-1]) if n[-1].isdigit() else 0;np=1;c=b.new_context(viewport={'width':W,'height':H},has_touch=True,device_scale_factor=1.3);g=c.new_page();g.set_default_timeout(60000);g.on('pageerror',lambda e:print('ERR',n,str(e)[:300]))
-    g.add_init_script('('+JS+""")();localStorage.setItem('yasik_solo',JSON.stringify({money:900000,open:['bung','truck','tang','cafe','burger','pizza','rest','buffet','motel','hotel'],shops:{}}));const mk=i=>({index:i,id:'P',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP=[mk(0),mk(1)];if(%d>1)navigator.getGamepads=()=>GP"""%np)
+    g.add_init_script('('+JS+""")();localStorage.setItem('yasik_solo',JSON.stringify({money:900000,open:['bung','truck','tang','cafe','burger','chick','pizza','rest','buffet','motel','hotel'],shops:{}}));const mk=i=>({index:i,id:'P',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP=[mk(0),mk(1)];if(%d>1)navigator.getGamepads=()=>GP"""%np)
     g.goto(f'http://localhost:{PT}/');g.wait_for_function('window.__g',polling=200);g.evaluate("()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(window.DRAW||(a!==__g.W.S))return R.__r.call(R,a,b)}}")
     st=lambda m=1,d=.04:g.evaluate('([n,d])=>__step(n,d)',[m,d])
     def shot(x):g.evaluate('window.DRAW=1');st(1);g.wait_for_timeout(250);g.screenshot(path=f'/tmp/{pre}_{x}.png');g.evaluate('window.DRAW=0');print(x,flush=True)
@@ -18,7 +18,7 @@ try:
       for i in(0,1):g.evaluate(f"GP[{i}].buttons[5].pressed=true");st(2);g.evaluate(f"GP[{i}].buttons[5].pressed=false");st(2)
     g.evaluate("""([k,lv])=>{const{S,st:s}=__g;s.mb=0;s.day=5;s.seed=31;s.money=1e7;S.setHard(s,1);if(k!=='bung')for(const m of S.SHOPDEF[k].menu)S.sideSet(s,m,1);for(let i=0;i<lv;i++)S.expand(s);s.money=3e5}""",[k,lv]);st(3)
     g.evaluate("for(const i in __g.st.players)__g.S.setReady(__g.st,i)");st(3);g.evaluate("__g.st.fx=[];__g.st.funT=1e9;__g.st.callT=1e9")
-    from PIL import Image;IT={'truck':['fries'],'tang':['tang_grape'],'cafe':['cafe'],'burger':['burger'],'pizza':['pizza'],'rest':['steak'],'buffet':['gimbap','sushi'],'hotel':['suite'],'motel':['towel']}[k]
+    from PIL import Image;IT={'chick':['ck_yang'],'truck':['fries'],'tang':['tang_grape'],'cafe':['cafe'],'burger':['burger'],'pizza':['pizza'],'rest':['steak'],'buffet':['gimbap','sushi'],'hotel':['suite'],'motel':['towel']}[k]
     if n[-1]=='1':g.evaluate("()=>{const s=__g.st;s.spawnT=1e9;s.cust=[];for(const k in s.tiles)if(s.tiles[k].t==='steak'){s.tiles[k].st='x'}s.players.h.hold={k:'burnt',f:'pasta'};__g.pos.x=1.9;__g.pos.y=6.4;__g.pos.dx=-1;__g.pos.dy=0}");st(20);shot('burnt');IT=[]
     for m in IT:
       k0=g.evaluate("m=>{const s=__g.st,k=Object.keys(s.tiles).find(k=>s.tiles[k].t===m),[x,y]=k.split(',').map(Number),W=__g.S.W,H=__g.S.H,a=s.tiles[k];s.spawnT=1e9;s.cust=[];a.st='m';a.rp=2;a.p=0;const dx=x===0?1:x===W-1?-1:0,dy=y===0?1:y===H-1?-1:0;__g.pos.x=x+.5+dx*.85;__g.pos.y=y+.5+dy*.85;__g.pos.dx=-dx;__g.pos.dy=-dy;return k}",m);st(3);z=None
