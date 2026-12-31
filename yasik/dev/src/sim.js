@@ -13,6 +13,7 @@ export const BAL={
   wait:{all:1.3,hand:12,see:.35}, // 손님 참을성: 전체 배수, 손 많이 가는 음식 하나마다 더 기다리는 초, 내 음식을 만드는 동안 줄어드는 빠르기
   // 느긋(처음 기본값): 손님 간격·참을성 배수, 붕어빵 타는 시간(초), 하루 길이(초), 목표 배수, 황금 시간(초), 주문 최대 크기, 참을성이 더 안 줄어드는 선
   slow:{gap:1.35,pat:1.8,burn:90,day:230,tgt:.6,gold:10,size:2,floor:.28},
+  pay:{slow:1,norm:2.2,hard:3.2}, // 난이도별 음식값 배수
   solo:{gap:1.75,pat:1.4}, price:{'fish:bean':700,'fish:custard':900,'fish:sweet':1000,'fish:pz':1200,crisp:200,oden:1000,spicy:1300,'hb:chili':1800,'hb:cheese':2000,'hb:sotteok':2200,tteok:2500,hotteok:1700,bun:800,patty:1800,lettuce_c:500,tomato_c:600,cheese_c:700},
   tip:.35, combo:.05, comboMax:8, teamBonus:.2, loveServe:20, loveTime:9,
   // 가게 넓히기: [가로,세로,창구,값,손님 간격 배수,목표 배수]
@@ -172,7 +173,7 @@ export function dayCfg(s){const i=Math.min(s.day,7)-1,over=s.hard?Math.max(0,s.d
   if(Object.keys(s.players).length<2){g*=BAL.solo.gap;p*=BAL.solo.pat}
   if(!s.hard)p*=BAL.wait.all;if(s.slow&&!s.hard){g*=BAL.slow.gap;p*=BAL.slow.pat;z=Math.min(z,BAL.slow.size)}return{gap:Math.max(3,g),pat:Math.max(28,p),size:z}}
 export const estCust=s=>Math.round(dayLen(s)/dayCfg(s).gap)+1; // 오늘 올 손님 어림
-export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i]*Math.pow(BAL.growth,s.hard?Math.max(0,s.day-7):0);t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];if(s.shop==='burger')t*=2.3;if(Object.keys(s.players).length<2)t*=.6;if(s.slow&&!s.hard)t*=BAL.slow.tgt;return Math.max(1000,Math.round(t/500)*500)}
+export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i]*Math.pow(BAL.growth,s.hard?Math.max(0,s.day-7):0);t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];if(s.shop==='burger')t*=2.3;if(Object.keys(s.players).length<2)t*=.6;t*=s.hard?BAL.pay.hard/1.3:s.slow?BAL.slow.tgt:BAL.pay.norm;return Math.max(1000,Math.round(t/500)*500)}
 export function solid(s,x,y){return x<0||y<0||x>=W||y>=H||!!s.tiles[key(x,y)]}
 const BR=.5;
 export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.players[k]!==p)o.push(s.players[k]);for(const k in s.tiles){const b=s.tiles[k].b;if(b&&b!==p&&!s.tiles[Math.floor(b.x)+','+Math.floor(b.y)])o.push(b)}return o}
@@ -296,6 +297,7 @@ return bad('굽는 중')}
 }
 const ING={batter:1,bean:1,custard:1,sweet:1,pz:1};
 export const goldSec=s=>s.hard?BAL.gold.hard:s.slow?BAL.slow.gold:BAL.gold.sec;
+export const payX=s=>s.hard?BAL.pay.hard:s.slow?BAL.pay.slow:BAL.pay.norm;
 export const burnT=s=>(s.slow&&!s.hard?BAL.slow.burn:BAL.mold.burn)+12*mod(s,'thick');
 export const dayLen=s=>s.slow&&!s.hard?BAL.slow.day:BAL.dayLen;
 function use(){}
@@ -305,12 +307,12 @@ const left=(o,c)=>{const q=[...o];for(const x of c||[]){const i=q.indexOf(x);if(
 // 진열대에서 꺼낼 것: 급한 손님 주문에 맞는 것부터
 function warmPick(s,a,h){const w=s.cust.filter(c=>c.st==='wait').sort((x,y)=>x.p-y.p);for(const c of w){const l=left(c.o,h?h.c:[]);if(!l)continue;for(const x of l)if(x.startsWith('fish')&&a.c.includes(x.slice(5)))return x.slice(5)}return a.c[0]}
 function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.pm;
-  let v=c.o.reduce((a,k)=>a+BAL.price[k],0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*(s.hard?1.3:1);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp');for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
+  let v=c.o.reduce((a,k)=>a+BAL.price[k],0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);v*=1+BAL.combo*Math.min(BAL.comboMax,s.combo-1);
   const hum=Object.keys(s.players).filter(isHum),team=hum.length>1&&Object.keys(h.by||{}).filter(k=>hum.includes(k)).length>1;
   let tip=r>.35?v*BAL.tip*r*(1+.4*mod(s,'jar')+decoTip(s)):0;if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
-  const gd=Math.min(h.gd||0,c.o.length);tip+=gd*BAL.gold.tip;
-  const bn=mod(s,'bonus')&&(s.served+1)%(5-mod(s,'bonus'))===0;if(bn)tip=tip*2+300;
+  const gd=Math.min(h.gd||0,c.o.length);tip+=gd*BAL.gold.tip*payX(s);
+  const bn=mod(s,'bonus')&&(s.served+1)%(5-mod(s,'bonus'))===0;if(bn)tip=tip*2+300*payX(s);
   v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st='happy';c.t=0;
   if(h.k==='plate')s.dirtyQ.push(5);
   E('serve',{v:v+tip,tip,team,combo:s.combo,...(bn?{bn:1}:{}),...(gd?{gd}:{}),...(fr?{fr}:{})});
@@ -511,7 +513,7 @@ function endDay(s){const tg=target(s);s.tg=tg;s.ok=true;
   s.kept=0;{const fz=Object.values(s.tiles).filter(a=>a.t==='freezer'),put=f=>{const z=fz.find(z=>z.c.length<hcap(z));if(!z||!s.menu.includes('fish:'+f))return false;z.c.push(f);s.kept++;return true};
     if(fz.length){for(const a of Object.values(s.tiles)){if(a.t==='warmer')a.c=a.c.filter(f=>!put(f));if(a.t==='mold'&&a.st==='done')while(a.n&&put(a.f))a.n--;if(a.i&&a.i.k==='fish'&&put(a.i.f))a.i=null;if(a.i&&a.i.k==='bag')a.i.c=a.i.c.filter(x=>!(x.startsWith('fish')&&put(x.slice(5))))}
       for(const p of Object.values(s.players)){const h=p.hold;if(h&&h.k==='fish'&&put(h.f))p.hold=null;if(h&&h.k==='bag')h.c=h.c.filter(x=>!(x.startsWith('fish')&&put(x.slice(5))))}}}
-  s.sale=0;for(const k in s.tiles){const a=s.tiles[k];if(a.t==='warmer')s.sale+=a.c.length;if(a.t==='mold'&&a.st==='done')s.sale+=a.n;if(a.i&&a.i.k==='fish')s.sale++;if(a.i&&a.i.k==='bag')s.sale+=a.i.c.length}for(const p of[...Object.values(s.players),...(s.staff||[])])if(p.hold)s.sale+=p.hold.k==='fish'?1:p.hold.k==='bag'?p.hold.c.length:0;s.sale*=300;s.rev+=s.sale;
+  s.sale=0;for(const k in s.tiles){const a=s.tiles[k];if(a.t==='warmer')s.sale+=a.c.length;if(a.t==='mold'&&a.st==='done')s.sale+=a.n;if(a.i&&a.i.k==='fish')s.sale++;if(a.i&&a.i.k==='bag')s.sale+=a.i.c.length}for(const p of[...Object.values(s.players),...(s.staff||[])])if(p.hold)s.sale+=p.hold.k==='fish'?1:p.hold.k==='bag'?p.hold.c.length:0;s.sale=Math.round(s.sale*300*payX(s)/100)*100;s.rev+=s.sale;
   if(s.ms&&msNow(s)>=s.ms.n){s.ms.ok=1;s.money+=s.ms.r}
   s.stars=1+(s.rev>=tg?1:0)+(s.rev>=tg*1.35&&s.lost<=1?1:0);s.ez0=s.ez||0;s.ez=s.lost>=3?Math.min(3,s.ez0+1):s.lost?s.ez0:Math.max(0,s.ez0-1);
   {const ws=(s.staff||[]).filter(w=>w.on),sum=ws.reduce((n,w)=>n+BAL.crew.pay[w.lv-1],0);s.pay=Math.min(sum,Math.floor(s.rev*BAL.crew.cap/100)*100);s.debt=bankDay(s,s.rev,s.rev*.5-s.pay);s.money-=s.pay+s.debt}
