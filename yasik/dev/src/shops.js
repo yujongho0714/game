@@ -36,6 +36,21 @@ export const MENU={
   room:{n:'방 열쇠',s:'방',p:22000,y:1,b:'bed',z:14,S:{e:['이불 걷기','turn'],p:['새 시트 깔기','put'],q:['베개 놓기','plop'],m:['바닥 닦기','brush',3],f:['수건 걸기','put']}},
   suite:{n:'스위트룸 열쇠',s:'스위트',p:30000,y:1,b:'bed',z:16,S:{e:['이불 걷기','turn'],p:['비단 시트 깔기','put'],q:['베개 네 개','plop'],m:['바닥 닦기','brush',3],f:['꽃 장식','leek']}},
 };
+// 가게마다 다른 손맛: [박자 수, 한 바퀴 초]. 표시가 딱 맞을 때 누르면 황금 음식. 꾹 누르고만 있어도 완성됨
+// 불 쓰는 음식은 손맛을 기다리다 너무 오래 두면 탐(붕어빵 타는 시간의 몇 배)
+export const BURN={b:{grill:1,fry:1,oven:1},k:1};
+export const PLAYS={shk:[3,1.0],dip:[3,1.15],lat:[3,1.15],stk:[4,1.2],tos:[3,1.25],flm:[3,1.15],chp:[4,.9],fld:[3,1.2]};
+const setM=(k,S,o)=>{Object.assign(MENU[k],o?{o}:{});MENU[k].S={...MENU[k].S,...S};for(const q in MENU[k].S)if(MENU[k].S[q]==null)delete MENU[k].S[q]},G=(n,t)=>[n,t,PLAYS[t][0]];
+setM('hotdog',{m:G('톡톡 튕기기','shk')});setM('fries',{m:G('탈탈 털기','shk')});setM('tornado',{m:G('탈탈 털기','shk')});setM('shrimp',{c:null,m:G('탈탈 털기','shk'),f:['접시에 담기','put']});setM('chicken',{m:G('탈탈 털기','shk')});
+setM('tang',{m:G('시럽 돌리기','dip')});setM('tang_grape',{m:G('시럽 돌리기','dip')});setM('bingsu',{m:G('소복 쌓기','lat')});setM('softcone',{m:G('빙글 짜기','lat')});
+setM('cafe',{m:G('우유 붓기','lat')});setM('strawlatte',{p:['얼음 넣기','rice'],m:G('우유 붓기','lat')});setM('bubbletea',{p:['얼음 넣기','rice'],m:G('밀크티 붓기','lat')});
+setM('burger',{e:['패티 굽기','fry'],p:null,q:null,b:null,m:G('착착 쌓기','stk'),f:['빵 덮기','put']});
+setM('pizza',{e:['반죽 꺼내기','dough'],m:G('던져 돌리기','tos'),b:null},'empqaf');setM('jeon',{f:null,c:null,b:2,m:G('던져 뒤집기','tos')});
+setM('steak',{e:['불 켜기','ign'],p:['고기 올리기','fry'],m:G('불꽃 올리기','flm')});setM('pasta',{m:G('불꽃 볶기','flm')});setM('omurice',{m:G('팬 돌려 말기','flm')});
+setM('sushi',{e:['생선 올리기','put'],p:null,m:G('탁탁 썰기','chp'),f:['밥에 얹기','pinch']});setM('gimbap',{p:['돌돌 말기','turn'],m:G('탁탁 썰기','chp'),f:null});setM('sundae',{f:null,m:G('탁탁 썰기','chp')});
+setM('room',{p:['새 이불 올리기','put'],q:['바닥 닦기','brush'],m:G('이불 팡','fld'),f:['베개와 수건 놓기','plop']});setM('suite',{p:['비단 이불 올리기','put'],q:['바닥 닦기','brush'],m:G('이불 팡','fld'),f:['베개와 꽃 놓기','leek']});setM('towel',{m:G('수건 팡','fld'),f:['수건 개기','put']});
+// 지금 박자: v 는 0~1 로 올라갔다 내려오고 1 근처가 딱 맞는 때
+export function beatOf(z,t){const c=PLAYS[z][1],n=Math.floor(t/c),f=t/c-n;return{f,n,v:.5-.5*Math.cos(f*Math.PI*2),ok:Math.abs(f-.5)<.17}}
 // 가게: open 여는 값, pm 음식값 배수, menu 전부, st 처음 메뉴, cn 담는 것, tg 목표 배수, kind 그 가게만의 규칙
 export const SHOPDEF={
   truck:{name:'푸드트럭',ic:'hotdog',open:50000,pm:1,tg:3.5,cn:'봉투',kind:'truck',menu:['hotdog','fries','tornado','shrimp'],st:['hotdog','fries'],d:'날마다 장소 고르기',sg:['푸드트럭','오늘은 어디로 갈까','따끈따끈']},
