@@ -1,3 +1,6 @@
+import {MENU} from './shops.js';
+import {AUN,TWO} from './sim.js';
+const step=k=>TWO[k].L.map(q=>TWO[k].st[q]?TWO[k].st[q][0]:MENU[k].b==='bed'||'abc'.includes(q)&&['board','drink'].includes(MENU[k].b)?'기다리기':'익히기').join(' → ');
 // 상점·메뉴판·알바 설명. 줄마다 [하는 일, 쓰는 법, 좋은 점]. 숫자는 sim.js 의 BAL 에서 가져옴
 import {BAL as B,HOT} from './sim.js';
 const won=n=>n.toLocaleString('ko-KR'),P=B.price,M=B.mold,A=B.auto;
@@ -32,4 +35,4 @@ export const TIP={
   side:['떡볶이, 호떡, 튀김기를 돌봄','떨어지기 전에 올리고, 젓고, 누르고, 튀김','곁들이 메뉴를 두 개 넘게 놓았다면 추천'],
 };
 for(const[n,t]of[[1,'13×9'],[2,'15×10'],[3,'17×11']]){const z=B.size[n];TIP['size'+n]=[`가게가 ${t}칸으로 넓어짐`,'사면 바로 넓어짐. 벽 쪽 기구는 새 벽으로 따라감',`손님 창구 ${z[2].length}개, 알바 ${B.crew.max[n]}명까지. 손님 수는 아래에서 다시 줄일 수 있음`]}
-export const tipHTML=k=>{const t=TIP[k];return t?`<dl class="tip"><dt>하는 일</dt><dd>${t[0]}</dd><dt>쓰는 법</dt><dd>${t[1]}</dd><dt>좋은 점</dt><dd>${t[2]}</dd></dl>`:''};
+export const tipHTML=k=>{const m=k.replace('st_','');if(MENU[m])return`<dl class="tip"><dt>${MENU[m].z?'치우는 순서':'만드는 순서'}</dt><dd>${step(m)}</dd>${k===m?`<dt>한 번에</dt><dd>${MENU[m].z?'열쇠 1개. 손님이 자고 나가면 다시 치워요':MENU[m].y+'개 나와요'}</dd>`:`<dt>단계별로 좋아지는 것</dt><dd>${AUN[m][1].join('<br>')}</dd>`}</dl>`;const t=TIP[k];return t?`<dl class="tip"><dt>하는 일</dt><dd>${t[0]}</dd><dt>쓰는 법</dt><dd>${t[1]}</dd><dt>좋은 점</dt><dd>${t[2]}</dd></dl>`:''};

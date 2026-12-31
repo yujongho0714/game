@@ -1,0 +1,60 @@
+// 붕어빵 다음 가게들. 음식마다 진짜 만드는 순서(S), 가게마다 메뉴와 그 가게만의 규칙
+// S: e,p,q 손질 → a 저절로 익음(초) → m 손동작[글자,소리,횟수] → b 저절로 → f 마무리 → c 저절로 → d 완성. 없는 단계는 건너뜀. z: 손님이 쓰는 시간(방)
+// n 이름, s 짧은 이름, p 기본값, y 한 번에 나오는 개수, b 기구 모양(board 작업대, grill 불판, fry 튀김솥, oven 화덕, drink 음료 기계, bed 방)
+export const MENU={
+  hotdog:{n:'핫도그',s:'핫도그',p:2800,y:2,b:'grill',S:{e:['빵 올리기','put'],p:['소시지 굽기','fry'],a:3,m:['굴리기','roll',2],b:2,f:['소스 뿌리기','sauce']}},
+  fries:{n:'감자튀김',s:'감튀',p:2200,y:3,b:'fry',S:{e:['감자 썰기','press'],p:['기름에 넣기','fry'],a:3,m:['흔들기','roll',2],b:2,f:['소금 뿌리기','sprk']}},
+  tornado:{n:'회오리감자',s:'회오리',p:2800,y:2,b:'fry',S:{e:['감자 꽂기','stick'],p:['돌려 깎기','turn'],q:['기름에 넣기','fry'],a:3,m:['굴리기','roll',2],b:2,f:['가루 뿌리기','sprk']}},
+  shrimp:{n:'새우튀김',s:'새우',p:3200,y:2,b:'fry',S:{e:['튀김옷 입히기','dough'],p:['기름에 넣기','fry'],a:3.5,f:['뒤집기','turn'],c:2.5}},
+  tang:{n:'딸기 탕후루',s:'딸기',p:2800,y:2,b:'board',S:{e:['딸기 꽂기','stick'],p:['시럽 묻히기','sauce'],m:['돌리기','roll',3],b:2.5}},
+  tang_grape:{n:'포도 탕후루',s:'포도',p:3000,y:2,b:'board',S:{e:['포도 꽂기','stick'],p:['시럽 묻히기','sauce'],m:['돌리기','roll',3],b:2.5}},
+  bingsu:{n:'팥빙수',s:'빙수',p:3800,y:1,b:'drink',S:{e:['얼음 넣기','rice'],m:['얼음 갈기','stir',3],f:['팥 올리기','plop']}},
+  softcone:{n:'소프트콘',s:'콘',p:2200,y:2,b:'drink',S:{e:['콘 꺼내기','put'],m:['빙글 짜기','stir',3]}},
+  americano:{n:'아메리카노',s:'커피',p:2500,y:2,b:'drink',S:{e:['원두 담기','sugar'],p:['샷 내리기','press'],a:2.5,f:['얼음물 붓기','pour']}},
+  cafe:{n:'라테',s:'라테',p:3200,y:1,b:'drink',S:{e:['샷 내리기','press'],a:2,m:['우유 거품','stir',3],f:['라테 그리기','pour']}},
+  strawlatte:{n:'딸기 라테',s:'딸라',p:3400,y:2,b:'drink',S:{e:['딸기청 넣기','plop'],p:['우유 붓기','pour'],m:['섞기','stir',3]}},
+  bubbletea:{n:'버블티',s:'버블',p:3400,y:2,b:'drink',S:{e:['펄 넣기','rice'],p:['밀크티 붓기','pour'],m:['흔들기','roll',3]}},
+  waffle:{n:'와플',s:'와플',p:3800,y:1,b:'grill',S:{e:['반죽 붓기','pour'],a:3.5,f:['크림과 딸기','plop']}},
+  cake:{n:'딸기 케이크',s:'케이크',p:4200,y:3,b:'board',S:{e:['시트 놓기','put'],p:['크림 바르기','sauce'],q:['시트 덮기','put'],m:['크림 펴기','stir',3],f:['딸기 올리기','plop']}},
+  croissant:{n:'크루아상',s:'크루아상',p:2800,y:3,b:'oven',S:{e:['반죽 접기','pinch'],p:['돌돌 말기','turn'],q:['오븐에 넣기','put'],a:4.5}},
+  donut:{n:'도넛',s:'도넛',p:2400,y:3,b:'fry',S:{e:['반죽 찍기','press'],p:['기름에 넣기','fry'],a:2.5,f:['딸기 초코 묻히기','sauce']}},
+  burger:{n:'햄버거',s:'버거',p:4200,y:1,b:'grill',S:{e:['아래 빵 놓기','put'],p:['양상추 깔기','leek'],q:['패티 굽기','fry'],a:3,m:['꾹 누르기','press',2],b:2,f:['빵 덮기','put']}},
+  chicken:{n:'치킨',s:'치킨',p:4800,y:1,b:'fry',S:{e:['튀김옷 입히기','dough'],p:['기름에 넣기','fry'],a:3.5,m:['흔들기','roll',2],b:2.5,f:['양념 묻히기','sauce']}},
+  cola:{n:'콜라',s:'콜라',p:1400,y:3,b:'drink',S:{e:['얼음 넣기','rice'],p:['콜라 따르기','pour']}},
+  pizza:{n:'피자',s:'피자',p:4600,y:3,b:'oven',S:{e:['도우 펴기','dough'],p:['소스 바르기','sauce'],q:['치즈와 토핑','sprk'],a:4,m:['피자 돌리기','roll',2],b:2.5,f:['자르기','press']}},
+  pasta:{n:'파스타',s:'파스타',p:5000,y:2,b:'grill',S:{e:['면 삶기','rice'],a:3,m:['볶기','stir',3],b:1.5,f:['미트볼 올리기','plop']}},
+  steak:{n:'스테이크',s:'스테이크',p:8200,y:1,b:'grill',S:{e:['고기 올리기','fry'],a:3,m:['버터 끼얹기','stir',3],b:2.5,f:['접시에 담기','put']}},
+  omurice:{n:'오므라이스',s:'오므',p:5200,y:1,b:'grill',S:{e:['밥 볶기','rice'],a:2.5,m:['달걀 말기','roll',2],b:1.5,f:['케첩 뿌리기','sauce']}},
+  bibimbap:{n:'비빔밥',s:'비빔밥',p:3600,y:3,b:'board',S:{e:['밥 담기','rice'],p:['나물 올리기','leek'],q:['고추장 넣기','sauce'],f:['달걀 올리기','plop']}},
+  sushi:{n:'초밥',s:'초밥',p:3800,y:4,b:'board',S:{e:['밥 쥐기','pinch'],p:['생선 올리기','plop'],m:['간장 바르기','brush',2]}},
+  gimbap:{n:'김밥',s:'김밥',p:2600,y:4,b:'board',S:{e:['김과 밥 깔기','rice'],p:['속 놓기','stick'],m:['돌돌 말기','roll',3],f:['썰기','press']}},
+  mandu:{n:'찐만두',s:'만두',p:2600,y:4,b:'steam',S:{e:['만두 빚기','pinch'],p:['찜기에 넣기','put'],a:4.5}},
+  jeon:{n:'해물파전',s:'파전',p:3000,y:3,b:'grill',S:{e:['반죽 붓기','pour'],p:['파와 해물','leek'],a:3,m:['꾹 누르기','press',2],f:['뒤집기','turn'],c:2.5}},
+  ramen:{n:'라면',s:'라면',p:3200,y:1,b:'grill',S:{e:['물 붓기','pour'],p:['면 넣기','rice'],a:3,m:['젓기','stir',2],f:['달걀 넣기','plop']}},
+  sundae:{n:'순대',s:'순대',p:2800,y:4,b:'steam',S:{e:['순대 찌기','put'],a:4,f:['썰기','press']}},
+  towel:{n:'새 수건',s:'수건',p:2600,y:3,b:'wash',S:{e:['빨래 넣기','put'],a:3.5,m:['수건 접기','press',3]}},
+  room:{n:'방 열쇠',s:'방',p:22000,y:1,b:'bed',z:14,S:{e:['이불 걷기','turn'],p:['새 시트 깔기','put'],q:['베개 놓기','plop'],m:['바닥 닦기','brush',3],f:['수건 걸기','put']}},
+  suite:{n:'스위트룸 열쇠',s:'스위트',p:30000,y:1,b:'bed',z:16,S:{e:['이불 걷기','turn'],p:['비단 시트 깔기','put'],q:['베개 네 개','plop'],m:['바닥 닦기','brush',3],f:['꽃 장식','leek']}},
+};
+// 가게: open 여는 값, pm 음식값 배수, menu 전부, st 처음 메뉴, cn 담는 것, tg 목표 배수, kind 그 가게만의 규칙
+export const SHOPDEF={
+  truck:{name:'푸드트럭',ic:'hotdog',open:50000,pm:1,tg:3.5,cn:'봉투',kind:'truck',menu:['hotdog','fries','tornado','shrimp'],st:['hotdog','fries'],d:'날마다 장소 고르기',sg:['푸드트럭','오늘은 어디로 갈까','따끈따끈']},
+  tang:{name:'탕후루',ic:'tang',open:150000,pm:1.25,tg:4.3,cn:'봉투',menu:['tang','tang_grape','softcone','bingsu'],st:['tang','tang_grape'],d:'시럽 묻혀 굳히기',sg:['탕후루','바삭 달콤','새콤 과일']},
+  cafe:{name:'카페',ic:'cafe',open:250000,pm:1.5,tg:4,cn:'쟁반',menu:['americano','cafe','strawlatte','bubbletea','waffle','croissant','donut'],st:['americano','waffle'],d:'음료와 디저트',sg:['골목 카페','오늘도 한 잔','갓 구운 와플']},
+  burger:{name:'햄버거',ic:'burger',open:350000,pm:1.8,tg:5,cn:'쟁반',menu:['burger','fries','chicken','cola'],st:['burger','cola'],d:'층층이 쌓기',sg:['버거 하우스','육즙 가득','바로 튀긴 감자']},
+  pizza:{name:'피자',ic:'pizza',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
+  rest:{name:'레스토랑',ic:'steak',open:600000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
+  buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','mandu','jeon','bibimbap','sundae','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
+  motel:{name:'모텔',ic:'room',open:1100000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'방 치우고 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
+  hotel:{name:'호텔',ic:'suite',open:1500000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'스위트룸과 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
+};
+// 푸드트럭 장소: 그곳 손님이 좋아하는 음식은 더 자주 나오고 더 비싸게 팔림
+export const LOCS=[
+  {n:'학교 앞',ic:'tornado',love:'tornado',gap:.92,d:'회오리감자를 좋아함'},
+  {n:'회사 앞',ic:'hotdog',love:'hotdog',gap:1,d:'핫도그를 좋아함'},
+  {n:'강변 공원',ic:'shrimp',love:'shrimp',gap:1,d:'새우튀김을 좋아함'},
+  {n:'축제 마당',ic:'fries',love:'fries',gap:.75,fest:1,d:'감자튀김, 손님이 많음'}];
+export const LOVE=1.3;
+// 레스토랑 테이블 자리(가게 넓이별)
+export const TABLES=[[[2,2],[5,2],[8,2],[3,4],[7,4]],[[2,2],[6,2],[10,2],[4,4],[8,4],[6,6]],[[2,2],[5,2],[9,2],[12,2],[3,4],[7,4],[11,4],[7,7]],[[2,2],[5,2],[8,2],[11,2],[14,2],[4,5],[8,5],[12,5],[6,8],[10,8]]];
+export const price=(shop,x)=>Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;

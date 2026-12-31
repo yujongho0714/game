@@ -3,7 +3,7 @@ import sys,os,math,json,bpy,numpy as np
 from mathutils import Vector,Euler
 KIND={'gloss':None}
 rotm=lambda r:np.array(Euler(r).to_matrix());A={}
-for f in('fd','fd2'):
+for f in('fd','fd2','fd3'):
     b=open(f'dist/a/{f}.bin','rb').read()
     for n,d in json.load(open(f'src/{f}.json')).items():v=d['v'];g=lambda k,t,c:np.frombuffer(b,t,c,d[k]);A[n]=(g('p','<f4',v*3).reshape(-1,3),g('n','i1',v*3).reshape(-1,3)/127.,g('q','u1',v*3).reshape(-1,3)/255.,g('k','u1',v),g('i','<u2',d['c']).reshape(-1,3).astype(int))
 want=[a for a in sys.argv[1:] if not a.endswith('.png')];want=want[0].split(',') if want else None
