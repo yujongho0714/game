@@ -120,3 +120,11 @@
 - 설명: src/tips.js(하는 일, 쓰는 법, 좋은 점) + 영상 v/<이름>.mp4 (tools/film_pv.py)
 - 시험: test/crew.mjs, 화면 tools/shot_crew.py. 확인 못 함: 진짜 폰, 두 폰으로 알바·은행 같이 쓰기, 소리 귀로 듣기, GPT 검수
 - 나중 가게(종호 님 12/31): "나중엔 레스토랑도 차리고 모텔부터 호텔도 만들고싶고" "뷔페도 만들고 싶고 푸드트럭도" "엄청 자유도 높아지고 싶어". 순서는 "순서도 정해보자" → Claude 제안(아직 확정 아님): 붕어빵 완성 → 푸드트럭 → 탕후루·카페 → 햄버거·피자 → 레스토랑 → 뷔페 → 모텔 → 호텔
+
+## v8.1 (2026-12-31) GPT 검수 반영 (채팅 "야식골목 검수")
+- 반영: 빌리고 바로 갚기로 신용이 오르던 허점(직접 재현함) → 3일 넘게 갚아야 1점 · 한도는 최근 5일 평균 매출의 4배까지 · 이자는 갚는 돈의 20%까지(원금이 꼭 줆) · 일당+상환 합쳐 매출 절반까지 · "약 며칠 뒤 완납" 표시 · 떡볶이 4→3컵, 호떡 1,300원 · 황금 굽기 보통 5초, 하드 2.5초 · 일당 안내를 알바 창 위로
+- 안 함: 진행 표시를 틀 위로(종호 님이 틀 가린다고 지적한 것), 세로 화면 축소(내 캐릭터를 따라가는 화면이라 일부러 잘림)
+- 다음(중요): 알바만 있어도 돌아가니 사장이 할 재미 넣기 = 추천 메뉴, 세트 만들기, 단골 특별 주문. 두 가게를 열 때 대출 장부를 하나로 합치기
+- 완성 기준 5개: 돈 복사·소실 0 / 혼자·둘 다 할 일이 있음 / 배치가 여러 가지로 됨 / 20일 해도 살 것이 남음 / 진짜 폰에서 안 잘림
+- 순서: 종호 님이 12/31 16:44 "좋아". 붕어빵 → 푸드트럭 → 탕후루 → 카페 → 햄버거 → 피자 → 레스토랑 → 뷔페 → 모텔 → 호텔(모텔을 증축). GPT 제안 여는 값(시험값): 5만/15만/30만/48만/72만/96만/120만/150만/180만
+- 에셋: OpenAssets(CC0) openvfx.ai/assets/files/<묶음>/<이름>.webp 로 미리보기. 묶음 wave20-3d-kitchen-restaurant-props, wave18-3d-cozy-cafe-bakery-props, wave24-3d-cozy-bakery-patisserie-props, wave22-3d-suburban-house-furniture, wave16-3d-vehicles-cars-trucks, wave16-3d-modern-city-buildings, wave20-3d-medieval-market-stalls, hr3-world-street-food-skewers-icons(붕어빵·계란빵·빙수 그림), wave10-2d-hotel-resort-tycoon-sprites. KayKit Restaurant·City·Furniture Bits(CC0, github KayKit-Game-Assets)가 그림체가 제일 가까움
