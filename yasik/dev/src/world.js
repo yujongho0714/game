@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {bl,VMD,warmFood,coldFood,fryFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
+import {twoFood,staffLook,bl,VMD,warmFood,coldFood,fryFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
 import {W,H,SLOTS,DIR,setSize,DECO,SIGN,DZ0} from './sim.js';
 export const wx=x=>x-W/2,wz=y=>y-H/2;
 const lerpA=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k};
@@ -141,6 +141,11 @@ export class World{
         if(['picker','pourer','filler'].includes(a.t)){if(e.ac!==a.ac){if(e.ac!=null||a.ac===1)e.an=1;e.ac=a.ac}e.an=Math.max(0,(e.an||0)-dt*(a.t==='picker'?1.7:2.2));const q=e.an,ar=e.g.userData.arm;
           if(ar){const D=d=>Math.PI/2-(d||0)*Math.PI/2,to=q>.5?D(a.dr):q>0?D(a.to):D(a.to??a.dr??1);ar.rotation.y=lerpA(ar.rotation.y,to,1-Math.pow(.00004,dt));ar.position.y=.8-Math.abs(Math.sin(q*Math.PI*2))*.1}else if(q>0){const d=DIR[a.dr||0],w=Math.sin(q*Math.PI);e.g.children[0].position.set(d[0]*.14*w,w*.03,d[1]*.14*w)}else e.g.children[0].position.set(0,0,0)}
         if(a.t==='fryer'){const u=e.g.userData,key=(a.c||[]).join()+'/'+(a.w||[]).join();if(u.key!==key){u.key=key;u.food.clear();if(key!=='/')u.food.add(fryFood(a.c||[],a.w))}if(a.w){u.food.position.y=Math.sin(this.tm*17)*.008;if(Math.random()<dt*9)this.puff(e.g.position.x+(Math.random()-.5)*.6,.76,e.g.position.z+(Math.random()-.5)*.4,{op:.34,sz:.16,l:.5,v:.5,c:'#fff0c8'})}else u.food.position.y=0}
+        if(a.t==='tteok'||a.t==='hotteok'){const u=e.g.userData,key=a.st==='e'?'':[a.st,a.st==='d'?a.n:0].join();if(u.key!==key){u.key=key;u.food.clear();if(key)u.food.add(twoFood(a.t,a.st,a.n||0,0))}
+          if(u.pr){const m=a.st==='m',q=u.pq=Math.max(0,(u.pq||0)-dt*1.1);if(u.st==='m'&&a.st==='b')u.pq=1;const i=q>0?Math.min(2,Math.floor((1-q)*3)):1,f=((1-q)*3)%1;q>0?u.pr.position.set([-.27,0,.27][i],.60+Math.abs(Math.cos(f*Math.PI))*.12,[.13,.20,.13][i]):m?u.pr.position.set(0,.80+Math.sin(this.tm*6)*.05,.18):u.pr.position.set(.02,.568,-.22)}
+          if(a.t==='tteok'){u.food.rotation.y=0;const r=u.pq=Math.max(0,(u.pq||0)-dt*1.4);if(u.st==='m'&&a.st==='b')u.pq=1;u.food.position.set(Math.sin(r*13)*.018*r,a.st==='m'?Math.sin(this.tm*19)*.005:0,Math.cos(r*13)*.018*r)}u.st=a.st;
+          if(s.phase==='open'&&a.st!=='e'&&Math.random()<dt*(a.st==='m'?7:3))this.puff(e.g.position.x,.72,e.g.position.z,{op:.32})}
+        if(a.gd&&s.phase==='open'&&(a.st==='done'||a.st==='d')&&Math.random()<dt*6){const p=this.puff(e.g.position.x+(Math.random()-.5)*.6,.72,e.g.position.z+(Math.random()-.5)*.3,{op:.95,sz:.13,l:.8,v:.4,c:'#ffd84a'})}
         if(a.t==='oden'||a.t==='spicy'){e.g.userData.sk.forEach((m,i)=>m.visible=i<a.n);if(Math.random()<dt*2.4)this.puff(e.g.position.x,.85,e.g.position.z,{op:.28})}
         e.pop=Math.max(0,e.pop-dt*4);const q=1+Math.sin(e.pop*Math.PI)*.09;e.g.scale.set(q,2-q,q)}
     }
@@ -150,13 +155,13 @@ export class World{
       this.links.forEach((m,i)=>{const l=L[i];m.visible=!!l;if(l){m.position.set(wx(l[0]),.72+Math.sin(this.tm*5)*.03,wz(l[1]));m.rotation.y=-l[2]*Math.PI/2}})}
     if(mePos){this.fx=wx(mePos.x);this.fz=wz(mePos.y)}
     // 사람
-    if(s&&show){for(const id in s.players){const p=s.players[id];let c=this.people.get(id);if(!c){c={ch:new Chef(p.look),x:p.x,y:p.y,r:0,h:new T.Group,lift:null};c.ch.hold.add(c.h);this.people.set(id,c);this.S.add(c.ch.root)}
+    if(s&&show){const PP={...s.players};for(const q of s.staff||[])if(q.on&&q.x!=null)PP[q.id]={...q,look:staffLook(q.v,q.role)};for(const id in PP){const p=PP[id];let c=this.people.get(id);if(!c){c={ch:new Chef(p.look),x:p.x,y:p.y,r:0,h:new T.Group,lift:null};c.ch.hold.add(c.h);this.people.set(id,c);this.S.add(c.ch.root)}
         const kk=JSON.stringify(p.look);if(c.lk!==kk){c.ch.set(p.look);c.ch.hold.add(c.h);c.lk=kk}
         const P=id===me&&mePos?mePos:p,kq=id===me?1:1-Math.pow(.00002,dt);const ox=c.x,oy=c.y;if(Math.hypot(P.x-c.x,P.y-c.y)>2.5){c.x=P.x;c.y=P.y}c.x+=(P.x-c.x)*kq;c.y+=(P.y-c.y)*kq;c.r=lerpA(c.r,Math.atan2(P.dx,P.dy),1-Math.pow(.00001,dt));
         if(!c.ch.root.children.includes(c.ch.root.userData.ft))this.foot(c.ch.root);c.ch.root.scale.setScalar(this.view==='play'?this.ps:1);c.ch.root.visible=true;c.ch.root.position.set(wx(c.x),.03,wz(c.y));c.ch.root.rotation.y=c.r;const mv=id===me?P.mv:Math.min(1,Math.hypot(c.x-ox,c.y-oy)/Math.max(dt,.001)/2.6);
         c.ch.setShoe(s.up&&s.up.shoes||0);if((s.up&&s.up.shoes||0)>0&&mv>.7&&(P.rn??1)>.6&&(c.tr=(c.tr||0)+dt)>.07){c.tr=0;this.puff(wx(c.x)-P.dx*.25,.12,wz(c.y)-P.dy*.25,{op:.3+.08*s.up.shoes,sz:.26,l:.45,v:.1,c:s.up.shoes>2?'#ffe28a':'#ffffff'})}this.setItem(c.h,p.hold);if(!!p.lift!==!!c.lift){if(c.lift){c.ch.root.remove(c.lift);c.lift=null}if(p.lift){c.lift=stationMesh(p.lift.t);c.lift.scale.setScalar(.72);c.lift.position.set(0,1.12,.12);c.ch.root.add(c.lift)}}
         const win=s.phase==='result'&&s.ok;c.ch.setMood(win||s.loveT>0?'happy':s.phase==='result'&&!s.ok?'sad':'');{const still=mv<.08&&!p.hold&&!p.lift&&!p.busy&&!win;c.idl=still?(c.idl||0)+dt:0;const q=(c.idl-2.4)%7,blow=c.idl>2.4&&q<4.6;c.ch.anim(dt,mv,!!p.hold,p.lift||win?4:p.busy||(blow?q<3.2?5:6:0));c.brt=(c.brt??1.5)-dt*(blow&&q<3.2?3.2:1);if(c.brt<0&&this.view!=='dress'){c.brt=2.3+Math.random()*1.4;this.breath(c.ch.root,blow&&q<3.2?{k:1.25,o:1.15,y:.66}:{})}}}
-      for(const[id,c]of this.people)if(!s.players[id]){this.S.remove(c.ch.root);this.people.delete(id)}
+      for(const[id,c]of this.people)if(!PP[id]){this.S.remove(c.ch.root);this.people.delete(id)}
       // 서빙 로봇
       const bs=this.bots||(this.bots=new Map);for(const k in s.tiles){const a=s.tiles[k];if(a.t!=='robo')continue;const[x,y]=k.split(',').map(Number),b=a.b&&s.phase!=='prep'?a.b:{x:x+.5,y:y+.5,dx:0,dy:1,mv:0};let c=bs.get(k);if(!c){c={g:new T.Group,h:new T.Group,x:b.x,y:b.y,r:0};c.m=bl('robot');c.h.position.set(0,.345,.36);c.g.add(c.m,c.h);this.foot(c.g);this.S.add(c.g);bs.set(k,c)}
         c.on=this.tm;const q=1-Math.pow(.00002,dt);if(Math.hypot(b.x-c.x,b.y-c.y)>2.5){c.x=b.x;c.y=b.y}c.x+=(b.x-c.x)*q;c.y+=(b.y-c.y)*q;c.r=lerpA(c.r,Math.atan2(b.dx,b.dy),1-Math.pow(.0005,dt));const dock=c.x-x>0&&c.x-x<1&&c.y-y>0&&c.y-y<1;c.lift=(c.lift||0)+((dock?.09:0)-(c.lift||0))*Math.min(1,dt*9);
