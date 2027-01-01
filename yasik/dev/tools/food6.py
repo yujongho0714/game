@@ -207,6 +207,6 @@ for k,(A,B_) in dict(fri=(1,1),yang=(2,2),soy=(3,3),half=(1,2)).items():
     def f(m,A=A,B_=B_,k=k):
         s=.80;cbox(m,s);pile(m,.80*s,A,B_,-.050*s,.010*s,0);mu(m,1.12*s,.147*s,.010*s,.085*s)
         if k in('fri','half'):scup(m,1.1*s,.147*s,.010*s,.004*s)
-        can(m,1.05*s,.147*s,.046*s,-.088*s,1.57)
+        pass
     dish('ck_'+k)(f)
 exec(a3[a3.index("F1.clear()"):].replace('fd3','fd5').replace("('kb','bed','cab','chair')","('zz',)"))

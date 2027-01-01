@@ -13,8 +13,10 @@ try:
     g.goto(f'http://localhost:{PT}/');g.wait_for_function('window.__g',polling=200);g.evaluate("()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(window.DRAW||(a!==__g.W.S))return R.__r.call(R,a,b)}}")
     st=lambda m=1,d=.04:g.evaluate('([n,d])=>__step(n,d)',[m,d])
     st(2);g.click('#so');g.wait_for_selector('.shop');g.evaluate(f"document.querySelector('[data-s={k}]').click()");g.wait_for_function(f"__g.st&&__g.st.shop==='{k}'",polling=100);st(1)
-    g.evaluate("()=>{const{S,st:s}=__g;s.mb=0;s.day=5;s.seed=31;s.money=3e5}");st(2)
+    g.evaluate("()=>{const{S,st:s}=__g;s.mb=0;s.day=5;s.seed=31;s.money=9e5;if(s.shop==='chick')S.sideSet(s,'beer',1)}");st(2)
     g.evaluate("for(const i in __g.st.players)__g.S.setReady(__g.st,i)");st(3);g.evaluate("__g.st.fx=[];__g.st.funT=1e9;__g.st.callT=1e9")
-    g.evaluate("""([m,q,rp,hg])=>{const s=__g.st,T=s.tiles,k=Object.keys(T).find(k=>T[k].t===m),W=__g.S.W,H=__g.S.H;s.players.h.lk=k;const a=T[k];a.st=q;a.rp=+rp;a.p=0;const at=hg[0]==='@'?Object.keys(T).find(k=>T[k].t==='ig_'+hg.slice(1)):k,[x,y]=at.split(',').map(Number);if(hg&&hg[0]!=='@')s.players.h.hold={k:'ing',g:hg};const dx=x===0?1:x===W-1?-1:0,dy=y===0?1:y===H-1?-1:0;__g.pos.x=x+.5+dx*.85;__g.pos.y=y+.5+dy*.85;__g.pos.dx=-dx;__g.pos.dy=-dy}""",[m,q,rp,hg]);st(14)
+    g.evaluate("""([m,q,rp,hg])=>{const s=__g.st,T=s.tiles,k=Object.keys(T).find(k=>T[k].t===m),W=__g.S.W,H=__g.S.H;s.players.h.lk=k;const a=T[k];a.st=q;a.rp=+rp;a.p=0;const at=hg[0]==='@'?Object.keys(T).find(k=>T[k].t==='ig_'+hg.slice(1)):k,[x,y]=at.split(',').map(Number);if(hg&&hg[0]!=="@"&&hg!=="*")s.players.h.hold={k:'ing',g:hg};const dx=x===0?1:x===W-1?-1:0,dy=y===0?1:y===H-1?-1:0;__g.pos.x=x+.5+dx*.85;__g.pos.y=y+.5+dy*.85;__g.pos.dx=-dx;__g.pos.dy=-dy}""",[m,q,rp,hg]);st(14)
+    if hg=='*':
+      g.evaluate("()=>{const s=__g.st,S=__g.S,T=s.tiles,k=Object.keys(T).find(k=>T[k].t==='ig_cold'),[x,y]=k.split(',').map(Number);s.players.h.hold=null;__g.pos.x=x===0?1.45:S.W-1.45;__g.pos.y=y+.5;__g.pos.dx=x===0?-1:1;__g.pos.dy=0;S.grab(s,'h',k)}");st(4)
     g.evaluate('window.DRAW=1');st(1);g.wait_for_timeout(250);f=f'/tmp/{pre}_{k}_{m}_{q}{rp}.png';g.screenshot(path=f);print(f,flush=True);c.close()
 finally:s.kill()

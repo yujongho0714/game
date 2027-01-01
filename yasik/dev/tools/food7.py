@@ -155,4 +155,61 @@ def _(m):
         for i in range(6):t=-.5+i/5;lump(m,(x+t*.28,.185-.10*t*t,z),(.026,.050,.030),('#fffdf6','#efe2c8'),rot=(.3,0,0),sub=2,amp=.03)
 @dish('ig_cream')
 def _(m):bottle(m,0,0,'#fff3df')
+ST_=None
+def can2(m,x,y,z,c,c2,s=1,h=.20,r=.062):
+    m.lathe(c,[(r*.84*s,0),(r*s,.014*s),(r*s,(h-.02)*s),(r*.84*s,h*s)],x,y,z,'gloss',22);m.lathe(c2,[(r*1.012*s,h*.34*s),(r*1.012*s,h*.62*s)],x,y,z,'clay',22);m.lathe('#d3d9e0',[(r*.84*s,h*s),(r*.80*s,(h+.006)*s),(r*.74*s,(h-.006)*s),(0,(h-.006)*s)],x,y,z,'metal',22);m.lathe('#d3d9e0',[(0,0),(r*.84*s,0)],x,y,z,'metal',22)
+def pet(m,x,z,liq,cap,lab,s=1,y=0):
+    m.lathe(liq,[(0,0),(.085*s,0),(.100*s,.02*s),(.094*s,.10*s),(.102*s,.17*s),(.102*s,.30*s),(.085*s,.37*s),(.036*s,.45*s),(.034*s,.475*s)],x,y,z,'gloss',26);m.lathe(lab,[(.1045*s,.175*s),(.1045*s,.295*s)],x,y,z,'clay',26);m.lathe(cap,[(.042*s,.465*s),(.042*s,.515*s),(0,.52*s)],x,y,z,'clay',18)
+COL,CID=('#4a1c10','#e23a2a','#f4c14a'),('#4fbf6a','#f4f8f2','#ffffff')
+@dish('dk_cola')
+def _(m):pet(m,-.06,0,*COL,1.05);can2(m,.14,0,.06,'#4a1c10','#f4c14a',1.25)
+@dish('dk_cider')
+def _(m):pet(m,-.06,0,*CID,1.05);can2(m,.14,0,.06,'#43b463','#ffffff',1.25)
+@dish('ig_mu')
+def _(m):
+    bowl(m,'#f6fbfb',.33,.20);g=random.Random(2);lump(m,(0,.13,0),(.27,.07,.27),('#eef6f2','#dcebe4'),sub=3)
+    for i in range(22):a=i*2.4;q=.24*math.sqrt(i/22);m.box(('#ffffff','#f3f9f0','#eaf5ee')[i%3],.10,.10,.10,math.cos(a)*q,.21+.045*(i%3)-q*.25,math.sin(a)*q,'gloss',.014,ry=i*1.3,rx=g.uniform(-.6,.6))
+@dish('ig_sc')
+def _(m):
+    for x,z,c in((-.17,-.06,'#c8261a'),(.17,-.04,'#c8261a'),(0,.16,'#ffc21e')):scup(m,4.4,x,0,z,c)
+def mug(m,x,z,f,fo,s=1,y=0):
+    m.lathe('#e6f0f4',[(0,0),(.092*s,0),(.100*s,.012*s),(.100*s,.035*s)],x,y,z,'gloss',26)
+    if f>0:m.lathe('#f6b21e',[(.096*s,.035*s),(.100*s,(.035+.20*f)*s),(0,(.035+.20*f)*s)],x,y,z,'gloss',26)
+    if f<1:m.lathe('#dfeaf0',[(.100*s,(.035+.20*f)*s),(.103*s,.27*s),(.096*s,.27*s),(.094*s,(.04+.20*f)*s)],x,y,z,'gloss',26)
+    if fo>0:
+        b0=.225 if f>.95 else .03+.20*f;t=b0+.01+.05*fo;m.lathe('#fffaf0',[((.101 if f>.95 else .092)*s,b0*s),((.106 if f>.95 else .092)*s,t*s),(.07*s,(t+.03*fo)*s),(0,(t+.04*fo)*s)],x,y,z,'clay',26)
+        for i in range(8):a=i*PI/4;lump(m,(x+math.cos(a)*.075*s,y+(t+.008)*s,z+math.sin(a)*.075*s),((.036 if f>.95 else .018)*s,.020*s,(.036 if f>.95 else .018)*s),('#fffdf6','#f4ead6'),sub=2,amp=.05)
+    m.tube('#e6f0f4',[(x+.095*s,y+.22*s,z),(x+.165*s,y+.20*s,z),(x+.170*s,y+.10*s,z),(x+.098*s,y+.065*s,z)],.016*s,'gloss',8)
+@dish('beer')
+def _(m):mug(m,-.12,-.02,1,1,1.25);mug(m,.14,.05,1,1,1.25)
+for i,(f,fo) in enumerate(((0,0),(.35,.15),(.7,.25),(.98,.35),(1,.7),(1,1.1))):dish('br_%d'%i)(lambda m,f=f,fo=fo:mug(m,0,0,f,fo,1.05))
+exec(a3[a3.index('def cab(m'):a3.index('@dish',a3.index('def cab(m'))]) if 0 else None
+@dish('kb_beer')
+def _(m):
+    m.box('#5a3a26',.98,.46,.94,0,.23,0,'clay',.012).box('#3f2818',.98,.05,.90,0,.025,.01,'clay',.006).box('#e9dcc4',1,.045,1,0,.482,0,'clay',.010)
+    m.box('#aab2bd',.78,.035,.42,0,.515,.16,'metal',.010).box('#3a4049',.70,.006,.34,0,.536,.16,'iron',.002)
+    for i in range(7):m.box('#8f98a4',.70,.008,.012,0,.541,.02+.046*i,'metal',.002)
+    for x in(-.28,.28):m.lathe('#d9a63a',[(0,0),(.060,0),(.060,.02),(.040,.04),(.040,.40),(.055,.42)],x,.505,-.27,'metal',20)
+    m.tube('#d9a63a',[(-.34,.95,-.27),(.34,.95,-.27)],.062,'metal',18)
+    for x in(-.20,.20):
+        m.tube('#c9ced6',[(x,.95,-.24),(x,.95,-.10),(x,.90,-.06),(x,.86,-.05)],.022,'metal',12);m.lathe('#2b2f38',[(0,0),(.020,0),(.034,.14),(.030,.20),(0,.215)],x,.985,-.13,'gloss',16);m.lathe('#f4c14a',[(.0345,.07),(.0345,.13)],x,.985,-.13,'clay',16)
+    m.lathe('#f6b21e',[(0,0),(.10,0),(.10,.02),(0,.02)],0,.95,-.215,'gloss',26,rx=1.5708)
+@dish('ig_cold')
+def _(m):
+    W,H_,Dp='#d63a2a','#f4f8fb','#c3ccd6'
+    m.box(W,.94,1.62,.10,0,.81,-.40,'clay',.02);
+    for a in(-1,1):m.box(W,.07,1.62,.84,a*.435,.81,0,'clay',.02)
+    m.box(W,.94,.20,.86,0,.10,0,'clay',.02).box(W,.94,.24,.86,0,1.56,0,'clay',.03).box('#fff6e2',.66,.12,.02,0,1.56,.435,'clay',.006).box(H_,.80,1.26,.02,0,.82,-.34,'clay',.004)
+    for i in range(3):m.box('#eef4f8',.80,.022,.66,0,.24+.40*i,.0,'gloss',.006)
+    for k,(y,f) in enumerate(((.255,0),(.655,1),(1.055,2))):
+        if f==1:
+            for i in range(4):can2(m,-.30+.20*i,y,.18,'#4a1c10' if i<2 else '#43b463','#f4c14a' if i<2 else '#ffffff',1.32,.19);can2(m,-.30+.20*i,y,-.04,'#4a1c10' if i<2 else '#43b463','#f4c14a' if i<2 else '#ffffff',1.32,.19)
+        if f==0:
+            for i in range(4):pet(m,-.30+.20*i,.14,*(COL if i<2 else CID),.64,y)
+        if f==2:
+            for i in range(3):
+                x=-.27+.27*i
+                if i<2:m.lathe('#f6fbfb',[(0,0),(.085,0),(.115,.09),(.12,.10),(.10,.10),(0,.085)],x,y,.14,'gloss',22);[m.box('#ffffff',.05,.05,.05,x+math.cos(j*2.4)*.055,y+.12,.14+math.sin(j*2.4)*.055,'gloss',.006,ry=j) for j in range(6)]
+                else:scup(m,3.0,x,y,.14)
+    m.tube('#dfe6ec',[(.36,.55,.47),(.36,1.12,.47)],.020,'metal',10)
 exec(a3[a3.index("F1.clear()"):].replace('fd3','fd6').replace("('kb','bed','cab','chair')","('zz',)"))
