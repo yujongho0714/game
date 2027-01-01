@@ -17,6 +17,6 @@ try:
     g.evaluate("for(const i in __g.st.players)__g.S.setReady(__g.st,i)");st(3);g.evaluate("__g.st.fx=[];__g.st.funT=1e9;__g.st.callT=1e9")
     g.evaluate("""([m,q,rp,hg])=>{const s=__g.st,T=s.tiles,k=Object.keys(T).find(k=>T[k].t===m),W=__g.S.W,H=__g.S.H;s.players.h.lk=k;const a=T[k];a.st=q;a.rp=+rp;a.p=0;const at=hg[0]==='@'?Object.keys(T).find(k=>T[k].t==='ig_'+hg.slice(1)):k,[x,y]=at.split(',').map(Number);if(hg&&hg[0]!=="@"&&hg!=="*")s.players.h.hold={k:'ing',g:hg};const dx=x===0?1:x===W-1?-1:0,dy=y===0?1:y===H-1?-1:0;__g.pos.x=x+.5+dx*.85;__g.pos.y=y+.5+dy*.85;__g.pos.dx=-dx;__g.pos.dy=-dy}""",[m,q,rp,hg]);st(14)
     if hg=='*':
-      g.evaluate("()=>{const s=__g.st,S=__g.S,T=s.tiles,k=Object.keys(T).find(k=>T[k].t==='ig_cold'),[x,y]=k.split(',').map(Number);s.players.h.hold=null;__g.pos.x=x===0?1.45:S.W-1.45;__g.pos.y=y+.5;__g.pos.dx=x===0?-1:1;__g.pos.dy=0;S.grab(s,'h',k)}");st(4)
+      g.evaluate("()=>{const s=__g.st,S=__g.S,T=s.tiles,k=Object.keys(T).find(k=>T[k].t==='ig_cold'),[x,y]=k.split(',').map(Number);s.players.h.hold=null;__g.pos.x=x===0?1.45:S.W-1.45;__g.pos.y=y+.5;__g.pos.dx=x===0?-1:1;__g.pos.dy=0;S.grab(s,'h',k)}");st(24);KB=len(sys.argv)>4 and (g.keyboard.press('ArrowDown'),st(3),g.keyboard.press('ArrowDown'),st(12))
     g.evaluate('window.DRAW=1');st(1);g.wait_for_timeout(250);f=f'/tmp/{pre}_{k}_{m}_{q}{rp}.png';g.screenshot(path=f);print(f,flush=True);c.close()
 finally:s.kill()

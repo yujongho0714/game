@@ -1,3 +1,4 @@
+import {Fridge} from './fridge.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {binMesh,binAt,binFor,hasCook,cookSync,cookAnim,onTable,onBoard,igMesh,igHold} from './cook.js';
@@ -332,7 +333,10 @@ export class World{
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
     const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(this.view==='play'?.03:.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
-    if(!this.skip&&!this.vault){this.R.render(this.S,this.C);if(this.zm)this.zoom(this.zm);if(this.zm2)this.zoom(this.zm2)}}
+    if(!this.skip&&!this.vault){this.R.render(this.S,this.C);if(this.zm)this.zoom(this.zm);if(this.zm2)this.zoom(this.zm2);this.frDraw(dt)}}
+  // 냉장고 안(1P·2P 따로)
+  frOf(i){const A=this.frA||(this.frA=[]);return A[i]||(A[i]=new Fridge(this.S.environment))}
+  frDraw(dt){const L=this.fr||[];if(!L[0]&&!L[1])return;const R=this.R,au=R.shadowMap.autoUpdate,ex=R.toneMappingExposure;R.shadowMap.autoUpdate=false;R.toneMappingExposure=1;L.forEach((o,i)=>{if(o)this.frOf(i).draw(R,o.r,this.h,o,dt)});R.setViewport(0,0,this.w,this.h);R.shadowMap.autoUpdate=au;R.toneMappingExposure=ex}
   // 만드는 기구만 크게 한 번 더 그림(k: 칸, r: 창 자리)
   zoom({k,r,b}){const[x,y]=k.split(',').map(Number),R=this.R,X=wx(x+.5),Z=wz(y+.5),C=this.zC||(this.zC=new T.PerspectiveCamera(27,1,.1,40));C.aspect=r.width/r.height;C.updateProjectionMatrix();if(b==='beer'){C.position.set(X,1.62,Z+1.95);C.lookAt(X,.74,Z+.02)}else{C.position.set(X,2.62,Z+1.12);C.lookAt(X,.62,Z+.05)}
     const hid=[];for(const c of this.people.values()){const q=c.ch.root;if(q.visible&&q.position.z>Z){q.visible=false;hid.push(q)}}const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const vy=this.h-r.bottom;R.setScissorTest(true);R.setScissor(r.left,vy,r.width,r.height);R.setViewport(r.left,vy,r.width,r.height);R.render(this.S,C);R.setScissorTest(false);R.setViewport(0,0,this.w,this.h);R.shadowMap.autoUpdate=au;hid.forEach(o=>o.visible=true)}
