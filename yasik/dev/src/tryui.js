@@ -1,0 +1,21 @@
+// 손맛 연습장 화면: 위에 놀이 고르기, 가운데 지금 할 일, 오른쪽 큰 단추
+import {FEEL} from './feel.js';
+export function makeTry(c){const{W,AU,el,on,ui,pads,LS}=c;let T=null,cur=0,G=[],box=null,two=0,prv=[0,0],kd=[0,0],pd=[0,0],was='',combo=0,tested=0;
+  const SN={chop:e=>AU.p('c_chop',1,e.r),put:e=>AU.k('put',.8,e.r),lift:()=>AU.p('sheet',.5,.85),flap:e=>{AU.p('sheet',1.1*(e.v||1),e.r);AU.p('sheet',.7,e.r*.8,.12)},puff:()=>{AU.p('sheet',1,.7);AU.p('el_pop',.5,.7)},scrape:()=>AU.p('scrape',.45,1.2),toss:e=>AU.p('toss',1,e.r),land:e=>{AU.p('tss',.9,e.r);AU.p('flame',.8,1.05);AU.p('sizzle_1',.6,1.1,.04)},plop:()=>AU.k('drop',.8,1.1),win:e=>{AU.p('ding',.9);if(e.gold){AU.p('el_spark1',.7,1);AU.p('el_spark1',.5,1.26,.12);AU.p('el_win3',.5,1,.1)}else AU.p('el_pop',.6)}};
+  const say=(t,g,big)=>{box.querySelectorAll('.tfl').forEach(q=>q.remove());const n=el(`<div class="tfl ${g?'g':''} ${big?'b':''}">${t}</div>`);n.style.left=44+Math.random()*12+'%';box.append(n);setTimeout(()=>n.remove(),1100)};
+  const game=()=>G[cur]||(G[cur]=new FEEL[cur][0](W.S.environment,c.look(0),c.look(1)));
+  function press(i){AU.init();if(!T)return;if(T.st.p==='done'){if(T.rdy&&!i){T.start();AU.p('ui',.6)}return}if(i&&!(cur===1&&two))return;T.down(i)}
+  const rel=i=>T&&T.up(i);
+  function go(i){if(T)T.start();cur=i;T=game();if(i===1)T.two=two;T.start();T.cs=0;draw()}
+  function draw(){const pn=pads.has&&pads.has(0);box.innerHTML=`<div class="ttop"><button class="btn w s" id="tb">나가기</button>${FEEL.map((f,i)=>`<button class="tt ${i===cur?'on':''}" data-i="${i}"><small>${f[2]}</small>${f[1]}</button>`).join('')}</div><div class="tsay"><b></b></div><div class="tkey"><span>폰 <i>큰 단추</i></span><span>듀얼센스 <i class="x">${pads.glyph?pads.glyph(0,'grab'):'X'}</i></span><span>키보드 <i>스페이스</i></span></div>${cur===1?`<button class="btn ${two?'y':'w'} s tw" id="tw">${two?'혼자 하기':'둘이 하기'}</button>`:''}<button class="big grab tg p0"><span></span></button>${cur===1&&two?'<button class="big grab tg p1"><span></span><em>2P</em></button><em class="t1p">1P</em>':''}`;was='';
+    on(box,'#tb',()=>{AU.p('ui',.6);leave()});on(box,'[data-i]',b=>{AU.init();AU.p('ui',.6);go(+b.dataset.i)});on(box,'#tw',()=>{AU.p('ui',.6);two=two?0:1;go(1)});
+    box.querySelectorAll('.tg').forEach((b,i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('dn');press(i);navigator.vibrate&&navigator.vibrate(8)});for(const v of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(v,()=>{if(b.classList.contains('dn')){b.classList.remove('dn');rel(i)}})})}
+  const key=(e,d)=>{if(!o.on)return;const i={Space:0,KeyJ:0,Enter:1,KeyL:1}[e.code];if(i==null){if(d&&e.code==='Escape')leave();return}e.preventDefault();e.stopImmediatePropagation();if(d&&!kd[i]){kd[i]=1;press(i)}else if(!d&&kd[i]){kd[i]=0;rel(i)}};
+  addEventListener('keydown',e=>key(e,1),true);addEventListener('keyup',e=>key(e,0),true);
+  function leave(){o.on=0;box&&box.remove();box=null;T=null;c.back()}
+  const o={on:0,get T(){return T},open(i=0){o.on=1;box=el('<div class="tryb"></div>');ui(box);go(i);AU.bgm('a')},press,rel,go,two(v){two=v;go(1)},
+    tick(dt){if(!T)return;for(const i of[0,1]){const p=pads.P[i],g=pads.has(i)&&p.b&&p.b[pads.map[i].grab]?1:0;if(g&&!pd[i])press(i);if(!g&&pd[i])rel(i);pd[i]=g}
+      const R=W.R,w=W.w,h=W.h;T.tick(dt,w/h);for(const e of T.ev){if(e.k==='say')say(e.t,e.g);else{SN[e.k]&&SN[e.k](e)}}T.ev.length=0;
+      const s=T.st,k=s.p+s.say+s.btn+(s.p==='done'&&T.rdy?1:0);if(k!==was){was=k;const b=box.querySelector('.tsay');b.className='tsay '+s.p;b.firstChild.textContent=s.say;box.querySelectorAll('.tg').forEach((q,i)=>{q.classList.toggle('go',s.p==='press'||s.p==='hold'&&!T.dn[0]&&T.ph!=='push');q.classList.toggle('rel',s.p==='rel');q.classList.toggle('dim',s.p==='wait');q.firstChild.textContent=s.p==='done'?'다시':s.btn||'';q.hidden=s.p==='done'&&(!T.rdy||i>0)});const l=box.querySelector('.t1p');if(l)l.hidden=s.p==='done'}
+      const ex=R.toneMappingExposure,sc=R.shadowMap.autoUpdate;R.toneMappingExposure=1;R.shadowMap.autoUpdate=true;R.setScissorTest(false);R.setViewport(0,0,w,h);R.render(T.S,T.C);R.toneMappingExposure=ex;R.shadowMap.autoUpdate=sc}};
+  return o}

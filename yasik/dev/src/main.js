@@ -1,3 +1,4 @@
+import {makeTry} from './tryui.js';
 import * as S from './sim.js';
 import {World,wx,wz} from './world.js';
 import * as M from './models.js';
@@ -46,6 +47,8 @@ const ui=n=>{const u=$('#ui');u.replaceChildren(...(n?[].concat(n):[]));return u
 const on=(r,q,f)=>r.querySelectorAll(q).forEach(b=>b.addEventListener('click',e=>{click();f(b,e)}));
 const ic=(k,c='')=>`<span class="ic ${c}"><img alt="" src="${IC[k]||''}">${k==='fish:bean'?'<u>팥</u>':k==='fish:custard'?'<u class="c">슈</u>':k==='fish:sweet'?'<u class="s">고</u>':k==='fish:pz'?'<u class="z">피</u>':''}</span>`;
 // ── 제목
+// ── 손맛 연습장
+let TY=null;const tryOpen=async(i=0)=>{click();try{await more()}catch(e){return toast('인터넷이 끊겨 연습장을 못 열었어요')}TY=TY||makeTry({W,AU,el,on,ui,pads,LS,look:i=>i?lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1):me.look||M.defLook(0),back:()=>title()});mode='try';TY.open(i)};
 // ── 홈 화면에 설치, 전체 화면
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),appOn=()=>matchMedia('(display-mode: fullscreen)').matches&&!fsOn()||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let insE=null;
 const fsGo=v=>{const d=document,r=d.documentElement,f=v?(r.requestFullscreen||r.webkitRequestFullscreen):(d.exitFullscreen||d.webkitExitFullscreen);if(!f)return toast('이 기기는 홈 화면에 설치하면 전체 화면이 돼요');try{const p=f.call(v?r:d,v?{navigationUI:'hide'}:undefined);p&&p.catch&&p.catch(()=>{})}catch(e){}};
@@ -59,7 +62,7 @@ function title(){mode='title';stopGame();W.setView('title');AU.bgm('a');
   const nm=me.name||'사장님';demo();
   const t=el(`<div class="title"><div class="logo"><b>야식골목</b><span>둘이서 여는 우리 가게</span></div><div class="m">
    ${me.code?`<button class="btn" id="co">우리 가게 들어가기 (${esc(me.code)})</button><div class="rw"><button class="btn w" id="jn">다른 번호</button><button class="btn w" id="so">혼자 하기</button></div>`:`<button class="btn" id="mk">둘이 하기</button><div class="rw"><button class="btn w" id="jn">번호로 들어가기</button><button class="btn w" id="so">혼자 하기</button></div>`}
-   <div class="rw"><button class="btn y" id="dr">캐릭터 꾸미기</button><button class="btn w" id="gp">1P 2P 패드 등록</button></div>${appOn()?'':`<div class="rw"><button class="btn w" id="ins">홈 화면에 설치</button><button class="btn w" id="fsb">${fsOn()?'전체 화면 끄기':'전체 화면'}</button></div>`}</div></div>`);ui(t);if(!appOn()){on(t,'#ins',install);on(t,'#fsb',()=>{click();const v=!fsOn();window.__fsT=1;LS.s('fs',v?1:0);fsGo(v)})}on(t,'#gp',padUI);
+   <button class="btn y" id="ty">손맛 연습 <small>새로 나옴</small></button><div class="rw"><button class="btn y" id="dr">캐릭터 꾸미기</button><button class="btn w" id="gp">1P 2P 패드 등록</button></div>${appOn()?'':`<div class="rw"><button class="btn w" id="ins">홈 화면에 설치</button><button class="btn w" id="fsb">${fsOn()?'전체 화면 끄기':'전체 화면'}</button></div>`}</div></div>`);ui(t);if(!appOn()){on(t,'#ins',install);on(t,'#fsb',()=>{click();const v=!fsOn();window.__fsT=1;LS.s('fs',v?1:0);fsGo(v)})}on(t,'#ty',()=>tryOpen());on(t,'#gp',padUI);
   on(t,'#mk',makeRoom);on(t,'#co',()=>enter(me.code));on(t,'#jn',joinPad);on(t,'#so',()=>solo());on(t,'#dr',()=>dress(title))}
 function demo(){ // 제목 뒤에 서 있는 두 사람
   const s=S.newGame('bung',null);S.addPlayer(s,'h',me.look||M.defLook(0),'');S.addPlayer(s,'g',lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1),'');s.players.h.x=S.W/2-.5;s.players.h.y=1.45;s.players.g.x=S.W/2+.55;s.players.g.y=1.45;for(const p of Object.values(s.players))p.dy=-1;
@@ -403,7 +406,7 @@ let phX=null;function padHint(s,seen){phX=null;if(!pads.active())return;for(cons
 // ── 한 프레임
 let bmpT=0;const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let savT=0,last=0,acc=0,inT=0,inStr='';
-function frame(t){requestAnimationFrame(frame);const rd=(t-last)/1000||.016,dt=Math.min(.1,rd);last=t;W.perf(rd);padStep(dt);const n=op.on&&id==='h'&&st&&st.phase==='open'?op.x:1;for(let i=1;i<n;i++){W.skip=1;tick(dt)}W.skip=0;tick(dt)}
+function frame(t){requestAnimationFrame(frame);const rd=(t-last)/1000||.016,dt=Math.min(.1,rd);last=t;W.perf(rd);padStep(dt);if(TY&&TY.on)return TY.tick(dt);const n=op.on&&id==='h'&&st&&st.phase==='open'?op.x:1;for(let i=1;i<n;i++){W.skip=1;tick(dt)}W.skip=0;tick(dt)}
 let opK='';function tick(dt){const s=st,playing=mode==='play'&&s&&!s.demo;{const k=op.on+mode+(s?s.demo||0:'x')+id;if(k!==opK){opK=k;opDraw()}}let tk=null,g=null;
   if(playing&&pos){const move=(s.phase==='open'||s.phase==='prep')&&!['out','help','safe'].includes(menuKey)&&!s.players[id]?.pc;const jm=joy.mv>=9||joy.id==null;const gp=pads.has(0)&&!pads.P[0].md?pads.P[0]:{x:0,y:0};let mx=gp.x+(jm?joy.x:0)+(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),my=gp.y+joy.y+(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
     if(l>.15)auto=null;
@@ -438,6 +441,6 @@ let opK='';function tick(dt){const s=st,playing=mode==='play'&&s&&!s.demo;{const
   W=new World($('#cv'));W.redrawSign();W.resize();addEventListener('resize',()=>W.resize());
   for(const k of['fish:bean','fish:custard','fish:sweet','fish:pz','sweet','pz','bonus','crisp','cat','radio','snow','d_pot','oden','spicy','hb:chili','hb:cheese','hb:sotteok','tteok','hotteok','st_tteok','st_hotteok','st_fryer','bank','bag','batter','bean','custard','mold','counter','coin','heart','shoe','fire','pan','jar','stool','warmer','flipper','picker','belt','pourer','filler','packer','size1','size2','size3','freezer','robo','pc','bike'])IC[k]=W.icon(M.iconModel(k),k==='mold'?100:84,k.startsWith('fish')?{dir:[.1,1.6,1]}:{});IC.safe=W.icon(M.iconModel('safe'),100,{dir:[-.35,.35,1]});IC.fish=IC['fish:bean'];IC.alba=W.icon(M.iconModel('alba'),84,{from:[.6,1.25,2.7],at:[0,.8,0]});IC.tang=W.icon(M.iconModel('tang'));IC.cafe=W.icon(M.iconModel('cafe'));IC.burger=W.icon(M.iconModel('burger'));IC.pizza=W.icon(M.iconModel('pizza'));IC.me=meIcon();
   $('#bLove').innerHTML=`<img alt="하트 보내기" src="${IC.heart}">`;$('#bSnd').textContent='설정';
-  if(URLC&&/^\d{4}$/.test(URLC)){me.code=URLC;LS.s('code',URLC)}title();requestAnimationFrame(frame);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__yasikLeave=async()=>{const n=net;stopGame();net=null;if(n)await n.leave()};window.__g={safe,Net,get st(){return st},get pos(){return pos},S,W,M,tick,run,me,get net(){return net},get mode(){return mode}}}
+  if(URLC&&/^\d{4}$/.test(URLC)){me.code=URLC;LS.s('code',URLC)}title();if(new URLSearchParams(location.search).has('try'))tryOpen();requestAnimationFrame(frame);$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);window.__yasikLeave=async()=>{const n=net;stopGame();net=null;if(n)await n.leave()};window.__g={get TY(){return TY},tryOpen,safe,Net,get st(){return st},get pos(){return pos},S,W,M,tick,run,me,get net(){return net},get mode(){return mode}}}
   catch(e){console.error(e);$('#load p').textContent='화면을 여는 데 실패했어요. 새로고침해 주세요'}})();
 addEventListener('pagehide',()=>{if(id==='h')persist()});document.addEventListener('contextmenu',e=>e.preventDefault());

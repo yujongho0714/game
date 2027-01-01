@@ -143,6 +143,7 @@ export const CUT={burger:{q:{3:'tomato',5:'onion'}},pizza:{q:{3:'pepper'}},jeon:
 export function closeOf(a){if(!a)return null;const r=a.rp||0,c=CUT[a.t]&&CUT[a.t][a.st]&&CUT[a.t][a.st][r];if(c)return{z:'chop',v:c,id:a.t+a.st+r,cut:0};
   if(a.t==='beer'){const i='epf'.indexOf(a.st);if(i<0)return null;return{z:'beer',id:'b',g:i?2:r,n:i>1?3:i?r:0,f:i>1?r:0}}
   if(a.t==='pizza'&&'raf'.includes(a.st))return{z:'oven',id:'o',s:a.st==='r'?0:a.st==='a'||!r?1:2,h:a.st==='r'?0:a.st==='a'?Math.min(1,a.p||0):1,c:0};return null}
+export {M,Ph,at,box,cv,woodT,lights,shade,FACE,rn,cl,sm,lp,V2,mix};
 const KL={chop:Chop,beer:Beer,oven:Oven};
 export class Close{constructor(env){this.env=env;this.K={};this.cur=null}
   // 보여줄 장면을 정함. 마지막 동작은 끝까지 보여 준 뒤 넘어감
