@@ -1,2 +1,5 @@
 import * as S from '../src/sim.js';const s=S.newGame('cafe');S.addPlayer(s,'h',{},'a');s.phase='open';const p=s.players.h;const go=(x,y,ux,uy,n)=>{Object.assign(p,{x,y,rn:1,dsh:0});for(let i=0;i<n;i++)S.move(s,p,ux,uy,1/60,'h');return[+(p.x-x).toFixed(2),+(p.y-y).toFixed(2)]};
 const H=S.H;console.log('빈 곳 1/2초',go(3,H/2,1,0,30),'조리대에 비스듬히',go(3.5,H-1.4,.707,.707,30),'거의 정면',go(3.3,H-1.5,.2,.98,30),'x끝',p.x.toFixed(2));
+const D=Object.entries(s.tiles).filter(([k,a])=>S.MENU[a.t]).map(([k])=>k.split(',').map(Number));const[gx,gy]=D[0];
+console.log('기구 옆 비스듬히',go(gx-.3,gy-.4,.707,.707,15),'빈 조리대 옆',(()=>{const k=Object.keys(s.tiles).find(k=>{const[x,y]=k.split(',').map(Number);return y===gy&&s.tiles[k].t==='counter'&&(s.tiles[(x+1)+','+y]||{}).t==='counter'&&x>1});const[x]=k.split(',').map(Number);return go(x+.1,gy-.4,.707,.707,15)})());
+Object.assign(p,{x:gx+.2,y:gy-.4});S.move(s,p,.7,.7,1/60,'h');for(let i=0;i<20;i++)S.move(s,p,0,0,1/60,'h');console.log('손 떼면 가운데',p.x.toFixed(2),'기구 가운데',gx+.5,'앞 기구',S.aim(s,p,false,'h')===gx+','+gy);

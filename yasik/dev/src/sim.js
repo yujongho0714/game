@@ -277,17 +277,22 @@ export function solid(s,x,y){return x<0||y<0||x>=W||y>=H||!!s.tiles[key(x,y)]}
 const BR=.5;
 export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.players[k]!==p)o.push(s.players[k]);for(const k in s.tiles){const b=s.tiles[k].b;if(b&&b!==p&&!s.tiles[Math.floor(b.x)+','+Math.floor(b.y)])o.push(b)}return o}
 const bump=(s,p,id,x,y)=>s.hard&&others(s,p,id).some(q=>{const d=Math.hypot(q.x-x,q.y-y);return d<BR&&d<Math.hypot(q.x-p.x,q.y-p.y)});
+// 쓸 일이 있는 기구인지(빈 조리대·장식은 아님)
+const gear=(s,x,y)=>{const a=s.tiles[key(x,y)];return !!a&&!a.t.startsWith('deco')&&!(a.t==='counter'&&!a.i)};
+const side=(s,p)=>{const X=Math.floor(p.x),Y=Math.floor(p.y);for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]])if((p.dx*a+p.dy*b)>.3&&gear(s,Math.floor(p.x+a*.8),Math.floor(p.y+b*.8)))return[a,b];return null};
+// 손을 떼면 바로 앞 기구 가운데로 살짝 붙음
+function settle(s,p,dt,id){const q=side(s,p);if(!q)return;const w=dt*1.8,f=a=>{const c=Math.floor(a)+.5-a;return Math.sign(c)*Math.min(w,Math.abs(c))};if(q[1])p.x+=f(p.x);else p.y+=f(p.y)}
 export function move(s,p,mx,my,dt,id){
-  if(p.sl>0){mx=p.dx*1.25;my=p.dy*1.25}else if(p.dsh>0){if(Math.hypot(mx,my)<.3){mx=p.dx;my=p.dy}}const l=Math.hypot(mx,my);p.mv=l>.12?Math.min(1,l):0;if(!p.mv)return;
+  if(p.sl>0){mx=p.dx*1.25;my=p.dy*1.25}else if(p.dsh>0){if(Math.hypot(mx,my)<.3){mx=p.dx;my=p.dy}}const l=Math.hypot(mx,my);p.mv=l>.12?Math.min(1,l):0;if(!p.mv){if(p.sn>0){p.sn-=dt;settle(s,p,dt,id)}return}p.sn=.22;
   const ds=p.dsh>0;if(ds)p.dsh-=dt;const ux=mx/l,uy=my/l;if(l>.3||ds){p.dx=ux;p.dy=uy}
   // 넓은 데서는 달리고, 바로 앞에 기구나 창구가 있으면 걸음
   // 조리대를 따라 비스듬히 지나갈 때는 안 느려지고, 똑바로 다가갈 때만 걸음
   const fx=Math.abs(ux)>.86?Math.sign(ux):0,fy=Math.abs(uy)>.86?Math.sign(uy):0,near=!ds&&(fx||fy)&&[.62,.82].some(q=>solid(s,Math.floor(p.x+fx*q),Math.floor(p.y+fy*q))),run=p.rn==null?0:p.rn;p.rn=near?Math.max(.3,run-dt*3.5):Math.min(1,run+dt*5);
   const v=(BAL.walk+(spd(s)-BAL.walk)*p.rn)*(ds?0:Math.min(1,l*1.15))*dt+(ds?BAL.dash*dt:0);
   const r=BAL.radius,hit=(x,y)=>solid(s,Math.floor(x-r),Math.floor(y-r))||solid(s,Math.floor(x+r),Math.floor(y-r))||solid(s,Math.floor(x-r),Math.floor(y+r))||solid(s,Math.floor(x+r),Math.floor(y+r))||(bump(s,p,id,x,y)&&(p.bmp=1));
-  let sx=ux*v,sy=uy*v;const bx=ux&&hit(p.x+sx,p.y),by_=uy&&hit(p.x,p.y+sy);
+  const gr=!ds&&!near&&!!side(s,p);let sx=ux*v,sy=uy*v;const bx=ux&&hit(p.x+sx,p.y),by_=uy&&hit(p.x,p.y+sy);
   // 벽에 닿은 채 비스듬히 밀면 벽을 따라 제 속도로 미끄러짐
-  if(bx&&!by_&&Math.abs(uy)>=.5)sy=Math.sign(uy)*v*Math.max(.92,Math.abs(uy));if(by_&&!bx&&Math.abs(ux)>=.5)sx=Math.sign(ux)*v*Math.max(.92,Math.abs(ux));
+  if(bx&&!by_&&Math.abs(uy)>=.5)sy=Math.sign(uy)*v*(gr?.58:Math.max(.92,Math.abs(uy)));if(by_&&!bx&&Math.abs(ux)>=.5)sx=Math.sign(ux)*v*(gr?.58:Math.max(.92,Math.abs(ux)));
   // 기구에 똑바로 밀면 그 기구 가운데로 살짝 맞춰 줌
   const mid=(a,w)=>{const c=Math.floor(a)+.5-a;return Math.sign(c)*Math.min(w,Math.abs(c))};
   if(by_&&Math.abs(ux)<.3&&solid(s,Math.floor(p.x),Math.floor(p.y+Math.sign(uy)*.8)))sx=mid(p.x,v*.3);if(bx&&Math.abs(uy)<.3&&solid(s,Math.floor(p.x+Math.sign(ux)*.8),Math.floor(p.y)))sy=mid(p.y,v*.3);
