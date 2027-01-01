@@ -22,7 +22,7 @@ try:
    if F()=='dr':break
    stick(.2,-.95) if 'ins' in seen[-1:] or 'fsb' in seen[-1:] else stick(-.2,.95)
   ok('꾸미기까지 감',F()=='dr',seen);bt(0);st(.5);ok('반반 꾸미기 열림',g.locator('.dh').count()==2);bt(9);bt(9,1);st(1.2);ok('돌아옴',g.is_visible('#mk'))
-  g.evaluate("document.querySelector('#mk').click()");st(.5);g.wait_for_timeout(1500);st(.5)
+  g.evaluate("document.querySelector('#so').click()");st(.5);g.wait_for_timeout(1500);st(.5)
   if g.locator('.shop').count():g.evaluate("document.querySelector('[data-s=bung]').click()");st(.5)
   ok('둘 다 들어감',g.evaluate("Object.keys(__g.st.players).join()")=='h,g',g.evaluate('[__g.st.phase,__g.st.demo||0].join()'))
   g.evaluate("__g.st.mb=0");st(.3);print(g.evaluate("[...document.querySelectorAll('#ui .mid')].map(e=>e.textContent.slice(0,40)).join('|')"))
