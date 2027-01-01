@@ -104,7 +104,7 @@ export const TABLES=[[[2,2],[5,2],[8,2],[3,4],[7,4]],[[2,2],[6,2],[10,2],[4,4],[
 export const price=(shop,x)=>Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;
 
 // 재밌는 일(못 해도 손해 없음): at 처음 나오는 초, gap 사이 초, life 스스로 사라지는 초, pay 상금(음식값 배수는 가게 pm)
-export const FUN={at:34,gap:[30,50],spill:{life:40,tap:3,pay:600},cat:{life:16,pay:1500,spd:2.7},fuse:{life:24,tap:3,pay:1200},coin:{life:30,pay:500},sp:.2,buzz:24,granny:1500};
+export const FUN={at:34,gap:[30,50],spill:{life:40,tap:3,pay:600},cat:{life:16,pay:1500,spd:2.7},fuse:{life:40,tap:3,pay:1200},coin:{life:30,pay:500},sp:.2,buzz:24,granny:1500};
 // 배달 콜: at 첫 콜, gap 사이 초, ttl 콜이 기다리는 초, ride 기사가 오는 초, pay 값 배수, max 한 번에 맡는 수
 export const CALL={at:12,gap:[20,32],ttl:32,ride:9,pay:1.35,max:2};
 export const MEMO=['소스 많이 주세요','벨 누르지 마세요. 아기가 자요','문 앞에 놔 주세요','젓가락 두 개요','빨리 오면 별 다섯 개','강아지가 짖어도 안 물어요','경비실에 맡겨 주세요','뜨겁게 부탁해요','오늘 생일이에요','리뷰 쓸게요'];

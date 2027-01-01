@@ -222,7 +222,7 @@ export function stationMesh(t){if(t==='bin')return dispoMesh();if(t==='cartp'||t
 let panG=null;export const setPanel=f=>{panel=f};
 export function coldFood(c){return shared('cf_'+c.join(),()=>{const m=new Mk();c.forEach((f,i)=>fishMk(m,-.29+(i%4)*.195,.505,-.24+Math.floor(i/4)*.235,{f,k:.56,ry:1.57,tilt:0}));return m})}
 export function warmFood(c){c=[...c].sort();return shared('wf_'+c.join(),()=>{const m=new Mk();c.forEach((f,i)=>fishMk(m,-.31+(i%4)*.205,.56+(i>3?.0:0),i<4?.2:-.13,{f,k:.66,ry:1.4+(i%3)*.12,tilt:.35}));return m})}
-export function moldFood(st,f){if(st==='empty')return null;return shared('mf_'+st+f,()=>{const m=new Mk();for(const z of[-.16,.2]){
+export function moldFood(st,f,n=2){if(st==='empty')return null;return shared('mf_'+st+f+(n<2?1:''),()=>{const m=new Mk();for(const z of n<2?[.2]:[-.16,.2]){
     if(st==='flip2')fishMk(m,0,.525,z,{f,k:1.32});else if(st==='batter'||st==='fill'||st==='a'){fishMk(m,.0,.5,z,{raw:1,k:st==='a'?1.3:1.2});if(st==='fill')m.sph({bean:'#5a2430',sweet:'#8a55b0',pz:'#d8431f'}[f]||'#ffd257',.07,-.01,.57,z,{s:[1.4,.5,.8]})}
     else fishMk(m,0,.525,z,{f,k:1.32,burnt:st==='burnt'})}return m})}
 
