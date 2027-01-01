@@ -24,6 +24,7 @@ try:
     else:
      PE="(t)=>document.querySelector('#bGrab').dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:800,clientY:380}))";dn=lambda:g.evaluate(PE,'pointerdown');up=lambda:g.evaluate(PE,'pointerup')
     R0=g.evaluate('__g.st.rev');dn();st(.07);up();st(.3);o=g.locator('.fwin').count();ok(k+' 창 열림',o==1,r)
+    if o:st(.35);g.screenshot(path=f'/tmp/v19/sc_{k}.png')
     if not o:g.screenshot(path=f'/tmp/v19/sh_{k}.png');continue
     p0=g.evaluate('__g.st.cust[0].p');g.evaluate('window.DRAW=0');dn();st(1.5 if k!='tang' else 3);g.evaluate('window.DRAW=1');st(.05);g.screenshot(path=f'/tmp/v19/sh_{k}.png');ok(k+' 손님 천천히',p0-g.evaluate('__g.st.cust[0].p')<1.4,round(p0-g.evaluate('__g.st.cust[0].p'),2));g.evaluate('window.DRAW=0')
     for i in range(50):

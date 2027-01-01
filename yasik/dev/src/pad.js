@@ -24,11 +24,13 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
         if(p.lock){p.md=false;p.nav=null;if(foc)focus(null);p.now.grab=false;continue}
         // 메뉴 칸 옮기기: 방향키, 창이 떠 있으면 왼쪽 막대도
         const md=modal(),th=p.nav?.38:.6,hz=Math.abs(x)>Math.abs(y),X=dx||(md&&!dy&&hz&&Math.abs(x)>th?Math.sign(x):0),Y=dx?0:dy||(md&&!hz&&Math.abs(y)>th?Math.sign(y):0),k=X+','+Y;p.rp-=dt;if(k!=='0,0'&&(k!==p.nav||p.rp<=0)){p.rp=k!==p.nav?.38:.13;move(X,Y)}p.nav=k==='0,0'?null:k;if(!md&&(Math.abs(x)>.3||Math.abs(y)>.3)&&foc)focus(null);p.md=md;
+        // 창이 떠 있으면 L1·L2는 왼쪽 칸, R1·R2는 오른쪽 칸(다른 일에 쓰는 단추는 빼고)
+        if(md){const us=Object.values(m),q=[4,6,5,7].find(k=>nw[k]&&!us.includes(k));if(q!=null)page(q===5||q===7?1:-1)}
         if(p.hit.act&&md){p.hit.act=false;back()}
         if(p.hit.grab&&foc&&foc.isConnected){p.hit.grab=false;p.eat=1;sig=sg(foc);if(foc.tagName==='INPUT')foc.focus();else foc.click()}else if(p.hit.grab&&md){p.hit.grab=false;move(0,1)}
         if(!p.now.grab)p.eat=0;if(p.eat||md)p.now.grab=false}
       if(foc&&!foc.isConnected){const q=sig&&items().find(e=>sg(e)===sig);foc=null;if(q)focus(q);else if(modal()&&o.active()){const l=items();if(l.length)focus(l.find(e=>e.matches('.on,.y,.g'))||l[0])}}
-      if(box&&box.isConnected)live()},
+      document.body.classList.toggle('padon',!!o.active());if(box&&box.isConnected)live()},
     open,joined:()=>S[1]!=null,drop2(){S[1]=null;last=[];draw()},swap(){[S[0],S[1]]=[S[1],S[0]];const t=map[0];map[0]=map[1];map[1]=t;LS.s('pad0',map[0]);LS.s('pad1',map[1]);draw()}};
   // ── 메뉴 이동
   const ui=()=>document.querySelector('#ui'),modal=()=>!!ui().querySelector('.mid,.mapv,.dress,.title,.tmenu,.tbook,.vt');
@@ -42,6 +44,10 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
     if(X){colX=null;const q=C.filter(o=>(o.x-ax)*X>4&&Math.min(o.r.bottom,a.bottom)-Math.max(o.r.top,a.top)>Math.min(o.r.height,a.height)*.35).sort((p,q)=>(p.x-q.x)*X);b=q[0]}
     else{if(colX==null)colX=ax;const q=C.filter(o=>(o.y-ay)*Y>4&&(Y>0?o.r.top>a.top+a.height*.5:o.r.bottom<a.bottom-a.height*.5)),gp=o=>Y>0?o.r.top-a.bottom:a.top-o.r.bottom,m=Math.min(...q.map(gp));b=q.filter(o=>gp(o)<m+14).sort((p,q)=>Math.abs(p.x-colX)-Math.abs(q.x-colX))[0]}
     if(b)focus(b.e)}
+  // 칸(상점 분류, 꾸미기 분류, 가게 카드, 1P·2P)을 옆으로 넘김. 칸이 없는 창이면 고른 것을 옆으로
+  function page(d){const all=[...ui().querySelectorAll('.dimbg')].pop();let R=[ui()];if(all){R=[];for(let n=all.nextElementSibling;n;n=n.nextElementSibling)R.push(n)}
+    for(const r of R)for(const q of['.stabs','.tabs','.ptb','.mrow'])for(const g of[...(r.matches(q)?[r]:[]),...r.querySelectorAll(q)]){const L=[...g.querySelectorAll('button')].filter(e=>!e.disabled&&e.getBoundingClientRect().width>4);if(L.length<2)continue;const n=L.findIndex(e=>e.matches('.on,.sel,.cur'));if(q==='.mrow'&&foc)focus(null);const t=L[n<0?0:(n+d+L.length)%L.length];focus(null);AU.p('ui',.5,1.1);t.click();return}
+    move(d,0)}
   function back(){const D=[...ui().querySelectorAll('.mid,.mapv,.dress')].pop();const b=(D||ui()).querySelector('#pn,#n,#bk,#sk')||ui().querySelector('.vtx,#lk')||ui().querySelector('#ok');if(b&&vis(b))b.click()}
   // ── 패드 연결 창
   function card(i){const g=padOf(i),std=!g||g.mapping==='standard';return`<div class="pc ${g?'on':''} p${i}" data-p="${i}"><div class="pl">${PIC}<div class="pn">${g?'':'신호 기다리는 중'}</div></div>${g?'':reg(i)}<div class="kl" ${g?'':'hidden'}>${ACT.map(([a,n])=>{const w=cap&&cap.i===i&&cap.a===a;return`<button data-k="${i},${a}" class="${w?'wt':''}" ${g?'':'disabled'}><span>${n}</span>${w?'<i>바꿀 단추를 누르세요</i>':`<em>${glyph(map[i][a],std)}</em>`}</button>`}).join('')}<div class="k2"><button data-v="${i}" ${g?'':'disabled'}>진동 ${vb[i]?'켜짐':'꺼짐'}</button><button data-r="${i}" ${g?'':'disabled'}>처음 키로</button></div></div></div>`}

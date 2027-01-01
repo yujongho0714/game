@@ -11,7 +11,7 @@ export function makeDuo(c){const{AU,el,LS,TABS,won,toast}=c;let box=null,S=null,
     tick(dt){if(!box)return;t+=dt;const pads=c.pads;
       for(const p of P){const g=pads.P[p.i],ok=pads.has(p.i),b=ok&&g.b||[],hit=k=>b[k]&&!p.b[k],gk=pads.map[p.i].grab;let x=ok?(g.dp&&g.dp[0])||(Math.abs(g.x)>.55?Math.sign(g.x):0):0,y=ok?(g.dp&&g.dp[1])||(Math.abs(g.y)>.55?Math.sign(g.y):0):0;if(x&&y)x=0;const k=x+','+y;p.rp-=dt;
         if(t>.35){if(k!=='0,0'&&(k!==p.ax||p.rp<=0)){p.rp=k!==p.ax?.36:.12;if(!p.done)move(p,x,y)}
-          if(hit(4)||hit(5)){tab(p,hit(4)?-1:1)}if(hit(8)&&gk!==8)flip();if(hit(gk)){if(p.done){p.done=0;draw(p,1)}else if(p.z===3)fin(p);else buy(p)}if(hit(3)&&gk!==3&&!p.done)lucky(p);if(hit(1)&&gk!==1||hit(9))fin(p,hit(9)?1:0)}
+          if(hit(4)||hit(5)||hit(6)||hit(7)){tab(p,hit(4)||hit(6)?-1:1)}if(hit(8)&&gk!==8)flip();if(hit(gk)){if(p.done){p.done=0;draw(p,1)}else if(p.z===3)fin(p);else buy(p)}if(hit(3)&&gk!==3&&!p.done)lucky(p);if(hit(1)&&gk!==1||hit(9))fin(p,hit(9)?1:0)}
         p.ax=k;p.b=b.slice()}
       if(!box)return;if(P.every(p=>p.done)){p2(dt);if(o.wt>.7){o.wt=0;o.close()}return}o.wt=0;p2(dt)}};
   const p2=dt=>{if(P.every(p=>p.done))o.wt=(o.wt||0)+dt;const W=c.W,R=W.R,ex=R.toneMappingExposure;for(const p of P){p.jmp=Math.max(0,p.jmp-dt);p.ch.root.position.y=.1+Math.abs(Math.sin(p.jmp*Math.PI*2))*.14;p.ch.root.rotation.y=Math.sin(t*.7+p.i)*.42;p.ch.anim(dt,0,0,p.jmp>0||p.done?4:0);if(!p.jmp&&!p.done)p.ch.setMood('')}

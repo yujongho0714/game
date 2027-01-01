@@ -432,7 +432,7 @@ export function grab(s,id,tk,ok){const p=s.players[id];if(!p)return;
       if(a.st==='burnt'){a.st='empty';a.p=0;a.f=null;return E('scraped')}
 return bad('굽는 중')}
     case'serve':{const c=s.cust.find(c=>c.slot===a.slot&&c.st==='wait');if(!h)return;if(!c)return bad('손님 없음');
-      const q=giveOf(h,c);if(!q){s.stat.wrong++;return bad(c.sp==='rider'&&inOf(h)&&c.o.some(x=>inOf(h).includes(x))?'배달은 한 번에 다 담기':'이 손님 주문이 아니에요')}return give(s,id,c,q,h,E)}
+      const q=giveOf(h,c);if(!q){{const H=inOf(h)||h.c||[],W_=s.cust.filter(c=>c.st==='wait'),kk=c.id+'|'+[...H].sort().join();if(H.length&&!H.some(x=>W_.some(c=>c.o.includes(x)))&&!(s.stat.wk||(s.stat.wk=[])).includes(kk)){s.stat.wk.push(kk);s.stat.wrong++}}return bad(c.sp==='rider'&&inOf(h)&&c.o.some(x=>inOf(h).includes(x))?'배달은 한 번에 다 담기':'이 손님 주문이 아니에요')}return give(s,id,c,q,h,E)}
   }
 }
 const ING={oil:1,batter:1,bean:1,custard:1,sweet:1,pz:1};
@@ -845,7 +845,7 @@ export function feelAt(s,id,tk){const a=s.phase==='open'&&tk&&s.tiles[tk],p=s.pl
   if(a.t==='mold')return a.st==='empty'&&p.hold&&p.hold.k==='batter'?0:-1;const F=FEELAT[a.t];if(!F||a.st!==F[1]||(a.rp||0)!==F[2]||!hasIng(s,tk,p.hold))return-1;if(!['room','suite','towel'].includes(a.t)&&s.ing&&p.hold&&p.hold.k!=='ing')return-1;return hint(s,id,tk).g?F[0]:-1}
 // 손맛 창이 열린 동안 손님은 천천히 기다리고 음식도 천천히 탐
 export const feeling=s=>{for(const k in s.players){const q=s.players[k];if(q.fl>s.time)return true}return false};
-export function feelOn(s,id,v){const p=s.players[id];if(p)p.fl=v&&s.phase==='open'?s.time+30:0}
+export function feelOn(s,id,v){const p=s.players[id];if(p)p.fl=v&&s.phase==='open'?s.time+50:0}
 export function feelDo(s,id,tk,o){feelOn(s,id,0);const g=feelAt(s,id,tk),a=s.tiles[tk],gold=o.g?1:0;if(g<0)return;const key_=String(o.w||'').slice(0,12),n0=s.ev.length,T=TWO[a.t],[x,y]=tk.split(',').map(Number);
   if(g===1){a.by={[id]:1};a.st=T.nx.m;a.p=0;a.rp=0;a.pf=0;if(!s.ing)a.by[id]=1}else if(g===0)grab(s,id,tk);else{const st=a.st,to=a.t==='cafe'?'d':null;for(let i=0;i<8;i++){if(to?a.st===to:a.st!==st||(a.t==='burger'&&(a.rp||0)>3))break;if(a.t==='cafe'&&a.st==='f'){a.st='d';a.p=0;a.n=BAL.two[a.t].n;emit(s,'done',{x:x+.5,y:y+.5,id});break}const h=s.players[id].hold;grab(s,id,tk,gold);if(a.t==='cafe'&&s.players[id].hold!==h&&a.st!=='f'&&a.st!==st)break}}
   s.ev=s.ev.filter((e,i)=>i<n0||['done','gold'].includes(e.k));if(g!==0){a.gd=gold;a.fm=[g,key_]}else{a.fm=[0,key_];if(key_==='train'||key_==='beard')a.xn=1}
