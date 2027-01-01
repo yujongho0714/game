@@ -38,8 +38,8 @@ try:
   # 상점 칸을 R1 R2 L1 L2로
   g.evaluate("document.querySelector('#shop').click()");st(.3);T=lambda:g.evaluate("document.querySelector('.stabs .on')?.dataset.t")
   L=[T()]
-  for b in(5,7,4,6):bt(b);st(.15);L.append(T())
-  ok('상점 칸 넘기기 R1 R2 L1 L2',None not in L and len(set(L[:3]))==3 and L[4]==L[0] and L[3]==L[1],L);g.screenshot(path='/tmp/v28/r1.png');bt(1);st(.3);ok('상점 닫힘',T() is None)
+  for b in(5,7,4,6):bt(b,1);st(.15);L.append(T())
+  ok('상점 칸 넘기기 R1 R2 L1 L2',None not in L and len(set(L[:3]))==3 and L[4]==L[0] and L[3]==L[1],L);g.screenshot(path='/tmp/v28/r1.png');bt(1,1);st(.3);ok('상점 닫힘',T() is None)
   for i,w in((0,'h'),(1,'g')):
    X=lambda:g.evaluate(f'[__g.st.players.{w}.x,__g.st.players.{w}.y]')
    g.evaluate(f"(()=>{{const q=__g.st.players.{w};q.x=2.5;q.y=2.5+{i};q.dx=1;q.dy=0}})()");a=X();g.evaluate(f'GP[{i}].axes[0]=1');st(.33);m=X();g.evaluate(f'GP[{i}].axes[0]=0');st(.3);g.evaluate(f"(()=>{{const q=__g.st.players.{w};q.x=2.5;q.y=2.5+{i}}})()");c=X();g.evaluate(f'GP[{i}].axes[0]=1;GP[{i}].buttons[5].pressed=true');st(.33);d=X();g.evaluate(f'GP[{i}].axes[0]=0;GP[{i}].buttons[5].pressed=false');st(.7)

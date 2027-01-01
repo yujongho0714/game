@@ -26,6 +26,8 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
         const md=modal(),th=p.nav?.38:.6,hz=Math.abs(x)>Math.abs(y),X=dx||(md&&!dy&&hz&&Math.abs(x)>th?Math.sign(x):0),Y=dx?0:dy||(md&&!hz&&Math.abs(y)>th?Math.sign(y):0),k=X+','+Y;p.rp-=dt;if(k!=='0,0'&&(k!==p.nav||p.rp<=0)){p.rp=k!==p.nav?.38:.13;move(X,Y)}p.nav=k==='0,0'?null:k;if(!md&&(Math.abs(x)>.3||Math.abs(y)>.3)&&foc)focus(null);p.md=md;
         // 창이 떠 있으면 L1·L2는 왼쪽 칸, R1·R2는 오른쪽 칸(다른 일에 쓰는 단추는 빼고)
         if(md){const us=Object.values(m),q=[4,6,5,7].find(k=>nw[k]&&!us.includes(k));if(q!=null)page(q===5||q===7?1:-1)}
+        // 세모: 고른 물건·메뉴의 만드는 영상
+        if(md&&p.hit.love&&!ui().querySelector('.pvw')){const q=foc&&foc.isConnected&&(foc.querySelector('.q')||foc.closest('[data-pv]'))||ui().querySelector('.shopb [data-pv]');if(q){p.hit.love=false;q.click()}}
         if(p.hit.act&&md){p.hit.act=false;back()}
         if(p.hit.grab&&foc&&foc.isConnected){p.hit.grab=false;p.eat=1;sig=sg(foc);if(foc.tagName==='INPUT')foc.focus();else foc.click()}else if(p.hit.grab&&md){p.hit.grab=false;move(0,1)}
         if(!p.now.grab)p.eat=0;if(p.eat||md)p.now.grab=false}
