@@ -9,6 +9,8 @@ export class Net{
   now(){return Date.now()+this.off}
   async exists(code){this.init();return(await get(ref(this.db,'yasik/shops/'+code+'/made'))).exists()}
   async create(){this.init();for(let i=0;i<30;i++){const c=String(1000+Math.floor(Math.random()*9000));const r=await runTransaction(ref(this.db,'yasik/shops/'+c+'/made'),v=>v?undefined:Date.now());if(r.committed)return c}throw Error('full')}
+  // 내가 정한 번호로 만들기. 이미 있으면 false
+  async createAs(c){this.init();const r=await runTransaction(ref(this.db,'yasik/shops/'+c+'/made'),v=>v?undefined:Date.now());return r.committed}
   // 먼저 온 사람이 host, 둘째가 guest
   async enter(code){this.init();this.code=code;const me=this.id,now=this.now();
     const take=async k=>{const r=await runTransaction(this.p(k),v=>v&&v.id!==me&&now-(v.at||0)<14000?undefined:{id:me,at:now});return r.committed&&r.snapshot.val()?.id===me};
