@@ -1,0 +1,2 @@
+# bash tools/release.sh v35 "말"
+cd /home/claude/foodstreet; bash tools/build.sh | tail -1; echo "- $1: $2" | tee -a /home/claude/game/yasik/STATUS.md >> /home/claude/aaa/yasik/00_START_HERE.txt; bash tools/push.sh "$1 $2" 2>&1 | tail -1; cd /home/claude/aaa; git add --sparse yasik; git -c user.name=yujongho0714 -c user.email=yujongho0714@users.noreply.github.com commit -qm "yasik $1"; git pull -q --rebase origin handoff && git push -q origin HEAD:handoff; sleep 55; gh run list -R yujongho0714/game -L 1

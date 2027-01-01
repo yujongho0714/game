@@ -346,7 +346,7 @@ export class World{
     this.fl=this.fl||[];const F=s&&show&&s.floor||[];while(this.fl.length<F.length){const g=new T.Group;this.S.add(g);this.fl.push(g)}this.fl.forEach((g,i)=>{const f=F[i];g.visible=!!f;if(f){this.setItem(g,f.i);g.position.set(wx(f.x),.04,wz(f.y))}});
     // 카메라
     const[p,l,oy=0,ox=0]=this.target(),k=this.snap?1:1-Math.pow(this.view==='play'?.03:.01,dt);this.snap=0;this.cp.lerp(p,k);this.cl.lerp(l,k);this.C.position.copy(this.cp);this.C.lookAt(this.cl);this.C.setViewOffset(this.w,this.h,ox,oy,this.w,this.h);
-    if(!this.skip&&!this.vault){this.R.render(this.S,this.C);if(this.zm)this.zoom(this.zm,0,dt);if(this.zm2)this.zoom(this.zm2,1,dt);this.frDraw(dt)}}
+    if(!this.skip&&(!this.vault||this.vhalf)){this.R.render(this.S,this.C);if(this.zm)this.zoom(this.zm,0,dt);if(this.zm2)this.zoom(this.zm2,1,dt);this.frDraw(dt)}}
   // 냉장고 안(1P·2P 따로)
   frOf(i){const A=this.frA||(this.frA=[]),p=this.shop==='pub';if(A[i]&&A[i].pub!==p)A[i]=null;return A[i]||(A[i]=new Fridge(this.S.environment,p),A[i].pub=p,A[i])}
   frDraw(dt){const L=this.fr||[];if(!L[0]&&!L[1])return;const R=this.R,au=R.shadowMap.autoUpdate,ex=R.toneMappingExposure;R.shadowMap.autoUpdate=false;R.toneMappingExposure=1;L.forEach((o,i)=>{if(o)this.frOf(i).draw(R,o.r,this.h,o,dt)});R.setViewport(0,0,this.w,this.h);R.shadowMap.autoUpdate=au;R.toneMappingExposure=ex}

@@ -49,14 +49,16 @@ export class VaultRoom{
       const tg=new T.Mesh(new T.PlaneGeometry(.80,.197),new T.MeshBasicMaterial({map:this.tag(name(a)),transparent:true,color:'#e9e2d4'}));tg.position.set(0,-.10,.505);g.add(tg);this.S.add(g);this.items.set(k,{g,m,slot:i,y:LY[l],t:first?1:-(d++)*.06,k,a})}}
   setMoney(m,snap){this.gw=Math.min(72,Math.floor(m/1e6));this.want=Math.min(400,Math.ceil((m%1e6)/2500)||(0));if(m>=1e6&&!this.want)this.want=0;if(snap){this.shown=this.want+8;this.gs=this.gw+4}}
   stack(M,shown,per,cols,dx,dz,dy,cap){const n=Math.min(cap,Math.max(0,Math.ceil(shown))),o=this.o3=this.o3||new T.Object3D;const lay=cols[0]*cols[1];for(let i=0;i<n;i++){const l=Math.floor(i/lay),r=i%lay,c=r%cols[0],z=Math.floor(r/cols[0]),j=this.jit[i],f=Math.max(0,Math.min(1,(i-shown+per)/per));o.position.set((c-(cols[0]-1)/2)*dx+j[0]*.012,l*dy+f*f*1.5,(z-(cols[1]-1)/2)*dz+j[1]*.010);o.rotation.set(f*.5*j[0],j[0]*.07+f*j[1]*2,0);o.updateMatrix();M.setMatrixAt(i,o.matrix)}M.count=n;M.instanceMatrix.needsUpdate=true}
-  pick(x,y){if(this.mode!=='in')return null;const r=new T.Raycaster,W=this.W;r.setFromCamera(new T.Vector2(x/W.w*2-1,1-y/W.h*2),this.C);let b=null,bd=1e9;const bx=new T.Box3;for(const o of this.items.values()){if(o.out)continue;bx.setFromObject(o.m).expandByScalar(.06);const h=r.ray.intersectBox(bx,new T.Vector3);if(h){const d=h.distanceTo(r.ray.origin);if(d<bd){bd=d;b=o.k}}}return b}
-  at(k){const o=this.items.get(k);if(!o)return null;const v=new T.Vector3(0,.0,.5);o.g.localToWorld(v);v.project(this.C);return[(v.x+1)/2*this.W.w,(1-v.y)/2*this.W.h]}
+  // 둘이 할 때는 연 사람 쪽 반에만 그림
+  box(){const W=this.W,q=this.hf;return q==null?{x:0,w:W.w,h:W.h}:{x:q?W.w/2:0,w:W.w/2,h:W.h}}
+  pick(x,y){if(this.mode!=='in')return null;const r=new T.Raycaster,W=this.box();x-=W.x;r.setFromCamera(new T.Vector2(x/W.w*2-1,1-y/W.h*2),this.C);let b=null,bd=1e9;const bx=new T.Box3;for(const o of this.items.values()){if(o.out)continue;bx.setFromObject(o.m).expandByScalar(.06);const h=r.ray.intersectBox(bx,new T.Vector3);if(h){const d=h.distanceTo(r.ray.origin);if(d<bd){bd=d;b=o.k}}}return b}
+  at(k){const o=this.items.get(k);if(!o)return null;const v=new T.Vector3(0,.0,.5);o.g.localToWorld(v);v.project(this.C);const q=this.box();return[q.x+(v.x+1)/2*q.w,(1-v.y)/2*q.h]}
   busy(){const a=!!this.sel||this.shown<this.want+8||this.gs<this.gw+4||[...this.items.values()].some(o=>o.out||o.t<1||Math.abs(o.m.position.y)>.002);this.wb=a?4:Math.max(0,(this.wb||0)-1);return this.wb>0}
   turn(dx){this.vy=dx;this.yaw+=dx}
-  begin(){const R=this.W.R;this.pr=R.getPixelRatio();if(this.vr)R.setPixelRatio(this.vr);this.fa=this.fn=0;this.mode='door';this.wb=4;this.kf=3;this.t=0;this.sel=null;this.yaw=this.vy=0;this.ang=0;this.red=1;this.first=1;for(const o of this.items.values())this.S.remove(o.g);this.items.clear();this.shown=this.gs=0;this.dw=null}
+  begin(){const R=this.W.R;this.pr=R.getPixelRatio();if(this.vr&&this.hf==null)R.setPixelRatio(this.vr);this.fa=this.fn=0;this.mode='door';this.wb=4;this.kf=3;this.t=0;this.sel=null;this.yaw=this.vy=0;this.ang=0;this.red=1;this.first=1;for(const o of this.items.values())this.S.remove(o.g);this.items.clear();this.shown=this.gs=0;this.dw=null}
   end(){this.W.R.setPixelRatio(this.pr)}
   // 느린 기기에서는 금고 화면만 해상도를 낮춤
-  perf(dt){if(document.hidden||dt>.7)return;this.fa+=dt;if(++this.fn<6||this.fa<.5)return;const f=this.fa/this.fn;this.fa=this.fn=0;if(f<.034)return;const R=this.W.R,r=R.getPixelRatio(),lo=(devicePixelRatio||1)>=1.5?.9:.5;if(r>lo+.02)R.setPixelRatio(this.vr=Math.max(lo,r*(f>.06?.7:.84)));else if(this.key.castShadow&&f>.06)this.key.castShadow=this.ws.castShadow=false}
+  perf(dt){if(document.hidden||dt>.7||this.hf!=null)return;this.fa+=dt;if(++this.fn<6||this.fa<.5)return;const f=this.fa/this.fn;this.fa=this.fn=0;if(f<.034)return;const R=this.W.R,r=R.getPixelRatio(),lo=(devicePixelRatio||1)>=1.5?.9:.5;if(r>lo+.02)R.setPixelRatio(this.vr=Math.max(lo,r*(f>.06?.7:.84)));else if(this.key.castShadow&&f>.06)this.key.castShadow=this.ws.castShadow=false}
   open(){this.mode='open';this.t=0}
   shut(){this.mode='shut';this.t=0;this.sel=null}
   shake(){this.sh=.4;this.bl=.9}
@@ -75,12 +77,12 @@ export class VaultRoom{
     const mv=(a,b,r)=>a<b?Math.min(b,a+r*dt):Math.max(b,a-r*dt);const nw=Math.max(60,Math.abs(this.want+8-this.shown)*2.2),gw=16;if(this.mode==='in'||m==='open'){this.shown=mv(this.shown,this.want+8,nw);this.gs=mv(this.gs,this.gw+4,gw)}
     const sk=Math.round(this.shown*20)+','+Math.round(this.gs*20)+','+this.want+','+this.gw;if(sk!==this.dw){this.dw=sk;this.stack(this.cash,Math.min(this.shown,this.want+8),8,[6,8],.280,.133,.0826,this.want>=this.shown?400:Math.max(this.want,Math.ceil(this.shown)));if(this.shown>=this.want+8)this.cash.count=Math.min(this.cash.count,this.want);this.stack(this.gold,this.gs,4,[4,6],.38,.175,.106,72);if(this.gs>=this.gw+4)this.gold.count=Math.min(this.gold.count,this.gw)}
     // 카메라: 문 앞에서는 번호판을 뺀 자리에 문이 꽉 차게, 안에서는 좌우로 둘러보기
-    const w=W.w,h=W.h,por=w<h,C=this.C;C.aspect=w/h;const fw=(w-(por?0:this.pad[0]))/h,fh=(h-(por?this.pad[1]:0))/h,ta=Math.tan(21*Math.PI/180),need=por?2.12:2.5,dist=Math.max(need/(ta*fh),2.3/(ta*fw));const fov1=por?70:47;
+    const bx=this.box(),w=bx.w,h=bx.h,por=this.hf==null&&w<h,C=this.C;C.aspect=w/h;const fw=(w-(por?0:this.pad[0]))/h,fh=(h-(por?this.pad[1]:0))/h,ta=Math.tan(21*Math.PI/180),need=por?2.12:2.5,dist=Math.max(need/(ta*fh),2.3/(ta*fw));const fov1=por?70:47;
     if(this.vy&&!this.drag){this.yaw+=this.vy;this.vy*=Math.max(0,1-dt*5);if(Math.abs(this.vy)<.0004)this.vy=0}const lim=por?.8:.55;this.yaw=Math.max(-lim,Math.min(lim,this.yaw));
     const cz=por?-1.5:-2.35;C.fov=lp(42,fov1,cam);const idle=Math.sin(this.tm*.6)*.03;C.position.set(lp(idle+(por?0:.25),0,cam),lp(por?2.35:2.25,cam<1?lp(CY+.1,2.25,cam):2.25,cam),lp(dist,cz,cam));const la=new T.Vector3(lp(0,Math.sin(this.yaw)*8,cam),lp(por?2.30:2.24,por?1.75:.95,cam),lp(0,cz-Math.cos(this.yaw)*8,cam));C.lookAt(la);
     this.sh=Math.max(0,this.sh-dt);if(this.sh>0){const q=this.sh*.12;C.position.x+=Math.sin(this.tm*83)*q;C.position.y+=Math.sin(this.tm*97)*q*.7}
     const px=por?0:this.pad[0],py=por?this.pad[1]:0,dk=this.deck||0;C.setViewOffset(w,h,lp(px/2,0,cam),lp(py/2,dk/2,cam),w,h);C.updateProjectionMatrix();this.dust.rotation.y=Math.sin(this.tm*.05)*.05;this.dust.position.y=Math.sin(this.tm*.2)*.08}
   // 안 보이는 쪽은 그리지 않고, 그림자는 움직일 때만 다시 그림
   render(){const m=this.mode,i=m==='in',cl=m==='door'||m==='open'&&this.t<1.7;for(const o of this.front)o.visible=!i;for(const o of this.back)o.visible=!cl;for(const o of this.items.values())if(cl)o.g.visible=false;else if(o.t>=0)o.g.visible=true;
-    if(cl)this.wb=5;this.key.shadow.needsUpdate=m==='door'?this.kf-->0:!i;this.ws.shadow.needsUpdate=!cl&&m!=='shut'&&this.busy();this.W.R.render(this.S,this.C)}
+    if(cl)this.wb=5;this.key.shadow.needsUpdate=m==='door'?this.kf-->0:!i;this.ws.shadow.needsUpdate=!cl&&m!=='shut'&&this.busy();const G=this.W.R,q=this.box();if(this.hf==null)return G.render(this.S,this.C);G.setScissorTest(true);G.setScissor(q.x,0,q.w,q.h);G.setViewport(q.x,0,q.w,q.h);G.render(this.S,this.C);G.setScissorTest(false);G.setViewport(0,0,this.W.w,this.W.h)}
 }
