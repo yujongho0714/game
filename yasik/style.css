@@ -343,3 +343,4 @@ body.feel .zmw,body.feel #zoom,body.feel #coach{display:none!important}body.duo 
 .p0 .dk{right:auto;left:12px;top:calc(8px + clamp(36px,7.6vmin,70px));align-items:flex-start}.p1 .dn{left:auto;right:12px}.p1 .dk{right:12px;top:calc(8px + clamp(36px,7.6vmin,70px))}
 .pkc{display:flex;flex-direction:column;align-items:center;gap:8px}.pkc img{width:min(30vw,170px);aspect-ratio:1;object-fit:contain}.pkc b{font-weight:400;font-size:20px}
 .mid .row:has(.pkc){flex-wrap:nowrap;justify-content:center}.pkc{flex:0 1 auto;padding:8px 12px 12px!important}.pkc img{width:min(24vw,30vh,170px)}.pkc .btn{white-space:nowrap}
+.pinb .pim{width:min(22vh,130px);aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}@media(max-height:480px){.pinb .paper{display:grid;grid-template-columns:auto auto;gap:4px 18px;align-items:center}.pinb .keys{grid-column:2;grid-row:1/5}.pinb .pim,.pinb .dim2,.pinb .code{grid-column:1}}
