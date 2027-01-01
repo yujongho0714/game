@@ -6,7 +6,7 @@ export const BAL={
   gold:{tip:200},two:{tteok:{a:4.5,b:3.5,n:3},hotteok:{a:2.5,b:2.5,c:2.5,n:3}},
   // 알바: 뽑는 값, 일당(레벨별), 걷는 속도, 손 빠르기(초), 레벨에 필요한 일 횟수, 가게 넓이별 인원
   crew:{hire:[10000,20000,35000,50000,70000],pay:[2000,2400,2800,3200,3600],spd:[2.5,2.8,3.1,3.4,3.7],lag:[.75,.6,.48,.38,.3],xp:[0,40,120,260,450],max:[2,3,4,5],cap:.4},
-  speed:4.8, walk:4.1, radius:.23, dayLen:125,rush:[.45,.8],
+  speed:4.8, dash:11.5,walk:4.1, radius:.23, dayLen:125,rush:[.45,.8],
   mold:{a:5.5,b:5.5,burn:28}, grill:{cook:7,burn:26}, oden:{refill:7,max:4},fry:{t:7,hot:26},next:150000,
   chop:1.5, wash:1.6, scrape:1.0, jug:4, plates:4, bagMax:4,
   // 날짜별: 손님 간격(초) · 참을성(초) · 주문 최대 크기
@@ -264,11 +264,11 @@ const BR=.5;
 export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.players[k]!==p)o.push(s.players[k]);for(const k in s.tiles){const b=s.tiles[k].b;if(b&&b!==p&&!s.tiles[Math.floor(b.x)+','+Math.floor(b.y)])o.push(b)}return o}
 const bump=(s,p,id,x,y)=>s.hard&&others(s,p,id).some(q=>{const d=Math.hypot(q.x-x,q.y-y);return d<BR&&d<Math.hypot(q.x-p.x,q.y-p.y)});
 export function move(s,p,mx,my,dt,id){
-  if(p.sl>0){mx=p.dx*1.25;my=p.dy*1.25}const l=Math.hypot(mx,my);p.mv=l>.12?Math.min(1,l):0;if(!p.mv)return;
-  const ux=mx/l,uy=my/l;p.dx=ux;p.dy=uy;
+  if(p.sl>0){mx=p.dx*1.25;my=p.dy*1.25}else if(p.dsh>0){if(Math.hypot(mx,my)<.3){mx=p.dx;my=p.dy}}const l=Math.hypot(mx,my);p.mv=l>.12?Math.min(1,l):0;if(!p.mv)return;
+  const ds=p.dsh>0;if(ds)p.dsh-=dt;const ux=mx/l,uy=my/l;p.dx=ux;p.dy=uy;
   // 넓은 데서는 달리고, 바로 앞에 기구나 창구가 있으면 걸음
-  const near=[.62,1.05].some(q=>solid(s,Math.floor(p.x+ux*q),Math.floor(p.y+uy*q))),run=p.rn==null?0:p.rn;p.rn=near?Math.max(0,run-dt*9):Math.min(1,run+dt*4);
-  const v=(BAL.walk+(spd(s)-BAL.walk)*p.rn)*Math.min(1,l*1.15)*dt;
+  const near=!ds&&[.62,.82].some(q=>solid(s,Math.floor(p.x+ux*q),Math.floor(p.y+uy*q))),run=p.rn==null?0:p.rn;p.rn=near?Math.max(0,run-dt*9):Math.min(1,run+dt*4);
+  const v=(BAL.walk+(spd(s)-BAL.walk)*p.rn)*(ds?0:Math.min(1,l*1.15))*dt+(ds?BAL.dash*dt:0);
   const r=BAL.radius,hit=(x,y)=>solid(s,Math.floor(x-r),Math.floor(y-r))||solid(s,Math.floor(x+r),Math.floor(y-r))||solid(s,Math.floor(x-r),Math.floor(y+r))||solid(s,Math.floor(x+r),Math.floor(y+r))||(bump(s,p,id,x,y)&&(p.bmp=1));
   const nx=p.x+ux*v,ny=p.y+uy*v;
   if(!hit(nx,p.y))p.x=nx;else if(Math.abs(ux)>.7&&Math.abs(uy)<.5){ // 모서리에 걸리면 살짝 밀어 줌

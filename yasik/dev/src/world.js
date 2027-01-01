@@ -29,7 +29,7 @@ const MG={chick:[3.1,0,0],cafe:[2.9,2.9,2.9],pizza:[2.8,3.0,0],buffet:[4.9,0,0],
 const i3=()=>Math.random()*3|0,mg2=w=>w.mg&&(w.mg[1]||w.mg[2]);
 export class World{
   constructor(cv){const lowEnd=(navigator.hardwareConcurrency||8)<=4;
-    this.R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.R.setPixelRatio(Math.min(devicePixelRatio||1,lowEnd?1.4:1.8));
+    this.R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.R.setPixelRatio(Math.max(1.25,Math.min(devicePixelRatio||1,lowEnd?1.5:2)));
     this.R.shadowMap.enabled=true;this.R.shadowMap.type=T.PCFSoftShadowMap;
     const s=this.S=new T.Scene();s.background=new T.Color('#141a38');s.fog=new T.Fog('#141a38',22,42);
     this.C=new T.PerspectiveCamera(30,1,.5,80);this.cp=new T.Vector3(0,8,12);this.cl=new T.Vector3();this.view='title';
@@ -216,8 +216,8 @@ export class World{
     const a=Math.sin(this.tm*.12)*.6;return port?[new T.Vector3(2.4+a,2.2,-14.6-(H-7)/2),new T.Vector3(0,1.42,-2.4-(H-7)/2),this.h*.005]:[new T.Vector3(3+a,2.3,-13.5-(H-7)/2),new T.Vector3(0,1.5,-2-(H-7)/2),this.h*.1,this.w*.12]}
   setView(v,snap){this.view=v;this.fill.intensity=v==='dress'?1.5:.25;this.fill.visible=v==='dress';this.roof.visible=v==='title';if(this.fs)this.fs.visible=v==='title';this.back.forEach(m=>m.visible=v!=='play');this.front.forEach(m=>m.visible=v!=='title');this.S.fog.near=v==='play'?this.kd+7:24;this.S.fog.far=v==='play'?this.kd+24:46;this.stall.visible=v!=='dress';if(snap)this.snap=1;this.snap=1}
   // 화질: 0 자동, 1 선명, 2 최고. 정하면 저절로 안 낮춤
-  setQ(v){this.qv=v;const d=devicePixelRatio||1,a=this.w*this.h,R=v===2?Math.min(Math.max(d,2),Math.sqrt(8.3e6/a)):v===1?Math.min(Math.max(d,1.5),2.2,Math.sqrt(5e6/a)):Math.min(d,1.8),m=[2048,2048,4096][v],sh=this.sun.shadow;this.lv=0;this.pA=this.pN=0;if(this.lite){this.lite=0;this.sun.castShadow=true}this.S.traverse(o=>{if(o.userData.pfo){o.userData.pfo=0;o.visible=true}});if(sh.mapSize.x!==m){sh.mapSize.set(m,m);if(sh.map){sh.map.dispose();sh.map=null}}this.R.setPixelRatio(R)}
-  perf(dt){if(this.qv)return;if(document.hidden||dt>.6||this.vault)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.25:.6,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
+  setQ(v){this.qv=v;const d=devicePixelRatio||1,a=this.w*this.h,R=v===2?Math.min(Math.max(d,2),Math.sqrt(8.3e6/a)):v===1?Math.min(Math.max(d,1.5),2.2,Math.sqrt(5e6/a)):Math.max(1.25,Math.min(d,2)),m=[2048,2048,4096][v],sh=this.sun.shadow;this.lv=0;this.pA=this.pN=0;if(this.lite){this.lite=0;this.sun.castShadow=true}this.S.traverse(o=>{if(o.userData.pfo){o.userData.pfo=0;o.visible=true}});if(sh.mapSize.x!==m){sh.mapSize.set(m,m);if(sh.map){sh.map.dispose();sh.map=null}}this.R.setPixelRatio(R)}
+  perf(dt){if(this.qv)return;if(document.hidden||dt>.6||this.vault)return;this.pA=(this.pA||0)+dt;this.pN=(this.pN||0)+1;if(this.pA<1.6||this.pN<8)return;const f=this.pA/this.pN;this.pA=this.pN=0;if(f<.027)return;const r=this.R.getPixelRatio(),px=this.w*this.h*r*r,lo=(devicePixelRatio||1)>=1.5?1.4:1,sh=this.sun.shadow;this.lv=(this.lv||0)+1;
     if(this.lv===1){sh.mapSize.set(1024,1024);if(sh.map){sh.map.dispose();sh.map=null}this.S.traverse(o=>{if(o.isPointLight&&o.position.z>0&&o.visible){o.visible=false;o.userData.pfo=1}});if(px>1.5e6)this.R.setPixelRatio(Math.max(lo,Math.sqrt(1.5e6/(this.w*this.h))))}
     else if(r>lo+.02)this.R.setPixelRatio(Math.max(lo,r*(f>.05?.7:.85)));else if(this.lv<12&&!this.lite){this.lite=1;this.sun.castShadow=false;this.S.traverse(o=>{if(o.isPointLight&&o.visible){o.visible=false;o.userData.pfo=1}})}
     this.R.setSize(this.w,this.h,false)}
