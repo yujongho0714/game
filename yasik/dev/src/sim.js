@@ -339,7 +339,7 @@ export function grab(s,id,tk,ok){const p=s.players[id];if(!p)return;
   const a=s.tiles[tk];
   if(!a&&h&&!(m&&!s.players[m].hold))return drop(s,id);
   if(!a){if(m&&h&&!s.players[m].hold){s.players[m].hold=by(h,id);p.hold=null;emit(s,'give',{x:p.x,y:p.y,id})}return}
-  let EG='';const[x,y]=tk.split(',').map(Number),E=(k,o)=>emit(s,k,{x:x+.5,y:y+.5,id,...(EG?{g:EG}:{}),...o}),take=it=>{p.hold=by(it,id);E('take')},bad=m=>E('bad',{m:s.shop==='bung'?m:m.replaceAll('봉투',cnOf(s)).replace('붕어빵','음식')});
+  let EG='',ZS='';const[x,y]=tk.split(',').map(Number),E=(k,o)=>emit(s,k,{x:x+.5,y:y+.5,id,...(EG?{g:EG}:{}),...(ZS?{zs:ZS}:{}),...o}),take=it=>{p.hold=by(it,id);E('take')},bad=m=>E('bad',{m:s.shop==='bung'?m:m.replaceAll('봉투',cnOf(s)).replace('붕어빵','음식')});
   {const q=cartDo(s,id,a);if(q){if(q.f){q.f();return E(q.e)}if(q.m)return bad(q.m);if(q.no)return;if(q.go)q.go();else if(!q.ok)return}}
   if(a.t==='serve'&&a.dt){a.dt=0;return E('clean')}
   if(a.t==='packer'){if(!a.i||a.p<1)return bad(a.i?'포장하는 중':'옆 진열대에 붕어빵 필요');if(h)return drop(s,id);p.hold=by(a.i,id);a.i=null;a.p=0;return E('bag')}
@@ -356,7 +356,7 @@ export function grab(s,id,tk,ok){const p=s.players[id];if(!p)return;
     if(h.k==='plate'&&plateAdd(h,by({k},id)))return E('put');return drop(s,id)}
   if(TWO[a.t]){const T=TWO[a.t];if(h&&h.k!=='bag'&&!(h.k==='ing'&&T.st[a.st])&&!(h.k==='cart'&&isBed(a.t)))return drop(s,id);
       if(a.st==='x'){if(h)return bad('빈손으로 집기');p.hold={k:'burnt',f:a.t};a.st='e';a.p=0;a.n=0;a.gd=0;return E('scraped')}
-      const z=T.st[a.st];if(z){const nd=needAt(s,tk,id);if(nd&&!hasIng(s,tk,h))return bad(ndName(s,tk)+' 필요');EG=nd==='cold'?'':nd;p.lk=tk;if(a.st==='e'&&!(a.rp>0)){a.gd=0;a.rp=0;a.by={}}(a.by=a.by||{})[id]=1;
+      const z=T.st[a.st];if(z){const nd=needAt(s,tk,id);if(nd&&!hasIng(s,tk,h))return bad(ndName(s,tk)+' 필요');EG=nd==='cold'?'':nd;ZS=a.t+':'+a.st+(a.rp||0);p.lk=tk;if(a.st==='e'&&!(a.rp>0)){a.gd=0;a.rp=0;a.by={}}(a.by=a.by||{})[id]=1;
         if(z[2]){if(CHK[a.t]&&a.st==='f'&&a.rp===1){a.nm=nomu(s,a)?1:0;if(a.nm)E('nomu')}a.rp=(a.rp||0)+1;a.pf=(a.rp>1?a.pf||0:0)+(ok?1:0);if(a.rp<z[2])return E(z[1],{q:ok?a.rp:0});a.rp=0;if(a.st==='m'){a.gd=id!=='w0'&&(PLAYS[z[1]]?a.pf>=z[2]-1:a.p<=goldSec(s))?1:0;if(a.gd)E('gold')}a.pf=0}a.st=T.nx[a.st];a.p=0;if(a.st==='d'){a.n=BAL.two[a.t].n;E('done')}return E(z[1],z[2]?{q:ok?z[2]:0}:{})}
       if(a.st==='z')return bad('손님이 쉬는 중');if(a.st!=='d')return bad('익는 중');const src=by({by:{...(a.by||{})},...(a.gd?{gd:1}:{}),...(a.nm>0?{nm:1}:{})},id);if(!h){p.hold={k:'bag',c:[],by:{}};bagAdd(p.hold,a.t,src)}else if(!bagAdd(h,a.t,src))return bad('봉투가 꽉 참');if(a.nm>0)a.nm--;
       if(--a.n<=0){a.st=T.nx.z?'z':'e';a.p=0;a.gd=0}return E('take')}

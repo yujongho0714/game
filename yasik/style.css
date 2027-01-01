@@ -306,3 +306,8 @@ body.inpc #bGrab{visibility:hidden}body.duo #zoom>p b,body.duo #zoom2>p b{font-s
 @media(max-height:520px) and (min-width:561px){.padb{padding:8px 12px}.ptb{margin-bottom:5px}.ptb button{padding:2px 12px 4px}.padb .pc{padding:7px 12px}.padb .pic{width:auto;max-height:44vh;max-width:100%}.padb .kl{gap:4px}.padb .kl button{min-height:28px;font-size:14.5px;padding:1px 6px 2px 11px}.padb .kl em{height:23px}.padb .pt{margin:3px;font-size:13px}.padb .row{margin-top:5px}.pn{min-height:24px;font-size:15px;margin-top:0}}
 .padb .kl .prs{background:#ffd23e;box-shadow:0 1px 0 #d2ba8c;transform:translateY(2px)}
 .fx{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}.fh2:not(:empty)~.fx,.callp.fri:has(.phb) .fx{display:none}
+
+/* v19 등록·설치 */
+.reg{flex:1;min-width:0;text-align:left;color:#5a3a20}.reg h3{margin:0 0 6px;font-size:22px;color:#c8401f}.reg ol,.insb ol{margin:0;padding-left:22px;line-height:1.5;font-size:16px}.reg li,.insb li{margin:0 0 6px}.insb ol{text-align:left;font-size:18px;color:#5a3a20}.insb p{margin:8px 0 0;color:#8a6a4a;font-size:15px}
+.wv{display:flex;align-items:center;gap:6px;margin-top:10px;padding:10px 14px;border-radius:12px;background:#fff1c4;color:#8a5a1c;font-size:16px}.wv i{width:9px;height:9px;border-radius:50%;background:#ef8a1c;animation:wv 1.1s infinite}.wv i:nth-child(2){animation-delay:.18s}.wv i:nth-child(3){animation-delay:.36s}@keyframes wv{0%,70%,100%{opacity:.25;transform:scale(.8)}30%{opacity:1;transform:scale(1.25)}}
+.pl.pair [data-b="8"],.pl.pair [data-b="16"]{animation:prk 1s infinite}@keyframes prk{0%,100%{fill:#fff6e2}50%{fill:#ff9a1e}}
