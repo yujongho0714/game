@@ -1,0 +1,15 @@
+import re
+t=open('/home/claude/foodstreet/tools/try_stall.py').read();i=t.index("  st(.1);g.click('#so')");j=t.index("finally:")
+t=t[:i]+'''  st(.1);g.click('#so');g.wait_for_selector('.shop');ev("document.querySelector('[data-s=buffet]').click()");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='buffet'",polling=100);st(.1)
+  for i in(0,1):bt(i,9);st(.2)
+  ev("()=>{const{S,st:s}=__g;s.mb=0;if(!s.menu.includes('gimbap_mayo'))S.sideSet(s,'gimbap_mayo',1);for(const w in s.players)S.setReady(s,w);s.spawnT=1e9}");st(.2)
+  k=ev("()=>{const s=__g.st,S=__g.S,k=Object.keys(s.tiles).find(k=>s.tiles[k].t==='gimbap_mayo');Object.assign(s.tiles[k],{st:'q',rp:0,ms:null,by:{}});const[X,Y]=k.split(',').map(Number),d=[[0,1],[0,-1],[1,0],[-1,0]].find(([a,b])=>!s.tiles[(X+a)+','+(Y+b)]&&Y+b>0&&Y+b<S.H-1);const p=s.players.h;p.x=X+.5+d[0]*.9;p.y=Y+.5+d[1]*.9;p.dx=-d[0];p.dy=-d[1];p.hold=null;return k}");st(.3);bt(0,0);st(.3);ok('김밥 속 고르기 뜸',g.locator('.fpk .gm button').count()==8,k);pic('g1')
+  ax(0,1,0);st(.1);ax(0,0,0);st(.1);ax(0,0,1);st(.1);ax(0,0,0);st(.1);bt(0,0);st(.2);ok('고른 것 올라감',ev(f"(__g.st.tiles['{k}'].ms||[]).join()")=='5',ev(f"JSON.stringify(__g.st.tiles['{k}'].ms)"))
+  for _ in range(4):bt(0,0);st(.15)
+  st(.6);pic('g2')
+  for _ in range(3):bt(0,0);st(.15)
+  ok('다 올리면 다음으로',ev(f"__g.st.tiles['{k}'].st")!='q' and g.locator('.fpk').count()==0,ev(f"__g.st.tiles['{k}'].st"));st(.3);pic('g3');b.close()
+'''+t[j:]
+t=t.replace("open:['bung']","open:['bung','buffet']")
+open('/tmp/try_gim_run.py','w').write(t.replace("open('tools/","open('/home/claude/foodstreet/tools/"))
+exec(compile(t,'gim','exec'))

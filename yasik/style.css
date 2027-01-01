@@ -373,3 +373,4 @@ body.crane .goods,body.crane .rdy,body.crane .ptop,body.crane .mstb,body.crane #
 body.bigv .rdy{flex-direction:row;gap:12px;align-items:flex-end}body.bigv .rdy small{position:absolute;left:0;right:0;bottom:calc(100% + 5px);text-align:center;white-space:nowrap}body.bigv .rdy #cr{margin:0}body.bigv .rdy .btn{white-space:nowrap}
 body.strip #love{left:calc(max(10px,env(safe-area-inset-left)) + 2px)!important;top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important;transform:none!important;width:96px}body.strip #combo{top:calc(max(8px,env(safe-area-inset-top)) + 118px)}
 body.bigv #ui>.mstb{top:auto;bottom:56px}
+.fpk .gm>div{display:grid;grid-template-columns:repeat(4,auto);gap:7px}.fpk .gm h5 b{font-weight:400;color:#d8432a}.fpk .gm button{white-space:nowrap;padding:2px 9px 5px}.fpk .gm button.ok{opacity:.55}.fpk .gm button.ok u{background:#5fae57}.fpk .gm img{width:clamp(40px,4.4vw,70px);height:clamp(34px,3.6vw,56px)}
