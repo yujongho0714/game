@@ -4,12 +4,13 @@ q1=(403-119)/(384-79);top=68;yr=lambda y:(y-242)*q1+top
 ys=np.array([259.5,261,265,272,282,294,308,324,342,362,384,408,432,456,480,505,522,536.])
 L=np.interp(ys,[259,265,282,308,342,384,432,470,510,536],[226,196,158,125,106,98,104,112,122,132]);R=462-L;L[0],R[0]=225,237
 F=np.interp(ys,[259,265,282,308,342,384,432,470,510,536],[8,44,84,116,136,142,140,134,120,104]);B=np.interp(ys,[259,265,282,308,342,384,432,470,510,536],[8,44,86,114,132,138,132,118,92,62]);hz=713
+zz=lambda z:386+46*(1-2*np.abs(((z+9)/31)%1-.5)*1.0)**1.0*np.clip(1.15-(z-20)/150,.45,1)
 def th(v,x,y,z):
     if v=='f':
-        u=231+(x-231)*1.03;a=samp(hk,u,y);return samp(h,u,y),a
+        u=231+(x-231)*1.03;a=samp(hk,u,y)*(1-sm(y-zz(z),-3,3)*sm(z,14,24)*sm(np.abs(x-231),62,74));return samp(h,u,y),a
     if v=='b':
         u=1164-(x-231)*.99;return samp(h,u,np.minimum(y,531)),samp(hk,u,y)
-    u=hz-z*.98;return samp(h,u,np.minimum(y,528)),samp(hk,u,y)
+    u=hz-z*.98;cut=1-sm(y-zz(z),-3,3)*sm(z,14,24);return samp(h,u,np.minimum(y,528)),samp(hk,u,y)*cut
 cz=(SZ-((705-513)*.59+606))  # 머리 가운데 깊이
 toM=lambda X,Y,Z:np.stack([(X-231)*q1*S,(Y0-yr(Y))*S,(Z*q1+cz-2)*S],1)
 loft('hair',ys,L,R,F,B,0,th,512,384,cols=64,rows=34,xf=lambda P:toM(P[:,0],P[:,1],P[:,2]),mix=.18,alpha=True,sidew=(66,78))

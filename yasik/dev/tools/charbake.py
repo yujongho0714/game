@@ -73,8 +73,9 @@ def arm(name,sh,tip,bsh,btip,mir):
             while k<34 and nd.map_coordinates(rk,[[c[1]+o*nrm[1]*k],[c[0]+o*nrm[0]*k]],order=1)[0]>.5:k+=.5
             e.append(min(k,[30,27,25,24,24,24,24,24,24,24,24,24,24,20,20,20,20,20,20][int(t*18)]))
         W0.append(-e[0]);W1.append(e[1])
-    W0,W1=np.array(W0),np.array(W1);W0[-1]=-4;W1[-1]=4;dep=(W1-W0)/2;dep=np.where(tv>.74,dep*.72,dep);dep[:2]=dep[2]
+    W0,W1=np.array(W0),np.array(W1);W0[-1]=-4;W1[-1]=4;dep=(W1-W0)/2;dep=np.where(tv>.74,dep*.72,dep);dep[:2]=dep[2];k=np.array([.45,.86,1.0]);mid=(W0+W1)/2;W0[:3]=mid[:3]+(W0[2]-mid[2])*k;W1[:3]=mid[:3]+(W1[2]-mid[2])*k;dep[:3]=dep[3]*k
     def ta(v,x,y,z):
+        c0=np.interp(y,tv,(W0+W1)/2);hw=np.interp(y,tv,(W1-W0)/2);x=c0+np.clip((x-c0)/np.maximum(hw,1),-.74,.74)*hw
         if v=='f':p=sh[:,None,None]+d[:,None,None]*y*ln+nrm[:,None,None]*x
         elif v=='b':p=bsh[:,None,None]+bd[:,None,None]*y*bl-bn[:,None,None]*x
         else:return None
