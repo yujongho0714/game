@@ -21,6 +21,7 @@ try:
    seen.append(F())
    if F()=='dr':break
    if F()=='ty':stick(.95,.05);continue
+   if F() in('opt','gp'):stick(.05,-.95);continue
    stick(.2,-.95) if 'ins' in seen[-1:] or 'fsb' in seen[-1:] else stick(-.2,.95)
   ok('꾸미기까지 감',F()=='dr',seen);bt(0);st(.5);ok('반반 꾸미기 열림',g.locator('.dh').count()==2);bt(9);bt(9,1);st(1.2);ok('돌아옴',g.is_visible('#mk'))
   g.evaluate("document.querySelector('#so').click()")
