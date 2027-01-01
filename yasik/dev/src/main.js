@@ -350,7 +350,7 @@ function dress(back,one){if(!one&&duoOK())return duoDress(back);mode='dress';$('
     on(box,'#by',()=>{const c=cost();if(me.coin<c)return toast('코인이 '+won(c-me.coin)+' 모자라요. 장사하면 쌓여요');me.coin-=c;for(const t of TABS){const o=t[2].find(o=>o[0]===try_[t[1]]);if(o[2])me.own[t[1]+o[0]]=1}LS.s('coin',me.coin);LS.s('own',me.own);AU.k('cash');AU.p('el_spark1',.7,1,.15);keep();draw()})};
   const keep=()=>{const o={...me.look};for(const t of TABS){const q=t[2].find(o=>o[0]===try_[t[1]]);if(!q[2]||has(t[1]+q[0]))o[t[1]]=try_[t[1]];o[t[3]]=try_[t[3]]}me.look=o;LS.s('look',o)};
   draw();on(top,'#opd',b=>{click();opSet(!op.on);b.className='btn s '+(op.on?'y':'w');b.textContent='운영자 모드 '+(op.on?'켜짐':'꺼짐');keep();draw();toast(op.on?'꾸미기가 모두 공짜예요':'운영자 모드를 껐어요')});on(top,'#ok',()=>{me.name=top.querySelector('input').value.trim().slice(0,6);LS.s('name',me.name);keep();IC.me=meIcon();W.mir.root.visible=W.mirPl.visible=false;back()})}
-const DD=makeDuo({get W(){return W},AU,el,ui,LS,TABS,won,toast,me,op:()=>op.on,thumb:thumbOf,get pads(){return pads},save:(a,b,n)=>{me.look=a;LS.s('look',a);LS.s('look2',b);IC.me=meIcon();if(st&&!st.demo&&st.players.g&&!guestId){st.players.g.look=b}}});
+const DD=makeDuo({get W(){return W},AU,el,ui,LS,TABS,won,toast,me,op:()=>op.on,setOp:v=>opSet(v),thumb:thumbOf,get pads(){return pads},save:(a,b,n)=>{me.look=a;LS.s('look',a);LS.s('look2',b);IC.me=meIcon();if(st&&!st.demo&&st.players.g&&!guestId){st.players.g.look=b}}});
 function duoDress(back){mode='dress2';$('#hud').hidden=$('#pad').hidden=$('#tools').hidden=$('#coach').hidden=true;DD.open(back)}
 const meIcon=()=>{const c=new M.Chef(me.look);c.anim(.01,0,0,0);return W.icon(c.root,72,{from:[.6,1.3,2.9],at:[0,.82,0]})};
 // ── 운영자 모드: 설정에서 켜고 끔. 자동 플레이·배속·돈·하루 넘기기(시험용)
