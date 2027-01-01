@@ -279,12 +279,19 @@ export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.
 const bump=(s,p,id,x,y)=>s.hard&&others(s,p,id).some(q=>{const d=Math.hypot(q.x-x,q.y-y);return d<BR&&d<Math.hypot(q.x-p.x,q.y-p.y)});
 export function move(s,p,mx,my,dt,id){
   if(p.sl>0){mx=p.dx*1.25;my=p.dy*1.25}else if(p.dsh>0){if(Math.hypot(mx,my)<.3){mx=p.dx;my=p.dy}}const l=Math.hypot(mx,my);p.mv=l>.12?Math.min(1,l):0;if(!p.mv)return;
-  const ds=p.dsh>0;if(ds)p.dsh-=dt;const ux=mx/l,uy=my/l;p.dx=ux;p.dy=uy;
+  const ds=p.dsh>0;if(ds)p.dsh-=dt;const ux=mx/l,uy=my/l;if(l>.3||ds){p.dx=ux;p.dy=uy}
   // 넓은 데서는 달리고, 바로 앞에 기구나 창구가 있으면 걸음
-  const near=!ds&&[.62,.82].some(q=>solid(s,Math.floor(p.x+ux*q),Math.floor(p.y+uy*q))),run=p.rn==null?0:p.rn;p.rn=near?Math.max(.3,run-dt*3.5):Math.min(1,run+dt*5);
+  // 조리대를 따라 비스듬히 지나갈 때는 안 느려지고, 똑바로 다가갈 때만 걸음
+  const fx=Math.abs(ux)>.86?Math.sign(ux):0,fy=Math.abs(uy)>.86?Math.sign(uy):0,near=!ds&&(fx||fy)&&[.62,.82].some(q=>solid(s,Math.floor(p.x+fx*q),Math.floor(p.y+fy*q))),run=p.rn==null?0:p.rn;p.rn=near?Math.max(.3,run-dt*3.5):Math.min(1,run+dt*5);
   const v=(BAL.walk+(spd(s)-BAL.walk)*p.rn)*(ds?0:Math.min(1,l*1.15))*dt+(ds?BAL.dash*dt:0);
   const r=BAL.radius,hit=(x,y)=>solid(s,Math.floor(x-r),Math.floor(y-r))||solid(s,Math.floor(x+r),Math.floor(y-r))||solid(s,Math.floor(x-r),Math.floor(y+r))||solid(s,Math.floor(x+r),Math.floor(y+r))||(bump(s,p,id,x,y)&&(p.bmp=1));
-  const nx=p.x+ux*v,ny=p.y+uy*v;
+  let sx=ux*v,sy=uy*v;const bx=ux&&hit(p.x+sx,p.y),by_=uy&&hit(p.x,p.y+sy);
+  // 벽에 닿은 채 비스듬히 밀면 벽을 따라 제 속도로 미끄러짐
+  if(bx&&!by_&&Math.abs(uy)>=.5)sy=Math.sign(uy)*v*Math.max(.92,Math.abs(uy));if(by_&&!bx&&Math.abs(ux)>=.5)sx=Math.sign(ux)*v*Math.max(.92,Math.abs(ux));
+  // 기구에 똑바로 밀면 그 기구 가운데로 살짝 맞춰 줌
+  const mid=(a,w)=>{const c=Math.floor(a)+.5-a;return Math.sign(c)*Math.min(w,Math.abs(c))};
+  if(by_&&Math.abs(ux)<.3&&solid(s,Math.floor(p.x),Math.floor(p.y+Math.sign(uy)*.8)))sx=mid(p.x,v*.3);if(bx&&Math.abs(uy)<.3&&solid(s,Math.floor(p.x+Math.sign(ux)*.8),Math.floor(p.y)))sy=mid(p.y,v*.3);
+  const nx=p.x+sx,ny=p.y+sy;
   if(!hit(nx,p.y))p.x=nx;else if(Math.abs(ux)>.7&&Math.abs(uy)<.5){ // 모서리에 걸리면 살짝 밀어 줌
     const c=Math.floor(p.y)+.5,d=Math.sign(c-p.y)*Math.min(v*.7,Math.abs(c-p.y));if(!hit(p.x,p.y+d)&&!solid(s,Math.floor(p.x+Math.sign(ux)*.8),Math.floor(p.y)))p.y+=d}
   if(!hit(p.x,ny))p.y=ny;else if(Math.abs(uy)>.7&&Math.abs(ux)<.5){
@@ -295,7 +302,7 @@ export function aim(s,p,empty,id){let best=null,bs=-9;const cx=Math.floor(p.x),c
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){
     if(x<0||y<0||x>=W||y>=H)continue;const k=key(x,y),has=!!s.tiles[k];if(empty?has:!has)continue;if(has&&s.tiles[k].t.startsWith('deco'))continue;if(empty&&x===cx&&y===cy)continue;
     const ex=x+.5-p.x,ey=y+.5-p.y,d=Math.hypot(ex,ey);if(d>(empty?1.7:1.42))continue;
-    const c=(ex*p.dx+ey*p.dy)/d;if(c<(empty?.2:-.15))continue;const ht=!empty&&id&&s.phase==='open'?hint(s,id,k).g||'':'',ok=ht&&ht!=='내려놓기'&&!(ht==='놓기'&&has&&s.tiles[k].t==='counter'),pl=has&&s.tiles[k].t==='counter'&&!s.tiles[k].i;const sc=c*1.3-d+(ok?.22:0)+(k===fk?ok?.75:pl&&!hd?0:.55:0)+(ht==='주기'?.7:0)+(k===p.tk?.1:0);if(sc>bs){bs=sc;best=k}}
+    const c=(ex*p.dx+ey*p.dy)/d;if(c<(empty?.2:-.15))continue;const ht=!empty&&id&&s.phase==='open'?hint(s,id,k).g||'':'',ok=ht&&ht!=='내려놓기'&&!(ht==='놓기'&&has&&s.tiles[k].t==='counter'),pl=has&&s.tiles[k].t==='counter'&&!s.tiles[k].i;const sc=c*1.3-d+(ok?.22:0)+(k===fk?ok?.75:pl&&!hd?0:.55:0)+(ht==='주기'?.7:0)+(k===p.tk?.16:0);if(sc>bs){bs=sc;best=k}}
   return best}
 const by=(it,id)=>{it.by=it.by||{};it.by[id]=1;return it};
 const merge=(a,b)=>{a.by={...(a.by||{}),...(b.by||{})}};

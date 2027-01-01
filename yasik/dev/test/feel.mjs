@@ -1,0 +1,2 @@
+import * as S from '../src/sim.js';const s=S.newGame('cafe');S.addPlayer(s,'h',{},'a');s.phase='open';const p=s.players.h;const go=(x,y,ux,uy,n)=>{Object.assign(p,{x,y,rn:1,dsh:0});for(let i=0;i<n;i++)S.move(s,p,ux,uy,1/60,'h');return[+(p.x-x).toFixed(2),+(p.y-y).toFixed(2)]};
+const H=S.H;console.log('빈 곳 1/2초',go(3,H/2,1,0,30),'조리대에 비스듬히',go(3.5,H-1.4,.707,.707,30),'거의 정면',go(3.3,H-1.5,.2,.98,30),'x끝',p.x.toFixed(2));
