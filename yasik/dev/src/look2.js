@@ -14,7 +14,7 @@ export const TM={
  chick:{fl:'chick',fs:3.6,ro:.34,wl:'wwhite',ws:1.8,up:'#f6e2b4',bd:'#8d2f22',dr:'#f0b53a',hd:'#8d2f22',tp:['#dfe5e8',4],ap:'#c8352a',sun:'#ffeccb',k:1.0},
  truck:{fl:'bung',fs:2.8,ro:.55,bd:'#1e5fa8',dr:'#2f86d6',hd:'#f4f1ea',tp:['#d5dce2',4],ap:'#ffcf3a',sun:'#ffe0b0',k:1.05},
  tang:{fl:'snack',fc:'#ffd9df',fs:2.9,ro:.40,wl:'wwhite',ws:1.6,up:'#f59db0',bd:'#a92b4d',dr:'#ea5d80',hd:'#fff3dc',tp:['#fff4f1',7],ap:'#ffe2a0',sun:'#fff0e6',k:1.0},
- pizza:{fl:'chick',fc:'#f0b890',fs:3.0,ro:.50,wl:'wbrick',ws:2,up:'#f3dfb6',bd:'#1e5238',dr:'#2f7a52',hd:'#e0b04a',tp:['#ece4d6',7],ap:'#c8352a',sun:'#ffd9a4',k:1.0},
+ pizza:{fl:'pizza',fs:3.2,ro:.50,wl:'wbrick',ws:2,up:'#f3dfb6',bd:'#1e5238',dr:'#2f7a52',hd:'#e0b04a',tp:['#ece4d6',7],ap:'#c8352a',sun:'#ffd9a4',k:1.0},
  rest:{fl:'cafe',fc:'#c9a58a',fs:2.5,ro:.36,wl:'wslat',ws:2.2,up:'#29473f',bd:'#1d2f2b',dr:'#35574d',hd:'#d9a94a',tp:['#efe9df',7],ap:'#d9a94a',sun:'#ffdcae',k:.98},
  buffet:{fl:'snack',fc:'#f3dcc0',fs:2.9,ro:.34,wl:'wslat',ws:2.2,up:'#7c2636',bd:'#56202a',dr:'#8f3443',hd:'#d9a94a',tp:['#f4ede0',7],ap:'#e0b04a',sun:'#ffeccb',k:1.0},
  motel:{fl:'pub',fc:'#d7c4e4',fs:3.4,ro:.44,wl:'wwhite',ws:1.8,up:'#8a79b8',bd:'#3d3460',dr:'#6a5b9c',hd:'#ffd34d',tp:['#eae4f4',7],ap:'#ff8fb4',sun:'#ffe6d8',k:1.0},
@@ -23,6 +23,14 @@ const tl=new T.TextureLoader,TX={};const tex=(n,c)=>{if(TX[n])return TX[n];const
 // 바닥·벽은 자리 좌표로 무늬를 깔아 이음새가 없음
 export function surf(n,w,h,s,ro,o={}){const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(u.getX(i)-.5)*w/s+(o.ox||0),(u.getY(i)-.5)*h/s);return new T.Mesh(g,new T.MeshStandardMaterial({map:tex(n,1),normalMap:tex(n+'_n'),normalScale:new T.Vector2(.9,.9),roughness:ro,metalness:0,envMapIntensity:o.ev??1.25,color:o.c||'#ffffff'}))}
 export function floor(sp,w,d,x,z,y=.022){const t=TM[sp];if(!on||!t)return null;const m=surf(t.fl,w,d,t.fs,t.ro,{c:t.fc});m.rotation.x=-PI/2;m.position.set(x,y,z);m.receiveShadow=true;return m}
+// 가운데 바닥: 옅은 문양 하나와 등불이 떨어진 자리(부딪힘 없음)
+const DC={};export function decal(sp){const t=TM[sp];if(!on||!t)return new T.Group;const G=new T.Group,col={snack:'#3f8f7c',burger:'#c9352a',cafe:'#3b2013',bung:'#ffcf3a',truck:'#ffe6b0',tang:'#ff9db4',pizza:'#8a3b22',rest:'#2a1408',buffet:'#8f3443',chick:'#8d2f22',pub:'#1e0f08',motel:'#4a3a78',hotel:'#b88a2c'}[sp];
+  const mk=(f)=>{const c=document.createElement('canvas');c.width=c.height=768;f(c.getContext('2d'));const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;return x};
+  const o=DC[sp]||(DC[sp]=mk(g=>{g.translate(384,384);g.strokeStyle=g.fillStyle=col;g.lineWidth=9;for(const r of[368,338]){g.beginPath();g.arc(0,0,r,0,7);g.stroke()}const leaf=(l,w)=>{g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(w,-l*.5,0,-l);g.quadraticCurveTo(-w,-l*.5,0,0);g.fill()};
+    if(sp==='pizza'||sp==='pub'||sp==='rest')for(let i=0;i<40;i++){g.save();g.rotate(i/40*PI*2);g.translate(0,-262);g.rotate(1.15);leaf(64,17);g.rotate(.85);leaf(64,17);g.restore()}else for(let i=0;i<24;i++){g.save();g.rotate(i/24*PI*2);g.translate(0,-250);leaf(66,i%2?26:12);g.restore()}
+    g.lineWidth=6;g.beginPath();g.arc(0,0,222,0,7);g.stroke();for(let i=0;i<12;i++){g.save();g.rotate(i/12*PI*2);if(i%2)leaf(200,40);else{leaf(150,24);g.beginPath();g.arc(0,-180,11,0,7);g.fill()}g.restore()}})),
+  l=DC.l||(DC.l=mk(g=>{const q=g.createRadialGradient(384,384,20,384,384,380);q.addColorStop(0,'rgba(255,205,130,1)');q.addColorStop(.5,'rgba(255,190,110,.45)');q.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=q;g.fillRect(0,0,768,768)}));
+  const p=(tx,w,y,m)=>{const q=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,...m}));q.rotation.x=-PI/2;q.position.y=y;q.renderOrder=1;G.add(q)};p(o,3.1,.032,{opacity:.17});p(l,4.6,.034,{opacity:.13,blending:T.AdditiveBlending});return G}
 // 조리대 모형: 그늘(구워진 밝기)은 살리고 색만 가게 색으로
 const CC={};const lum=(r,g,b)=>.3*r+.59*g+.11*b;
 function recol(n,sp){const key=n+sp;if(CC[key])return CC[key];const g0=blGeo(n),t=TM[sp],g=g0.clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),hd=C(t.hd),ap=C(t.ap);

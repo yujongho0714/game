@@ -23,6 +23,7 @@ save('snack',*tiles(12,12,choose(['#eadbbd','#f0e4ca','#e3d1ae','#a9cbbb','#e8d5
 ck=lambda a,b:(lambda i,j:np.where(((i+j)%2==0)[...,None],hx(a),hx(b)))
 save('burger',*tiles(4,4,ck('#efe4cf','#4b4b52'),'#8b847a',g=.012,bev=.03,var=.025,spk=1,seed=5),st=2.0)
 save('chick',*tiles(4,4,ck('#f0dcae','#b9482f'),'#8d7a5c',g=.014,bev=.035,var=.04,spk=1,seed=8),st=2.0)
+save('pizza',*tiles(4,4,ck('#dcb688','#bd6446'),'#9c6a4a',g=.008,bev=.03,var=.05,spk=1,seed=18),st=1.8)
 save('wsnack',*tiles(6,6,choose(['#6fab9a','#7db8a6','#639e8e','#88c0ae'],[.4,.3,.2,.1],6,6,6),'#dfe8dc',g=.035,bev=.10,var=.05,seed=9))
 save('wwhite',*tiles(6,12,choose(['#f3ede0','#ebe3d2','#f8f3e8'],[.5,.25,.25],4,6,12),'#b9ae9a',g=.05,bev=.12,var=.02,off=.5,seed=12))
 save('wbrick',*tiles(6,16,choose(['#a5472f','#b4553a','#8f3b28','#bb6547'],[.4,.3,.2,.1],5,6,16),'#cdb89c',g=.07,bev=.16,var=.08,off=.5,seed=14,spk=1),st=4)
