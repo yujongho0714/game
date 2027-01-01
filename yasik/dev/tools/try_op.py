@@ -8,7 +8,7 @@ try:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
   for W,H in((820,380),(400,780)):
    g=b.new_page(viewport={'width':W,'height':H});g.set_default_timeout(60000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:300]))
-   g.goto('http://localhost:8781/');g.wait_for_function('window.__g',polling=200);g.wait_for_timeout(500)
+   g.goto('http://localhost:8781/?al=0');g.wait_for_function('window.__g',polling=200);g.wait_for_timeout(500)
    g.evaluate("[...document.querySelectorAll('button')].find(b=>/꾸미기/.test(b.textContent)).click()");g.wait_for_selector('#opd');g.wait_for_timeout(1200)
    n0=g.locator('.dress .it em').count();g.click('#opd');g.wait_for_timeout(600);ok(f'{W} 값 표시 사라짐',n0>0 and g.locator('.dress .it em').count()==0,n0)
    look=lambda:g.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/look$/.test(k))))")

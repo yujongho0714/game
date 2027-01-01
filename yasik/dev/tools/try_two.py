@@ -1,5 +1,5 @@
 t=open('/home/claude/foodstreet/tools/try_pub.py').read();a=t.index("t=t[:i]+'''");b=t.index("'''+t[j:]")
-t=t[:a]+"""t=t[:i]+'''  st(.1);g.click('#so');g.wait_for_selector('.shop');ev("document.querySelector('[data-s=pub]').click()");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
+t=t[:a]+"""t=t[:i]+'''  st(.1);g.click('#so');g.wait_for_selector('.mapv .shop',state='attached');ev("[1,2].forEach(()=>{const e=document.querySelector('[data-s=pub]');e&&e.click()})");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
   def mv(n,w):
    for i in(0,1):
     k='hg'[i];ev("()=>{const s=__g.st;s.players.h.x=6.5;s.players.h.y=5.5;s.players.g.x=8.5;s.players.g.y=5.5}");x=ev(f"[__g.st.players.{k}.x,__g.st.players.{k}.y]");ax(i,0,-1);st(.5);ax(i,0,0);st(.1);y=ev(f"[__g.st.players.{k}.x,__g.st.players.{k}.y]");d=abs(x[0]-y[0])+abs(x[1]-y[1]);

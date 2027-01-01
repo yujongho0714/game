@@ -9,7 +9,7 @@ try:
   for W,H in((820,380),(400,780)):
    g=b.new_page(viewport={'width':W,'height':H});g.set_default_timeout(90000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:300]))
    g.add_init_script("const mk=i=>({index:i,id:'DualSense',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP=[mk(0),mk(1)];navigator.getGamepads=()=>GP;window.__raf=requestAnimationFrame;window.__mt=0;window.__q=[];window.requestAnimationFrame=f=>window.__mt?__q.push(f):__raf(f)")
-   g.goto('http://localhost:8775/');g.wait_for_function('window.__g',polling=200);g.click('#ty');g.wait_for_function('__g.TY&&__g.TY.on',polling=200);g.screenshot(path=f'/tmp/v19/pm{W}.png');go=lambda i:g.click(f'.tmc[data-i="{i}"]');go(3);g.evaluate("window.__mt=1");g.wait_for_timeout(300)
+   g.goto('http://localhost:8775/?al=0');g.wait_for_function('window.__g',polling=200);g.click('#ty');g.wait_for_function('__g.TY&&__g.TY.on',polling=200);g.screenshot(path=f'/tmp/v19/pm{W}.png');go=lambda i:g.click(f'.tmc[data-i="{i}"]');go(3);g.evaluate("window.__mt=1");g.wait_for_timeout(300)
    g.evaluate("window.T0=performance.now();window.fr=(n,d=.033)=>{const R=__g.W.R,r=R.render;for(let i=0;i<n;i++){T0+=d*1000;if(i<n-1)R.render=()=>{};{const q=__q;__q=[];q.forEach(f=>f(T0))}R.render=r}}");st=lambda t:g.evaluate("t=>fr(Math.round(t/.033))",t)
    e=lambda q:g.evaluate('()=>__g.TY.T.'+q);B=g.locator('.tg.p0').bounding_box();cx,cy=B['x']+B['width']/2,B['y']+B['height']/2
    st(.3);g.mouse.move(cx,cy);g.mouse.down();g.mouse.up();st(.1);ok(f'{W}x{H} 터치 한 번에 한 조각',e('sl.length')==1);st(1);ok('안 누르면 안 썰림',e('sl.length')==1)

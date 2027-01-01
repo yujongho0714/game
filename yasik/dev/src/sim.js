@@ -518,11 +518,13 @@ export const ndName=(s,k)=>{const g=needAt(s,k);return g==='cold'?{mu:'치킨무
 export const ndIc=(s,k)=>{const g=needAt(s,k);return g==='cold'?subOf(s.tiles[k]):g};
 export const igNeed=s=>{const o=[];for(const m of s.menu){const N=NEED[m];if(N&&TWO[m])for(const q of TWO[m].L)for(const g of N[q]||[])if(g&&!o.includes(g))o.push(g)}return o};
 export function ensureIng(s){if(s.shop==='bung')return;const want=s.ing?igNeed(s):[],T=s.tiles;if(s.menu.some(isDk)&&!want.includes('cold'))want.push('cold');for(const k in T)if(T[k].t==='ig_cold'&&k.endsWith(','+(H-1)))T[k]={t:'counter'};for(const k in T)if(isIg(T[k].t)&&!want.includes(T[k].t.slice(3)))T[k]=T[k].w?{t:'decow',fix:1}:{t:'counter'};
+  // 화면 아래로 잘리던 재료통을 옆줄로(한 번만)
+  if(!flipOf(s.shop)&&s.igm!==1&&Object.keys(T).some(k=>isIg(T[k].t))){s.igm=1;const B=Object.keys(T).filter(k=>isIg(T[k].t)&&+k.split(',')[1]===H-1),F=Object.keys(T).filter(k=>{const[x,y]=k.split(',').map(Number);return(x===0||x===W-1)&&y>0&&y<H-1&&T[k].t==='counter'&&!T[k].i&&!T[k].fix}).sort((a,b)=>a.split(',')[1]-b.split(',')[1]);for(const k of B){const f=F.shift();if(!f)break;const q=T[k];T[k]=T[f];T[f]=q}}
   const miss=want.filter(g=>!hasIg(s,g));if(!miss.length)return;const pt=k=>k.split(',').map(Number),st=g=>Object.keys(T).filter(k=>NEED[T[k].t]&&Object.values(NEED[T[k].t]).some(q=>q.includes(g))).map(pt);
   const all=Object.keys(T).filter(k=>TWO[T[k].t]&&s.menu.includes(T[k].t)).map(pt);if(!all.length)return;const cx=all.reduce((n,q)=>n+q[0],0)/all.length,cy=all.reduce((n,q)=>n+q[1],0)/all.length;
   // 냉장고는 키가 커서 옆벽에
   if(miss.includes('cold')){const side=k=>{const[x,y]=pt(k);return(x===0||x===W-1)&&y>0&&y<H-1},q=Object.keys(T).filter(k=>side(k)&&(T[k].t==='counter'&&!T[k].i||T[k].t==='decow')).sort((a,b)=>{const d=k=>{const[x,y]=pt(k);return Math.min(...all.map(q=>Math.hypot(q[0]-x,q[1]-y)))+(T[k].t==='decow'?.6:0)};return d(a)-d(b)})[0];if(q){T[q]={t:'ig_cold',...(T[q].t==='decow'?{w:1}:{})};miss.splice(miss.indexOf('cold'),1)}}
-  let free=Object.keys(T).filter(k=>T[k].t==='counter'&&!T[k].i&&!T[k].fix);const spare=free.length<7?1:2,sc=k=>{const[x,y]=pt(k);return Math.min(...all.map(q=>Math.hypot(q[0]-x,q[1]-y)))+.35*Math.hypot(x-cx,y-cy)};
+  let free=Object.keys(T).filter(k=>T[k].t==='counter'&&!T[k].i&&!T[k].fix);const spare=free.length<7?1:2,sc=k=>{const[x,y]=pt(k);return Math.min(...all.map(q=>Math.hypot(q[0]-x,q[1]-y)))+.35*Math.hypot(x-cx,y-cy)+(y===H-1&&!flipOf(s.shop)?6:0)};
   free=free.sort((a,b)=>sc(a)-sc(b)).slice(0,Math.max(0,Math.min(miss.length,free.length-spare)));
   // 조리대가 모자라면 가까운 벽 쪽 자리에 재료 선반을 둠
   if(free.length<miss.length){const q=Object.keys(T).filter(k=>T[k].t==='decow'&&DIR.some(([a,b])=>{const[x,y]=pt(k),X=x+a,Y=y+b;return X>=0&&Y>=0&&X<W&&Y<H&&!T[key(X,Y)]})).sort((a,b)=>sc(a)-sc(b));while(free.length<miss.length&&q.length){const k=q.shift();T[k]={...T[k],w:1};free.push(k)}}

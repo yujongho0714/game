@@ -10,7 +10,7 @@ try:
   def page(pad=0,pre=''):
    g=c.new_page();g.set_default_timeout(25000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:400]))
    g.add_init_script(SEED+pre+";const mk=i=>({index:i,id:'DualSense',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP="+('[mk(0),mk(1)]' if pad else '[]')+";navigator.getGamepads=()=>GP")
-   g.goto('http://localhost:8789/',timeout=60000);g.wait_for_function('window.__g',polling=200);g.evaluate("()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(this.getRenderTarget()||window.DR)return R.__r.call(R,a,b)}}");g.wait_for_timeout(300)
+   g.goto('http://localhost:8789/?al=0',timeout=60000);g.wait_for_function('window.__g',polling=200);g.evaluate("()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(this.getRenderTarget()||window.DR)return R.__r.call(R,a,b)}}");g.wait_for_timeout(300)
    if pad:
     for i in(0,1):g.evaluate(f'GP[{i}].buttons[0].pressed=true');g.wait_for_timeout(400);g.evaluate(f'GP[{i}].buttons[0].pressed=false');g.wait_for_timeout(200)
    return g

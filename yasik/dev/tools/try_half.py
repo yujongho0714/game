@@ -1,7 +1,7 @@
 # 모든 가게 포크레인 + 금고 반쪽
 t=open('/home/claude/foodstreet/tools/try_stall.py').read();i=t.index("  st(.1);g.click('#so')");j=t.index("finally:")
 t=t[:i]+'''  L=['pub','snack','burger','truck','tang','cafe','chick','pizza','rest','buffet']
-  st(.1);g.click('#so');g.wait_for_selector('.shop');ev("document.querySelector('[data-s=pub]').click()");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
+  st(.1);g.click('#so');g.wait_for_selector('.mapv .shop',state='attached');ev("[1,2].forEach(()=>{const e=document.querySelector('[data-s=pub]');e&&e.click()})");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
   for i in(0,1):bt(i,9);st(.1)
   def go(i,X,Y):
    for _ in range(50):

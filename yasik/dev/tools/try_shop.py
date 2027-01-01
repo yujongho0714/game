@@ -11,8 +11,8 @@ try:
   for k in L:
     T,sT,rp,hd=C[k];c=b.new_context(viewport={'width':W,'height':H});g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:400]))
     g.add_init_script('('+JS+")();const mk=i=>({index:i,id:'DualSense',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP="+('[mk(0),mk(1)]' if duo else '[]')+";navigator.getGamepads=()=>GP;localStorage.setItem('yasik_solo',JSON.stringify({money:900000,open:['bung','truck','snack','tang','cafe','burger','chick','pub','pizza','rest','buffet','motel','hotel'],shops:{}}))")
-    g.goto('http://localhost:8785/');g.wait_for_function('window.__g',polling=200);g.evaluate('()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(window.DRAW!==0)return R.__r.call(R,a,b)}}');st=lambda t:g.evaluate('n=>__step(n,1/30)',max(1,round(t*30)))
-    st(.1);g.click('#so');g.wait_for_selector('.shop');g.evaluate('window.DRAW=0');g.evaluate(f"document.querySelector('[data-s={k}]').click()");g.wait_for_function(f"__g.st&&!__g.st.demo&&__g.st.shop==='{k}'",polling=100);st(.1)
+    g.goto('http://localhost:8785/?al=0');g.wait_for_function('window.__g',polling=200);g.evaluate('()=>{const R=__g.W.R;R.__r=R.render;R.render=function(a,b){if(window.DRAW!==0)return R.__r.call(R,a,b)}}');st=lambda t:g.evaluate('n=>__step(n,1/30)',max(1,round(t*30)))
+    st(.1);g.click('#so');g.wait_for_selector('.mapv .shop',state='attached');g.evaluate('window.DRAW=0');g.evaluate(f"[1,2].forEach(()=>{{const e=document.querySelector('[data-s={k}]');e&&e.click()}})");g.wait_for_function(f"__g.st&&!__g.st.demo&&__g.st.shop==='{k}'",polling=100);st(.1)
     g.evaluate('T=>{const{S,st:s}=__g;s.mb=0;s.day=3;if(T!=="mold")S.sideSet(s,T,1)}',T);st(.1)
     if duo:
      for i in(0,1):g.evaluate(f'GP[{i}].buttons[9].pressed=true');st(.1);g.evaluate(f'GP[{i}].buttons[9].pressed=false');st(.2)

@@ -69,7 +69,7 @@ export class Mk{constructor(){this.g=[];this.m=new T.Matrix4()}
   put(n,x=0,y=0,z=0,o={}){let a=blGeo(n),o0=o;if(o.n2&&o.t>0&&!a.attributes.tu&&blGeo(o.n2).attributes.tu){const q=blGeo(o.n2).clone(),C=q.attributes.color.array,k=1-Math.min(1,o.t);for(let i=0;i<C.length;i+=3){C[i]*=1+.5*k;C[i+1]*=1+.75*k;C[i+2]*=1+1.1*k}a=q;o={...o,n2:0}}const g=a.clone(),s=o.s||1;if(o.n2&&o.t>0){const p=a.attributes.color.array,q=blGeo(o.n2).attributes.color.array,c=new Float32Array(p.length);if(q.length===p.length)for(let i=0;i<c.length;i++)c[i]=p[i]+(q[i]-p[i])*o.t;else c.set(p);g.setAttribute('color',new T.BufferAttribute(c,3))}
     g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(o.rx||0,o.ry||0,o.rz||0)),new T.Vector3(s,s,s)));this.g.push(g);return this}
   geo(){if(this.g.some(g=>g.attributes.tu))for(const g of this.g)if(!g.attributes.tu)g.setAttribute('tu',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return mergeGeometries(this.g.some(g=>!g.index)?this.g.map(g=>g.index?g.toNonIndexed():g):this.g)}
-  mesh(mat=VM){const m=new T.Mesh(this.geo(),mat);m.castShadow=m.receiveShadow=mat===VM;return m}}
+  mesh(mat=VM){if(!this.g.length)return new T.Group;const m=new T.Mesh(this.geo(),mat);m.castShadow=m.receiveShadow=mat===VM;return m}}
 const cache={};export function shared(k,f){if(!cache[k])cache[k]=f().geo();const m=new T.Mesh(cache[k],VM);m.castShadow=true;m.receiveShadow=true;return m}
 
 // ── 붕어빵

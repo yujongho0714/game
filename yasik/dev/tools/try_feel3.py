@@ -9,7 +9,7 @@ MID={6:1.5,7:2.2,8:1.2,9:2.0,10:1.4,11:2.2}
 try:
  with P() as p:
   b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':760,'height':470}).new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:400]))
-  g.add_init_script('('+JS+')()');g.goto('http://localhost:8771/');g.wait_for_function('window.__g',polling=200);g.evaluate('__g.tryOpen(6)');g.wait_for_function('__g.TY&&__g.TY.T',polling=100)
+  g.add_init_script('('+JS+')()');g.goto('http://localhost:8771/?al=0');g.wait_for_function('window.__g',polling=200);g.evaluate('__g.tryOpen(6)');g.wait_for_function('__g.TY&&__g.TY.T',polling=100)
   for k in POL:
    g.evaluate(f'__g.TY.go({k})');g.evaluate('__step(3,1/30)')
    R="""([pol,n])=>{const f=eval(pol),T=__g.TY.T,R=__g.W.R;if(!R.__r){R.__r=R.render;R.render=function(a,b){if(window.DRAW!==0)return R.__r.call(R,a,b)}}window.DRAW=0;let h=window.HD||0;for(let i=0;i<n&&T.ph!=='done';i++){const w=f(T,i)?1:0;if(w!==h){h=w;w?T.down(0):T.up(0)}__step(1,1/30)}window.HD=h;window.DRAW=1;__step(1,1/30);return[T.ph,T.key||'']}"""

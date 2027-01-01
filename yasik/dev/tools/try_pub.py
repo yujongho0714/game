@@ -1,6 +1,6 @@
 # 술집을 패드로: 민증검사(어른·학생), 술 냉장고, 빈 병, 대리, 기름 갈기
 t=open('/home/claude/foodstreet/tools/try_stall.py').read();i=t.index("  st(.1);g.click('#so')");j=t.index("finally:")
-t=t[:i]+'''  st(.1);g.click('#so');g.wait_for_selector('.shop');ev("document.querySelector('[data-s=pub]').click()");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
+t=t[:i]+'''  st(.1);g.click('#so');g.wait_for_selector('.mapv .shop',state='attached');ev("[1,2].forEach(()=>{const e=document.querySelector('[data-s=pub]');e&&e.click()})");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
   for i in(0,1):bt(i,9);st(.2)
   ev("()=>{const{S,st:s}=__g;s.mb=0;s.money=5e6;for(const w in s.players)S.setReady(s,w);s.spawnT=1e9;s.tmd=1;s.gbd=1}");st(.2)
   stand="(k)=>{const s=__g.st,S=__g.S,[X,Y]=k.split(',').map(Number),d=[[0,1],[1,0],[-1,0],[0,-1]].find(([a,b])=>!s.tiles[(X+a)+','+(Y+b)]&&Y+b>0&&Y+b<S.H-1&&X+a>0&&X+a<S.W-1);const p=s.players.h;p.x=X+.5+d[0]*.9;p.y=Y+.5+d[1]*.9;p.dx=-d[0];p.dy=-d[1];}"

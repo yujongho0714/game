@@ -8,7 +8,7 @@ try:
   for W,H in((900,420),):
    g=b.new_page(viewport={'width':W,'height':H});g.set_default_timeout(60000);g.on('pageerror',lambda e:print('틀림 ERR',str(e)[:400]))
    g.add_init_script("const mk=i=>({index:i,id:'DualSense',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:[...Array(18)].map(()=>({pressed:false,value:0}))});window.GP=[mk(0),mk(1)];navigator.getGamepads=()=>GP;window.__raf=requestAnimationFrame;window.__mt=0;window.__q=[];window.requestAnimationFrame=f=>window.__mt?__q.push(f):__raf(f)")
-   g.goto('http://localhost:8787/');g.wait_for_function('window.__g',polling=200);g.wait_for_timeout(400);g.evaluate("window.__mt=1");g.wait_for_timeout(400)
+   g.goto('http://localhost:8787/?al=0');g.wait_for_function('window.__g',polling=200);g.wait_for_timeout(400);g.evaluate("window.__mt=1");g.wait_for_timeout(400)
    g.evaluate("window.T0=performance.now();window.fr=(n,d=.033)=>{const R=__g.W.R,r=R.render;for(let i=0;i<n;i++){T0+=d*1000;const q=__q;__q=[];q.forEach(f=>f(T0));R.render=r}}");st=lambda t:g.evaluate("t=>{R=__g.W.R;fr(Math.max(1,Math.round(t/.033)))}",t)
    def bt(i,k):g.evaluate(f'GP[{i}].buttons[{k}].pressed=true');st(.07);g.evaluate(f'GP[{i}].buttons[{k}].pressed=false');st(.07)
    g.evaluate('GP[0].axes[0]=1');st(.3);g.evaluate('GP[0].axes[0]=0');bt(1,0);st(.2)
