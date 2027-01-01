@@ -14,12 +14,13 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
   const o={map,P,active:()=>seen&&S.some((v,i)=>v!=null&&padOf(i)),has:i=>S[i]!=null,
     glyph:(i,a)=>glyph(map[i][a],padOf(i)?.mapping==='standard'||!padOf(i)),
     rumble(i,a=.35,ms=70){if(!vb[i])return;const g=padOf(i);try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:a*.6,weakMagnitude:a}).catch(()=>{})}catch(e){}},
-    poll(dt){const L=list();for(const i of[0,1])if(S[i]!=null&&!L.some(g=>g.index===S[i])){S[i]=null;P[i].x=P[i].y=0;P[i].now={};P[i].hit={};toast((i+1)+'P 패드 신호가 끊겼어요');draw()}
+    own:null,poll(dt){{const m=modal(),h=c.half&&c.half();if(!m||!h){o.own=null;o.mo=m}else if(!o.mo||o.own==null){o.own=Math.max(0,o.lp??0);o.mo=m}}const L=list();for(const i of[0,1])if(S[i]!=null&&!L.some(g=>g.index===S[i])){S[i]=null;P[i].x=P[i].y=0;P[i].now={};P[i].hit={};toast((i+1)+'P 패드 신호가 끊겼어요');draw()}
       for(const g of L){const b=down(g),was=last[g.index]||b.map(()=>false),nw=b.map((v,i)=>v&&!was[i]);last[g.index]=b;let i=S.indexOf(g.index);
         if(i<0){const sl=Math.hypot(g.axes[0]||0,g.axes[1]||0);if(sl<.2)skR[g.index]=1;const sk=sl>.6&&skR[g.index]&&g.buttons.length>=10&&g.mapping==='standard';if(sk)skT[g.index]=(skT[g.index]||0)+dt;else skT[g.index]=0;if(!nw.some(Boolean)&&!(skT[g.index]>.12))continue;i=S.indexOf(null);if(box&&box.isConnected&&S[tab]==null)i=tab;if(i<0)continue;S[i]=g.index;seen=1;AU.init();AU.p('el_spark1',.8,1+i*.12);toast((i+1)+'P 패드 등록됐어요');tab=i;P[i].b=b;P[i].now={};P[i].hit={};o.rumble(i,.7,160);draw();continue}
         const p=P[i],h=hat(g),dz=v=>Math.abs(v||0)<.18?0:v,m=map[i];p.b=b;const rd=(a,b)=>{const l=Math.hypot(a||0,b||0);if(l<.16)return[0,0];const k=Math.min(1,(l-.16)/.66)/l;return[a*k,b*k]};let[x,y]=rd(g.axes[0],g.axes[1]);if(!x&&!y&&g.mapping==='standard')[x,y]=rd(g.axes[2],g.axes[3]);p.nw=nw;p.ax=g.axes;if(nw.some(Boolean))lastB[i]=nw.findIndex(Boolean);const dx=(b[15]?1:0)-(b[14]?1:0)||h[0],dy=(b[13]?1:0)-(b[12]?1:0)||h[1];p.dp=[dx,dy];p.x=x;p.y=y;
         if(cap&&cap.i===i){p.now={};p.hit={};const k=nw.findIndex((v,q)=>v&&!(g.mapping==='standard'&&q>=12&&q<=16));if(k>=0){const o2=Object.keys(m).find(a=>m[a]===k);if(o2)m[o2]=m[cap.a];m[cap.a]=k;LS.s('pad'+i,m);cap=null;AU.p('ding',.8);draw()}continue}
-        for(const[a]of ACT){p.now[a]=b[m[a]];p.hit[a]=nw[m[a]]}
+        for(const[a]of ACT){p.now[a]=b[m[a]];p.hit[a]=nw[m[a]]}if(nw.some(Boolean)&&!modal())o.lp=i;
+        if(c.half&&o.own!=null&&o.own!==i&&modal()){p.md=false;p.nav=null;p.eat=0;continue}
         if(p.lock){p.md=false;p.nav=null;if(foc)focus(null);p.now.grab=false;continue}
         // 메뉴 칸 옮기기: 방향키, 창이 떠 있으면 왼쪽 막대도
         const md=modal(),th=p.nav?.38:.6,hz=Math.abs(x)>Math.abs(y),X=dx||(md&&!dy&&hz&&Math.abs(x)>th?Math.sign(x):0),Y=dx?0:dy||(md&&!hz&&Math.abs(y)>th?Math.sign(y):0),k=X+','+Y;p.rp-=dt;if(k!=='0,0'&&(k!==p.nav||p.rp<=0)){p.rp=k!==p.nav?.38:.13;move(X,Y)}p.nav=k==='0,0'?null:k;if(!md&&(Math.abs(x)>.3||Math.abs(y)>.3)&&foc)focus(null);p.md=md;
