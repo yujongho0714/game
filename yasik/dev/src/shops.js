@@ -56,6 +56,7 @@ MENU.liver={n:'간',s:'간',p:2400,y:4,b:'steam',S:{e:['간 찌기','put',2],a:3
 MENU.sundae_s={n:'순대꼬치',s:'순대꼬치',p:3000,y:3,b:'grill',S:{e:['순대 꽂기','stick',3],a:2.5,m:G('톡톡 굴리기','shk'),f:['양념 바르기','brush',3]}};
 MENU.donkas={n:'돈까스',s:'돈까스',p:5400,y:2,b:'fry',S:{e:['빵가루 묻히기','press',2],p:['기름에 넣기','fry'],a:3.5,m:G('탈탈 털기','shk'),f:['소스 붓기','sauce',2]}};
 MENU.bearkas={n:'곰돌이 돈까스',s:'곰돌이',p:3200,y:3,b:'fry',S:{e:['꼬치에 꽂기','stick',3],p:['기름에 넣기','fry'],a:3,m:G('탈탈 털기','shk'),f:['케첩 바르기','brush',3]}};
+MENU.ramen.y=2;MENU.ramen_cheese={...MENU.ramen,n:'치즈라면',s:'치즈라면',p:3800,S:{...MENU.ramen.S,f:['달걀 넣기','plop',2]}};
 // 김밥 3종
 for(const[k,n,s,p,q]of[['gimbap_cheese','치즈김밥','치즈',3200,'속 재료 놓기'],['gimbap_tuna','참치김밥','참치',3600,'속 재료 놓기'],['gimbap_mayo','참치마요김밥','마요',3900,'속 재료 놓기']])MENU[k]={...MENU.gimbap,n,s,p,S:{...MENU.gimbap.S,q:[q,'stick',4]}};
 // 냉장고에서 꺼내는 음료(기구 없음)와 생맥주 기계
@@ -81,7 +82,7 @@ export const SHOPDEF={
   chick:{name:'치킨집',ic:'ck_half',kind:'bar',gap:.95,call:{at:4,gap:[8,14],max:3,list:5},open:400000,pm:1.9,tg:6.5,cn:'봉투',menu:['ck_fri','ck_yang','ck_soy','ck_half','dk_cola','dk_cider','beer','fries'],st:['ck_fri','ck_yang'],dk:['dk_cola','dk_cider'],d:'두 번 튀겨 배달 많은 가게',sg:['정도통닭','두 번 튀긴 통닭','배달됩니다']},
   pizza:{name:'피자',ic:'pizza',kind:'oven',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
   rest:{name:'레스토랑',ic:'steak',open:600000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
-  buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','gimbap_cheese','gimbap_tuna','gimbap_mayo','mandu','jeon','bibimbap','sundae','liver','sundae_s','donkas','bearkas','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
+  buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','gimbap_cheese','gimbap_tuna','gimbap_mayo','mandu','jeon','bibimbap','sundae','liver','sundae_s','donkas','bearkas','ramen','ramen_cheese','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
   motel:{name:'모텔',ic:'room',open:1100000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'이불 빨고 방 꾸며 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
   hotel:{name:'호텔',ic:'suite',open:1500000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'이불 빨래, 스위트룸, 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
 };
@@ -123,7 +124,7 @@ export const TBN=['붙박이 소파석','동그란 테이블','나무 테이블'
 export const TB0={burger:0,chick:1,pizza:1,cafe:2,rest:5,buffet:0,motel:4,hotel:4};
 
 // 하나씩 올릴 때 지금 올리는 재료 이름(단추에 그대로 나옴)
-const NTH={bibimbap:{p:'당근 도마에 놓기,당근 채썰기,시금치 올리기,고기 올리기'},jeon:{p:'파 도마에 놓기,파 썰어 올리기,새우 올리기'},fries:{e:'감자 썰기,감자 썰기,감자 썰기'},pizza:{q:'치즈 뿌리기,페퍼로니 올리기,피망 도마에 놓기,피망 썰어 올리기',f:'삽으로 꺼내기,바퀴칼로 자르기'},...Object.fromEntries(Object.entries(CHK).map(([k,v])=>[k,{e:'닭 넣고 반죽,튀김가루 묻히기,탁탁 털기',q:'기름에 퐁당,기름에 퐁당,기름에 퐁당',r:(MENU[k].S.r?MENU[k].S.r[0]:'')+',골고루 버무리기',f:'박스에 담기,'+v[1]}])),steak:{p:'고기 올리기,소금 뿌리기,아스파라 올리기,토마토 올리기',f:'버터 올리기,로즈마리 올리기'},burger:{q:'빵 갈라 놓기,양상추 올리기,토마토 도마에 놓기,토마토 썰어 올리기,양파 도마에 놓기,양파 썰어 올리기,패티 올리기,치즈 올리기,소스 뿌리기'},sushi:{e:'연어 놓기,참치 놓기',f:'연어 얹기,참치 얹기,새우 얹기,계란 얹기'},waffle:{f:'크림 올리기,딸기 올리기,딸기 올리기'},bingsu:{f:'팥 올리기,딸기 올리기,떡 올리기'},hotdog:{f:'케첩 뿌리기,머스터드 뿌리기'},tang_grape:{e:'포도 꽂기,청포도 꽂기,포도 꽂기,청포도 꽂기'},tang:{e:'딸기 꽂기,딸기 꽂기,딸기 꽂기,딸기 꽂기'}};
+const NTH={ramen_cheese:{f:'달걀 넣기,치즈 올리기'},bibimbap:{p:'당근 도마에 놓기,당근 채썰기,시금치 올리기,고기 올리기'},jeon:{p:'파 도마에 놓기,파 썰어 올리기,새우 올리기'},fries:{e:'감자 썰기,감자 썰기,감자 썰기'},pizza:{q:'치즈 뿌리기,페퍼로니 올리기,피망 도마에 놓기,피망 썰어 올리기',f:'삽으로 꺼내기,바퀴칼로 자르기'},...Object.fromEntries(Object.entries(CHK).map(([k,v])=>[k,{e:'닭 넣고 반죽,튀김가루 묻히기,탁탁 털기',q:'기름에 퐁당,기름에 퐁당,기름에 퐁당',r:(MENU[k].S.r?MENU[k].S.r[0]:'')+',골고루 버무리기',f:'박스에 담기,'+v[1]}])),steak:{p:'고기 올리기,소금 뿌리기,아스파라 올리기,토마토 올리기',f:'버터 올리기,로즈마리 올리기'},burger:{q:'빵 갈라 놓기,양상추 올리기,토마토 도마에 놓기,토마토 썰어 올리기,양파 도마에 놓기,양파 썰어 올리기,패티 올리기,치즈 올리기,소스 뿌리기'},sushi:{e:'연어 놓기,참치 놓기',f:'연어 얹기,참치 얹기,새우 얹기,계란 얹기'},waffle:{f:'크림 올리기,딸기 올리기,딸기 올리기'},bingsu:{f:'팥 올리기,딸기 올리기,떡 올리기'},hotdog:{f:'케첩 뿌리기,머스터드 뿌리기'},tang_grape:{e:'포도 꽂기,청포도 꽂기,포도 꽂기,청포도 꽂기'},tang:{e:'딸기 꽂기,딸기 꽂기,딸기 꽂기,딸기 꽂기'}};
 export const nth=(t,st,n)=>NTH[t]?.[st]?.split(',')[n||0];
 
 export const callOf=s=>({...CALL,list:3,...((SHOPDEF[s.shop]||{}).call||{})}); // 가게마다 배달 콜 빠르기
@@ -131,7 +132,7 @@ export const callOf=s=>({...CALL,list:3,...((SHOPDEF[s.shop]||{}).call||{})}); /
 // ── 재료 들기: 붕어빵처럼 재료통에서 들고 와서 넣음. 통은 닳지 않고, 둘이 같은 것을 들어도 됨
 export const IG={meat:'고기',fish:'해물',pota:'감자',bread:'빵',veg:'채소',sauce:'소스',salt:'소금',fruit:'과일',syrup:'시럽',cone:'콘',top:'토핑',bean:'원두',milk:'우유',ice:'얼음',dough:'반죽',sweet:'크림과 과일',powder:'튀김가루',cold:'냉장고',yang:'양념',herb:'버터와 허브',noodle:'면',egg:'달걀',rice:'밥',gim:'김',mandu:'만두 재료'};
 // 가게마다 부르는 이름이 다른 것
-const IGN={truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀'},hotel:{sweet:'케이크 재료'}};
+const IGN={truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀',salt:'라면 스프',noodle:'라면 면'},hotel:{sweet:'케이크 재료'}};
 export const igName=(shop,g)=>(IGN[shop]&&IGN[shop][g])||IG[g];
 const x=(g,n)=>Array(n).fill(g);
 // 음식 단계마다 누를 때 들고 있어야 하는 것('' 는 맨손 일)
@@ -143,7 +144,7 @@ export const NEED={
   ck_fri:{e:['meat','powder',''],f:['','cold','cold']},ck_yang:{e:['meat','powder',''],r:['yang',''],f:['','cold']},ck_soy:{e:['meat','powder',''],r:['yang',''],f:['','cold']},ck_half:{e:['meat','powder',''],r:['yang',''],f:['','cold','cold']},
   pizza:{e:['dough'],p:['sauce'],q:['top','top','top','']},pasta:{e:['noodle'],p:['sauce'],f:x('meat',3)},
   steak:{p:['meat','salt','veg','veg'],f:x('herb',2)},omurice:{e:['rice'],p:['egg'],f:['sauce']},cake:{e:['sweet'],p:['sweet'],q:['sweet'],f:x('sweet',3)},
-  sushi:{e:x('fish',2),q:x('rice',4),f:['','','fish','fish']},mandu:{e:['mandu'],p:['mandu']},jeon:{e:['dough'],p:['veg','','fish']},bibimbap:{e:['rice'],p:['veg','','veg','meat'],q:['sauce'],f:x('egg',3)},sundae:{e:x('meat',3)},liver:{e:x('meat',2)},sundae_s:{e:x('meat',3)},donkas:{e:x('meat',2)},bearkas:{e:x('meat',3)},ramen:{p:['noodle'],q:['salt'],f:['egg']}};
+  sushi:{e:x('fish',2),q:x('rice',4),f:['','','fish','fish']},mandu:{e:['mandu'],p:['mandu']},jeon:{e:['dough'],p:['veg','','fish']},bibimbap:{e:['rice'],p:['veg','','veg','meat'],q:['sauce'],f:x('egg',3)},sundae:{e:x('meat',3)},liver:{e:x('meat',2)},sundae_s:{e:x('meat',3)},donkas:{e:x('meat',2)},bearkas:{e:x('meat',3)},ramen:{p:['noodle'],q:['salt'],f:['egg']},ramen_cheese:{p:['noodle'],q:['salt'],f:['egg','']}};
 for(const k of['gimbap','gimbap_cheese','gimbap_tuna','gimbap_mayo'])NEED[k]={e:['gim'],p:['rice'],q:GIM[k].map(()=>'')};
 
 Object.assign(NTH,{beer:{e:'잔 기울여 대기,잔 하나 더 대기',p:'손잡이 당기기,조금 더 따르기,끝까지 따르기',f:'손잡이 뒤로 밀기,거품 채우기'}});

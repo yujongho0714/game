@@ -144,6 +144,11 @@ C.bearkas=(D,h,rp,st,N)=>three.map((x,i)=>N('e')>i&&['bk'+i+(N('f')>i?'k':''),N(
 ownGeo('liver',m=>{dish(m,.27);for(let i=0;i<6;i++)livS(m,-.10+(i%3)*.095,.036+Math.floor(i/3)*.030,-.045+Math.floor(i/3)*.085,.5);m.sph('#ffffff',.045,.16,.040,.12,{s:[1,.5,1],seg:12,kd:7});for(let i=0;i<12;i++)m.sph(i%3?'#ffffff':'#c8402a',.006,.16+Math.cos(i*2.4)*.03,.062,.12+Math.sin(i*2.4)*.03,{seg:5,seg2:4,kd:7});return m});
 ownGeo('sundae_s',m=>sdS(m,0,1,1));ownGeo('bearkas',m=>bear(m,0,0,1,1));
 ownGeo('donkas',m=>{dish(m,.34);const q=new Mk;kas(q,-.04,.02,1,.92);kasS(q,-.04,.02,.92);for(const g of q.g){g.translate(0,.016,0);m.g.push(g)}for(let i=0;i<44;i++)m.box(['#eef6d8','#d6ecb0','#ffffff'][i%3],.075,.007,.008,.19+(rn(i)-.5)*.10,.040+rn(i+2)*.050,-.12+(rn(i+5)-.5)*.13,{r:.003,ry:i*1.3,rz:(rn(i)-.5)*.7,kd:7});return m.sph('#e23b2e',.030,.22,.062,.02,{seg:14,kd:7}).sph('#4f9a35',.011,.22,.092,.02,{s:[1.5,.5,1.5],seg:7,kd:7})});
+const chz=(m,y,s)=>m.box('#ffb300',.235*s,.014*s,.235*s,.02*s,y,-.02*s,{r:.007*s,ry:.35,kd:0}).box('#ffcc1f',.205*s,.004*s,.205*s,.02*s,y+.008*s,-.02*s,{r:.002,ry:.35,kd:0}),
+ egg=m=>{for(let i=0;i<7;i++)m.sph('#fffaf0',.052,-.11+Math.cos(i*.9)*.045,.146,.10+Math.sin(i*.9)*.040,{s:[1.1,.24,1],seg:12,kd:7});return m.sph('#ffab1a',.036,-.11,.160,.10,{s:[1,.6,1],seg:14,kd:7})};
+{const r0=C.ramen;C.ramen=(D,h,rp,st,N)=>[...r0(D,h,rp,st,N),N('f')>0&&['eg','drop',egg]]}
+C.ramen_cheese=(D,h,rp,st,N)=>[...C.ramen(D,h,rp,st,N),N('f')>1&&['cz','drop',m=>chz(m,.168,1)]];
+ownGeo('ramen_cheese',m=>{m.put('ramen');const g=m.g[0];g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x;return chz(m,b.max.y+.004*w,w*1.15)});
 export const hasCook=t=>!!C[t];
 // 작업대에서 하는 동안에는 화덕 대신 밀가루 뿌린 작업대가 보임
 // 햄버거는 판에서 구운 뒤 도마로 옮겨서 쌓음
@@ -169,7 +174,7 @@ const B={
   cake:[['eq','sheet','#f0c070'],['pm','liq','#fff8f0'],['f','ball','#e2323c','#ff5a62']],bingsu:[['e','ball','#eaf6ff','#cfe8f8'],['f','ball','#5a2430','#7d3a48'],['f','ball','#e2323c','#ff5a62'],['f','ball','#fff6ea','#ffd6de','#d8f0c4']],softcone:[['e','ball','#d99a4a','#e8b05e']],americano:[['e','ball','#4a2a18','#6b3d22'],['f','ball','#eaf6ff','#cfe8f8']],cafe:[['e','ball','#4a2a18','#6b3d22'],['m','liq','#fff8f0']],
   strawlatte:[['e','ball','#e0304a','#ff6a7c'],['p','ball','#eaf6ff','#cfe8f8'],['m','liq','#fff8f0']],bubbletea:[['e','ball','#2a1410','#4a2a22'],['p','ball','#eaf6ff','#cfe8f8'],['m','liq','#d9a878']],cola:[['e','ball','#eaf6ff','#cfe8f8'],['p','liq','#3a1a10']],
   pizza:[['e','ball','#f6e3bd','#fff0d0'],['p','liq','#d8321f'],['q','stick','#fff3c4','#ffe08a'],['q','ball','#d9463a','#c23a2c'],['q','leaf','#5fae3c','#2b2320']],croissant:[['e','sheet','#fbeabc']]};
-Object.assign(B,{liver:[['e','ball','#8e3a34','#7a2f2a'],['f','grain','#ffffff','#f0dcd0']],sundae_s:[['e','stick','#5a3a38','#3d2222'],['f','liq','#c8260f']],donkas:[['e','ball','#f2b8a8','#e89a8a'],['e','grain','#fbedc8','#f0d49a'],['f','liq','#6a2a10']],bearkas:[['e','ball','#fbedc8','#f0d49a'],['f','liq','#e0261a']]});
+Object.assign(B,{ramen_cheese:[...B.ramen,['f','sheet','#ffb41e']],liver:[['e','ball','#8e3a34','#7a2f2a'],['f','grain','#ffffff','#f0dcd0']],sundae_s:[['e','stick','#5a3a38','#3d2222'],['f','liq','#c8260f']],donkas:[['e','ball','#f2b8a8','#e89a8a'],['e','grain','#fbedc8','#f0d49a'],['f','liq','#6a2a10']],bearkas:[['e','ball','#fbedc8','#f0d49a'],['f','liq','#e0261a']]});
 {const E=[['e','ball','#f2a894','#e2907c'],['e','liq','#f6e6c0'],['e','grain','#ffffff','#f7efdf']],M=['f','mu','#e8f4f6'],K=['f','ck','#5a2414'],U=['f','sc','#c8261a'];Object.assign(B,{ck_fri:[...E,M,U,K],ck_half:[...E,['r','liq','#d2301a'],M,U,K],ck_yang:[...E,['r','liq','#d2301a'],M,K],ck_soy:[...E,['r','liq','#7a3f18'],M,K]})}
 export const binAt=(t,i,base)=>{const n=B[t].length,w=Math.min(.235,.98/n),x=(i-(n-1)/2)*w;return base==='drink'?[x,.53,.40,w]:[x,base==='board'?.545:base==='steam'?.60:base==='oven'?.58:.60,base==='board'?-.36:-.415,w]};
 // 통에서 안 나오는 단계는 -1
