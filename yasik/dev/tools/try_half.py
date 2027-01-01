@@ -1,6 +1,6 @@
 # 모든 가게 포크레인 + 금고 반쪽
 t=open('/home/claude/foodstreet/tools/try_stall.py').read();i=t.index("  st(.1);g.click('#so')");j=t.index("finally:")
-t=t[:i]+'''  L=['pub','burger','truck','tang','cafe','chick','pizza','rest','buffet']
+t=t[:i]+'''  L=['pub','snack','burger','truck','tang','cafe','chick','pizza','rest','buffet']
   st(.1);g.click('#so');g.wait_for_selector('.shop');ev("document.querySelector('[data-s=pub]').click()");g.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pub'",polling=100);st(.1)
   for i in(0,1):bt(i,9);st(.1)
   def go(i,X,Y):
@@ -36,5 +36,5 @@ t=t[:i]+'''  L=['pub','burger','truck','tang','cafe','chick','pizza','rest','buf
    ok('금고 닫힘',not ev("document.body.classList.contains('vault')"))
   b.close()
 '''+t[j:]
-t=t.replace("open:['bung']","open:['bung','truck','tang','cafe','burger','chick','pub','pizza','rest','buffet']").replace("open('tools/","open('/home/claude/foodstreet/tools/").replace("'8791'","'8798'").replace(":8791",":8798")
+t=t.replace("open:['bung']","open:['bung','truck','snack','tang','cafe','burger','chick','pub','pizza','rest','buffet']").replace("open('tools/","open('/home/claude/foodstreet/tools/").replace("'8791'","'8798'").replace(":8791",":8798")
 exec(compile(t,'half','exec'))

@@ -1,4 +1,4 @@
-import {ALCO,isAlc,GIM,isDk,IG,NEED,igName,CHK,MEMO2,NOMU,callOf,nth,MENU,SHOPDEF,LOCS,LOVE,TABLES,FUN,CALL,MEMO,TBN,TB0,planOf,PLV,LAU,PLAYS,beatOf,BURN,price as shPrice} from './shops.js';
+import {SETM,ALCO,isAlc,GIM,isDk,IG,NEED,igName,CHK,MEMO2,NOMU,callOf,nth,MENU,SHOPDEF,LOCS,LOVE,TABLES,FUN,CALL,MEMO,TBN,TB0,planOf,PLV,LAU,PLAYS,beatOf,BURN,price as shPrice} from './shops.js';
 // 야식골목 규칙(화면과 분리). 밸런스 숫자는 모두 BAL 에 있음.
 import {B0,bankDay} from './bank.js';
 export const BAL={
@@ -212,7 +212,7 @@ export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k
   return{w:'11',mx:s.mx||[],nopc:s.nopc||0,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,slow:s.slow,ing:s.ing,dkv:s.dkv,up:s.up,dz:s.dz,own:s.own,staff:(s.staff||[]).map(({id,name,v,role,on,lv,xp})=>({id,name,v,role,on,lv,xp})),bank:s.bank,rv:s.rv||[],mst:s.mst,mb:s.mb,loc:s.loc||0,pl:PLV,rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
-  s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.tmd=0;s.tmn=0;s.gb=0;s.gbd=0;s.calls=[];s.dlv=[];s.callT=callOf(s).at;s.cid=1;for(const i in s.players){s.players[i].pc=0;s.players[i].fy=null}s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
+  s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.sch=0;s.schN=0;s.tmd=0;s.tmn=0;s.gb=0;s.gbd=0;s.calls=[];s.dlv=[];s.callT=callOf(s).at;s.cid=1;for(const i in s.players){s.players[i].pc=0;s.players[i].fy=null}s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
   for(const k in s.tiles){const a=s.tiles[k];a.i=null;a.p=0;a.cd=0;delete a.bl;if(a.t==='warmer'){a.c=[];a.gd=0}if(TWO[a.t]){a.st='e';a.n=0;a.gd=0;a.rp=0;a.res=0;a.by={};if(BAL.two[a.t].z){a.st='d';a.n=1}}if(a.t==='cartp'){a.i={k:'cart',n:LAU.start,d:0};a.i2=Object.keys(s.players).length>1?{k:'cart',n:LAU.start,d:0}:null}if(a.t==='lwash'||a.t==='ldry'){a.st='e';a.n=0}if(a.t==='tray'){a.n=3;a.gd=0}if(a.t==='serve')a.dt=0;if(a.t==='freezer')a.c=a.c||[];if(a.t==='robo')a.b=botAt(k);
     if(isFry(a)){a.ol=0;a.od=0}if(a.t==='mold'){a.st='empty';a.n=0;a.f=null;a.gd=0}
     if(a.t==='plates')a.n=BAL.plates;if(a.t==='sink')a.n=0;if(POT[a.t])a.n=BAL.oden.max;if(a.t==='fryer'){a.c=[];a.w=null;a.o=0;a.mk=null;a.tn=0;a.g=0}}
@@ -467,7 +467,7 @@ function give(s,id,c,q,h,E){const p=s.players[id],rest=q.r.length&&h.k==='bag'?{
   c.o=c.got;serve(s,id,c,{k:'bag',c:c.got,...G},E);if(p)p.hold=rest}
 function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.pm;
   let v=c.o.reduce((a,k)=>a+priceIt(s,k)*loveK(s,k),0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
-  if(c.sp==='rider')v*=CALL.pay;if(s.gb>0)v*=1.5;if(c.gp&&++s.tmn===PUB.team){const[X,Y]=SPOS[c.slot];gift(s,PUB.bonus*pmOf(s),X+.5,Y+.5,id,'team')}
+  if(c.sp==='rider')v*=CALL.pay;if(s.gb>0)v*=1.5;if(s.shop==='snack'){const G=c.got||c.o,[X,Y]=SPOS[c.slot];if(SETM.every(m=>G.includes(m)))gift(s,SNK.set*pmOf(s),X+.5,Y+.5,id,'set');if(c.sp==='stu'&&++s.schN===s.schT)gift(s,SNK.bonus*pmOf(s),X+.5,Y+.5,id,'sch')}if(c.gp&&++s.tmn===PUB.team){const[X,Y]=SPOS[c.slot];gift(s,PUB.bonus*pmOf(s),X+.5,Y+.5,id,'team')}
   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);v*=1+BAL.combo*Math.min(BAL.comboMax,s.combo-1);
   const hum=Object.keys(s.players).filter(isHum),team=hum.length>1&&Object.keys(h.by||{}).filter(k=>hum.includes(k)).length>1;
   let tip=(r>.35||c.dk)?v*BAL.tip*(c.dk?1.6:r)*(1+.4*mod(s,'jar')+decoTip(s)):0;if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
@@ -594,7 +594,10 @@ function pubLeave(s,c,dt){if(c.dr==null)c.dr=(c.got||c.o).some(isAlc)&&(c.dk||rf
 function pubStep(s,dt,free,come){const D=dayLen(s);if(s.gb>0)s.gb=Math.max(0,s.gb-dt);if(s.time>=D)return;
   if(!s.tmd&&s.time>D*.3){const f=free();if(f.length>=PUB.team){s.tmd=1;s.tmn=0;f.sort((a,b)=>Math.abs(SPOS[a][1]-SPOS[f[0]][1])*9+Math.abs(SPOS[a][0]-SPOS[f[0]][0])-Math.abs(SPOS[b][1]-SPOS[f[0]][1])*9-Math.abs(SPOS[b][0]-SPOS[f[0]][0]));for(const q of f.slice(0,PUB.team)){come(q);const c=s.cust[s.cust.length-1];Object.assign(c,{gp:1,idn:0,al:0,dk:0});c.p=c.pm=c.pm*1.6}emit(s,'team',{n:PUB.team})}}
   if(!s.gbd&&s.time>D*.5){const c=s.cust.find(c=>c.st==='eat'&&c.t>1.5&&!c.dr);if(c){s.gbd=1;s.gb=PUB.bell;for(const q of s.cust)if(q.st==='wait')q.p=q.pm;const[x,y]=SPOS[c.slot];emit(s,'gbell',{slot:c.slot,x:x+.5,y:y+.5})}}}
-function order(s,cfg){const n=1+Math.floor(rnd(s)*cfg.size);
+// ── 분식집: 학교 끝난 아이들, 떡튀순 세트
+const SNK={at:[.28,.66],n:3,bonus:2500,set:1000};
+function snackStep(s,free,come){s.sch=s.sch||0;if(s.sch<SNK.at.length&&s.time>dayLen(s)*SNK.at[s.sch]&&s.time<dayLen(s)){const f=free();if(f.length<2)return;s.sch++;s.schN=0;const n=Math.min(SNK.n,f.length);s.schT=n;for(let i=0;i<n;i++){come(f[i]);const c=s.cust[s.cust.length-1];c.sp='stu';c.o=c.o.slice(0,2);c.p=c.pm=c.pm*1.5}emit(s,'sch',{n})}}
+function order(s,cfg){if(s.shop==='snack'&&SETM.every(m=>s.menu.includes(m))&&rnd(s)<.28)return[...SETM];const n=1+Math.floor(rnd(s)*cfg.size);
   if(s.shop==='bung'){const o=[],any=l=>l[Math.floor(rnd(s)*l.length)];for(let i=0;i<n;i++){const k=[...new Set(o)];const F=s.menu.filter(m=>!isSide(m)),D=s.menu.filter(isSide);o.push(any(!s.hard&&k.length>1?k:D.length&&rnd(s)<.4?D:F))}return o}
   const DR=m=>isDk(m)||m==='beer',FD=s.menu.filter(m=>!DR(m)),DD=s.menu.filter(DR),all=s.menu;if(DD.length&&FD.length){const q=order({...s,menu:FD,get seed(){return s.seed},set seed(v){s.seed=v}},cfg);if(s.shop==='pub'){const A=DD.filter(isAlc),n=rnd(s)<.45?2:1;for(let i=0;i<n&&A.length;i++)q.push(A[Math.floor(rnd(s)*A.length)]);return q.slice(0,1).concat(q.slice(-n))}if(rnd(s)<.55)q.push(DD[Math.floor(rnd(s)*DD.length)]);return q}
   const o=[],kd=kindOf(s.shop),lv=locNow(s),W0=m=>lv&&lv.love===m?3:MENU[m].z?1.6:1,any=l=>{let q=rnd(s)*l.reduce((a,m)=>a+W0(m),0);for(const m of l)if((q-=W0(m))<=0)return m;return l[0]};
@@ -634,7 +637,7 @@ export function step(s,dt){
   const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(o.length-1)*6+BAL.wait.hand*new Set(o.filter(handy)).size;s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)});
     const c=s.cust[s.cust.length-1];if(s.shop==='pub')return pubCome(s,c);if(s.day>1&&kindOf(s.shop)!=='buffet'&&!s.cust.some(q=>q.sp&&q.sp!=='rider')&&rf(s)<FUN.sp){c.sp=['tuber','granny','kid'][Math.floor(rf(s)*3)];if(c.sp==='granny')c.p=c.pm=c.pm*1.6;if(c.sp==='kid'){c.o=c.o.slice(0,1);if(c.o[0]==='beer'){const q=s.menu.filter(m=>m!=='beer');if(q.length)c.o=[q[0]];else delete c.sp}}emit(s,'spc',{w:c.sp,slot:c.slot})}};
   if(s.day>=3&&s.rush<4&&LV(s).rush){const at=BAL.rush[s.rush>>1]*dayLen(s);if(!(s.rush&1)&&s.time>at-5){s.rush++;emit(s,'rush',{})}else if((s.rush&1)&&s.time>at){s.rush++;for(let i=0;i<2+Math.min(s.dm||0,s.lv||0);i++){const f=free();if(f.length)come(f[Math.floor(rnd(s)*f.length)])}s.spawnT=Math.max(s.spawnT,0)+cfg.gap}}
-  if(s.shop==='pub')pubStep(s,dt,free,come);
+  if(s.shop==='pub')pubStep(s,dt,free,come);if(s.shop==='snack')snackStep(s,free,come);
   if(s.time<dayLen(s)&&!(s.shop==='pub'&&!s.tmd&&s.time>dayLen(s)*.3&&free().length<5)){s.spawnT-=dt*(s.buzz>0?1.9:1);if(s.spawnT<=0){const fr=free();
       if(fr.length){come(fr[Math.floor(rnd(s)*fr.length)]);s.spawnT=cfg.gap*(.75+rnd(s)*.5)}else s.spawnT=1}
     // 손님이 하나도 없으면 바로 부름(멍하니 기다리지 않게)
