@@ -8,14 +8,14 @@ import fdx from './fd.json';
 import fd2x from './fd2.json';
 import fd3x from './fd3.json';
 import fd4x from './fd4.json';
-import fd5x from './fd5.json';
+import fd5x from './fd5.json';import fd6x from './fd6.json';
 import {MENU,SHOPDEF} from './shops.js';
-let blBuf0=null,vtBuf=null,fdBuf=null,fd2B=null,fd3B=null,fd4B=null,fd5B=null;const blG={};
+let blBuf0=null,vtBuf=null,fdBuf=null,fd2B=null,fd3B=null,fd4B=null,fd5B=null,fd6B=null;const blG={};
 // 블렌더로 만든 모형. pal 을 주면 붕어빵처럼 익은 정도(0~1)를 두 색 사이로 칠함
-export function blGeo(n,pal){const f5=fd5x[n]&&fd5B,key=n+(pal||'')+(f5?'5':'');if(blG[key])return blG[key];const d=f5?fd5x[n]:blx[n]||fdx[n]||fd2x[n]||fd3x[n]||fd4x[n]||vtx[n],blBuf=f5?fd5B:blx[n]?blBuf0:fdx[n]?fdBuf:fd2x[n]?fd2B:fd3x[n]?fd3B:fd4x[n]?fd4B:vtBuf,g=new T.BufferGeometry,N=new Float32Array(d.v*3),C=new Float32Array(d.v*3),n8=new Int8Array(blBuf,d.n,d.v*3),q=new Uint8Array(blBuf,d.q,d.v*3),k=new Float32Array(d.v),k8=new Uint8Array(blBuf,d.k,d.v),c=new T.Color,a=pal&&new T.Color(pal[0]),b=pal&&new T.Color(pal[1]);
+export function blGeo(n,pal){const f5=fd5x[n]&&fd5B,key=n+(pal||'')+(f5?'5':'');if(blG[key])return blG[key];const f6=fd6x[n]&&fd6B,d=f6?fd6x[n]:f5?fd5x[n]:blx[n]||fdx[n]||fd2x[n]||fd3x[n]||fd4x[n]||vtx[n],blBuf=f6?fd6B:f5?fd5B:blx[n]?blBuf0:fdx[n]?fdBuf:fd2x[n]?fd2B:fd3x[n]?fd3B:fd4x[n]?fd4B:vtBuf,g=new T.BufferGeometry,N=new Float32Array(d.v*3),C=new Float32Array(d.v*3),n8=new Int8Array(blBuf,d.n,d.v*3),q=new Uint8Array(blBuf,d.q,d.v*3),k=new Float32Array(d.v),k8=new Uint8Array(blBuf,d.k,d.v),c=new T.Color,a=pal&&new T.Color(pal[0]),b=pal&&new T.Color(pal[1]);
   for(let i=0;i<d.v;i++){k[i]=k8[i];for(let j=0;j<3;j++)N[i*3+j]=n8[i*3+j]/127;if(pal)c.copy(a).lerp(b,q[i*3]/255);else c.setRGB(q[i*3]/255,q[i*3+1]/255,q[i*3+2]/255,T.SRGBColorSpace);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(blBuf.slice(d.p,d.p+d.v*12)),3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('k',new T.BufferAttribute(k,1));g.setIndex(new T.BufferAttribute(new Uint16Array(blBuf.slice(d.i,d.i+d.c*2)),1));return blG[key]=g}
-export const bl=(n,pal)=>{const m=new T.Mesh(blGeo(n,pal),VM);m.castShadow=m.receiveShadow=true;return m};
+export const hasIg=n=>!!(fd6x[n]&&fd6B);export const bl=(n,pal)=>{const m=new T.Mesh(blGeo(n,pal),VM);m.castShadow=m.receiveShadow=true;return m};
 // 재질 하나로 찰흙·나무·쇠·천·무쇠·윤기 나는 음식을 표현(점마다 번호 k)
 export const VM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
 const U={tM:{value:null}};
@@ -40,7 +40,7 @@ const kitMat={};let kitBuf=null;const kitGeo={};
 export async function loadVault(){vtBuf=vtBuf||await fetch('a/vt.bin?'+Object.values(vtx).reduce((n,q)=>n+q.v,0)).then(r=>r.arrayBuffer())}
 // 붕어빵 다음 가게들 모형은 가게 목록을 열 때 한 번만 받음
 let moreP=null;export const moreOK=()=>!!fd3B;
-export function loadMore(){return moreP||(moreP=Promise.all([['fd2',fd2x],['fd3',fd3x],['fd5',fd5x]].map(([f,x])=>fetch('a/'+f+'.bin?'+Object.values(x).reduce((n,q)=>n+q.v,0)).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}))).then(b=>{[fd2B,fd3B,fd5B]=b}).catch(e=>{moreP=null;throw e}))}
+export function loadMore(){return moreP||(moreP=Promise.all([['fd2',fd2x],['fd3',fd3x],['fd5',fd5x],['fd6',fd6x]].map(([f,x])=>fetch('a/'+f+'.bin?'+Object.values(x).reduce((n,q)=>n+q.v,0)).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}))).then(b=>{[fd2B,fd3B,fd5B,fd6B]=b}).catch(e=>{moreP=null;throw e}))}
 export async function loadKit(base){[blBuf0,fdBuf,fd4B]=await Promise.all([['bl',blx],['fd',fdx],['fd4',fd4x]].map(([f,x])=>fetch(base+f+'.bin?'+Object.values(x).reduce((n,q)=>n+q.v,0)).then(r=>r.arrayBuffer())));U.tM.value=await new T.TextureLoader().loadAsync(base+'mat.png');U.tM.value.wrapS=U.tM.value.wrapT=T.RepeatWrapping;U.tM.value.anisotropy=4;const[b,r,c]=await Promise.all([fetch(base+'kit.bin').then(r=>r.arrayBuffer()),...['r','c'].map(t=>new T.TextureLoader().loadAsync(base+'tex_'+t+'.png'))]);
   kitBuf=b;for(const[k,t]of[['r',r],['c',c]]){t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;kitMat[k]=new T.MeshStandardMaterial({map:t,roughness:.72})}
   kitMat.c.color.set('#b9b6cf')}
