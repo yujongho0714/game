@@ -17,7 +17,7 @@ try:
   def num(g,v,end):
    for k in v:g.evaluate(f"document.querySelector('[data-k=\"{k}\"]').click()")
    g.evaluate(f"document.querySelector('[data-k={end}]').click()");g.wait_for_timeout(250)
-  IN="__g.st&&!__g.st.demo&&__g.st.players.h";look=lambda g,w='h':g.evaluate(f"__g.st.players.{w}.look.hat");sv=lambda g:json.loads(g.evaluate("JSON.parse(localStorage.getItem('FB:248135/save'))||'{}'"));free="['host','guest'].forEach(k=>localStorage.removeItem('FB:248135/'+k))"
+  IN="(()=>{const b=document.querySelector('.mapv .sgs.cur[data-s]');if(b&&b.dataset.s&&!window.NOPICK)b.click();return __g.st&&!__g.st.demo&&__g.st.players.h})()";look=lambda g,w='h':g.evaluate(f"__g.st.players.{w}.look.hat");sv=lambda g:json.loads(g.evaluate("JSON.parse(localStorage.getItem('FB:248135/save'))||'{}'"));free="['host','guest'].forEach(k=>localStorage.removeItem('FB:248135/'+k))"
   def go(g,pin='2222'):g.evaluate("document.querySelector('#co').click()");g.wait_for_selector('.pinb');num(g,pin,'확인');g.wait_for_function(IN);g.evaluate('__g.st.mb=0');return g.evaluate('__g.st.money')
   A=page(1);A.evaluate("document.querySelector('#mk').click()");num(A,CD,'입장');A.wait_for_selector('#nw');A.evaluate("document.querySelector('#ok').click()");A.wait_for_selector('.pinb');A.evaluate('window.DR=1');A.wait_for_timeout(300);A.screenshot(path='/tmp/v19/pin.png');A.evaluate('window.DR=0');num(A,'1111','확인');A.wait_for_timeout(300);num(A,'1111','확인');ok('같은 번호는 안 됨','2P' in A.inner_text('.pinb h2'));num(A,'2222','확인');A.wait_for_function(IN+'&&__g.st.players.g')
   ok('번호 정하고 둘 다 들어감',look(A)=='beret' and look(A,'g')=='crown',[look(A),look(A,'g')]);ok('혼자 하던 돈',A.evaluate('__g.st.money')==54321);A.evaluate('__g.st.mb=0;__g.st.money=77000');A.close()
@@ -26,6 +26,12 @@ try:
   A=page(0,free+';');m=go(A);ok('장사 중 갑자기 꺼도 번 돈까지',m==82500,m);A.close()
   A=page(0,free+";localStorage.removeItem('FB:248135/save');");m=go(A);ok('서버 저장이 없어져도',m>=82500 and look(A)=='crown',m);A.close()
   A=page(0,free+";localStorage.setItem('FB:248135/save',JSON.stringify('{깨진'));");m=go(A);ok('서버 저장이 깨져도',m>=82500,m);A.close()
+  # 우리 가게: 골목에서 먼저 고르고, 뒤로 가면 자리도 비워짐
+  A=page(0,free+";window.NOPICK=1;");A.evaluate("document.querySelector('#co').click()");A.wait_for_selector('.pinb');num(A,'2222','확인');A.wait_for_selector('.mapv .sgs',state='attached');ok('우리 가게도 고르는 화면부터',A.evaluate("__g.st.demo&&document.querySelector('.mapv .mny').textContent"),A.evaluate("document.querySelector('.mapv .mny').textContent"));S0=A.evaluate("localStorage.getItem('yasik_solo')")
+  A.evaluate("document.querySelector('#bk').click()");A.wait_for_selector('#co',state='attached');ok('뒤로 가면 첫 화면, 자리 비움',not A.evaluate("localStorage.getItem('FB:248135/host')"),A.evaluate("localStorage.getItem('FB:248135/host')"))
+  A.evaluate("document.querySelector('#opt').click();document.querySelector('#co').click()");A.wait_for_timeout(400)
+  if A.locator('.pinb').count():num(A,'2222','확인')
+  A.wait_for_selector('.mapv .sgs',state='attached');A.evaluate("[1,2,3].forEach(()=>{const b=document.querySelector('[data-k=pizza]');b&&b.click()})");A.wait_for_function("__g.st&&!__g.st.demo&&__g.st.shop==='pizza'");A.wait_for_timeout(1200);ok('고른 가게로 들어감, 돈 그대로',A.evaluate('__g.st.money')>=82500 and A.evaluate("localStorage.getItem('yasik_solo')")==S0,A.evaluate('__g.st.money'));A.evaluate("localStorage.setItem('yasik_op','0')");A.close()
   # 새 폰: 이 폰의 기록을 모두 지우고
   NEW="for(const k of Object.keys(localStorage))if(k.startsWith('yasik_'))localStorage.removeItem(k);"
   A=page(0,free+';');m=go(A,'2222');B=page(0,NEW);B.evaluate("document.querySelector('#jn').click()");num(B,CD,'입장');B.wait_for_selector('.pinb');num(B,'9999','확인');ok('틀린 번호는 못 들어감',B.locator('.pinb').count()==1);B.close();B=page(0,NEW+"localStorage.removeItem('FB:248135/guest');");B.evaluate("document.querySelector('#jn').click()");num(B,CD,'입장');B.wait_for_selector('.pinb');num(B,'1111','확인');A.bring_to_front();A.wait_for_function('__g.st.players.g');ok('새 폰 첫째 번호 → 첫째 캐릭터로 같이',look(A,'g')=='beret' and look(A)=='crown',[look(A),look(A,'g')]);B.bring_to_front();B.wait_for_function('__g.st&&__g.st.players&&__g.st.players.g');ok('돈 같음, 산 옷 받음',B.evaluate('__g.st.money')==m and B.evaluate("JSON.parse(localStorage.getItem('yasik_own')).outdino")==1);B.close();A.close()
