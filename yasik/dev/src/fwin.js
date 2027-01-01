@@ -1,7 +1,7 @@
 // 손맛 창: 가게에서 요리하다가 내 손으로 직접 하는 장면이 크게 열림. 자리 0 = 나(1P), 1 = 2P
 import {FEEL,makeFx,photo} from './tryui.js';
 // 같은 놀이를 너무 자주 하지 않게, 한 번 하면 쉬는 시간(초)
-const REST=[28,0,0,10,10,14];
+const REST=[28,0,0,10,10,14,10,16,12,8,14,8];
 export function makeWin(c){const{AU,el,LS,look}=c,Q=[null,null],G=[[],[]],last=[{},{}];let now=0;
   const o={get(i){return Q[i]},on:i=>!!Q[i],ready:(i,g)=>g>=0&&o.lv()!==0&&now-(last[i][g]??-999)>=(o.lv()===2?REST[g]:REST[g]*3+20),lv:()=>LS.g('feel',2),setLv(v){LS.s('feel',v)},
     open(i,g,tk,who,done){if(Q[i])return false;const pads=c.pads;const T=G[i][g]||(G[i][g]=new FEEL[g][0](c.W.S.environment,look(i),look(1-i)));if(T.two!=null)T.two=0;T.shop=1;T.start();T.cs=0;T.ev.length=0;

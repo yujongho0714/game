@@ -100,7 +100,7 @@ export const SHOPDEF={
   pub:{name:'술집',ic:'karaage',kind:'table',open:430000,pm:1.9,tg:7.5,cn:'쟁반',menu:['samg','cheolu','chicken','karaage','gopch','pinesh','cheesest','tomsl','ramenjp','beer',...Object.keys(ALCO),'dk_cola'],st:['samg','karaage'],dk:[...Object.keys(ALCO),'dk_cola'],d:'안주와 술, 회식과 골든벨',sg:['달밤 포차','오늘도 한잔','안주 맛집']},
   pizza:{name:'피자',ic:'pizza',kind:'oven',open:450000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
   rest:{name:'레스토랑',ic:'steak',open:600000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
-  buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','gimbap','gimbap_cheese','gimbap_tuna','gimbap_mayo','mandu','jeon','bibimbap','sundae','liver','sundae_s','donkas','bearkas','ramen','ramen_cheese','cake'],st:['sushi','gimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
+  buffet:{name:'뷔페',ic:'sushi',open:900000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','bibimbap','jeon','mandu','steak','pasta','karaage','shrimp','cheolu','gopch','pinesh','cake'],st:['sushi','bibimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
   motel:{name:'모텔',ic:'room',open:1100000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'이불 빨고 방 꾸며 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
   hotel:{name:'호텔',ic:'suite',open:1500000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'이불 빨래, 스위트룸, 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
 };
@@ -150,7 +150,7 @@ export const callOf=s=>({...CALL,list:3,...((SHOPDEF[s.shop]||{}).call||{})}); /
 // ── 재료 들기: 붕어빵처럼 재료통에서 들고 와서 넣음. 통은 닳지 않고, 둘이 같은 것을 들어도 됨
 export const IG={meat:'고기',fish:'해물',pota:'감자',bread:'빵',veg:'채소',sauce:'소스',salt:'소금',fruit:'과일',syrup:'시럽',cone:'콘',top:'토핑',bean:'원두',milk:'우유',ice:'얼음',dough:'반죽',sweet:'크림과 과일',powder:'튀김가루',cold:'냉장고',yang:'양념',herb:'버터와 허브',noodle:'면',egg:'달걀',rice:'밥',gim:'김',mandu:'만두 재료'};
 // 가게마다 부르는 이름이 다른 것
-const IGN={snack:{egg:'달걀',salt:'라면 스프',noodle:'면과 당면'},pub:{meat:'고기',noodle:'우동면',fruit:'파인애플'},truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀',salt:'라면 스프',noodle:'라면 면'},hotel:{sweet:'케이크 재료'}};
+const IGN={snack:{egg:'달걀',salt:'라면 스프',noodle:'면과 당면'},pub:{meat:'고기',noodle:'우동면',fruit:'파인애플'},truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀',noodle:'면',fruit:'파인애플'},hotel:{sweet:'케이크 재료'}};
 export const igName=(shop,g)=>(IGN[shop]&&IGN[shop][g])||IG[g];
 const x=(g,n)=>Array(n).fill(g);
 // 음식 단계마다 누를 때 들고 있어야 하는 것('' 는 맨손 일)

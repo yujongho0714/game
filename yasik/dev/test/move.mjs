@@ -1,0 +1,4 @@
+// 옛 뷔페 저장(김밥·라면)이 새 뷔페로 안전하게 넘어오는지
+import * as S from '../src/sim.js';const s=S.newGame('buffet');S.addPlayer(s,'h',{},'a');const sv=JSON.parse(JSON.stringify(S.saveOf(s)));sv.money=500000;sv.menu=['sushi','gimbap','ramen','mandu'];const C=Object.keys(sv.tiles).filter(k=>sv.tiles[k].t==='counter'&&!sv.tiles[k].fix);const b=Object.keys(sv.tiles).find(k=>sv.tiles[k].t==='bibimbap');sv.tiles[b]={t:'gimbap'};sv.tiles[C[0]]={t:'ramen'};sv.tiles[C[1]]={t:'gimbap'};
+const n=S.newGame('buffet',sv);const T=Object.values(n.tiles).map(a=>a.t);console.log(T.includes('gimbap')||T.includes('ramen')?'틀림':'맞음','옛 음식 정리',n.menu.join());console.log(n.money>=500000?'맞음':'틀림','돈 안 줄어듦',n.money);console.log(n.menu.every(m=>T.includes(m))?'맞음':'틀림','기구 있음');
+const m=S.newGame('buffet',JSON.parse(JSON.stringify(S.saveOf(n))));console.log(m.money===n.money?'맞음':'틀림','다시 불러도 같음',m.money);

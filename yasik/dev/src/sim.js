@@ -204,6 +204,7 @@ export function newGame(shop,save){setSize(save&&save.lv,shop);
   for(const k in s.tiles)if(s.tiles[k].t==='bag'){const[x,y]=k.split(',').map(Number);if(x&&y&&x<W-1&&y<H-1&&shop==='bung')delete s.tiles[k];else s.tiles[k]={t:'counter'}}
   for(const k in s.tiles){const a=s.tiles[k];if(a.t==='filler'&&a.d==null){const[x,y]=k.split(',').map(Number),m=DIR.findIndex(([p,q])=>s.tiles[key(x+p,y+q)]?.t==='mold');a.d=m<0?0:m}}
   pcPut(s);if(!save&&shop!=='bung')for(const m of s.menu)for(let i=0;i<freeN(s,m);i++)addStation(s,m);
+  if(save&&SHOPDEF[shop]){const D=SHOPDEF[shop],g=s.menu.filter(m=>MENU[m]&&!D.menu.includes(m));if(g.length){s.phase='prep';for(const m of g){dropSt(s,m);s.menu=s.menu.filter(x=>x!==m)}for(const m of D.st)if(s.menu.length<3&&!s.menu.includes(m)){s.menu.push(m);if(!Object.values(s.tiles).some(a=>a.t===m))addStation(s,m)}}}
   if(PLAN&&save&&save.pl!==PLV)replan(s);retray(s);{const dk=(SHOPDEF[shop]||{}).dk;if(dk){if(!save)s.menu.push(...dk);else if(!save.dkv){if(s.menu.includes('cola')){s.phase='prep';dropSt(s,'cola');s.menu=s.menu.filter(m=>m!=='cola')}for(const k of dk)if(!s.menu.includes(k))s.menu.push(k)}s.dkv=1}}if(s.ing==null||!save)s.ing=save?1:globalThis.NOING?0:1;ensureIng(s);oilPut(s);resetDay(s);return s;
 }
 const slim=a=>{const o={t:a.t};if(a.d!=null)o.d=a.d;if(a.fx)o.fx=1;if(a.nb)o.nb=1;if(a.so!=null)o.so=a.so;if(a.slot!=null)o.slot=a.slot;if(a.w)o.w=1;if(a.t==='freezer'&&a.c&&a.c.length)o.c=[...a.c];return o};
@@ -834,10 +835,10 @@ function guide0(s,id,role){const R=q=>!role||role===q,p=s.players[id];if(!p||s.p
 export const walk=(s,p,k)=>bfs(s,p,k);
 
 // ── 손맛 창: 사람이 직접 만드는 단계. [놀이 번호, 시작 단계, 시작 횟수]
-export const FEELAT={tang:[1,'e',0],tang_grape:[1,'e',0],cafe:[2,'m',0],burger:[3,'q',3],pasta:[4,'m',0],room:[5,'m',0]};
+export const FEELAT={tang:[1,'e',0],tang_grape:[1,'e',0],cafe:[2,'m',0],burger:[3,'q',3],pasta:[4,'m',0],room:[5,'m',0],suite:[5,'m',0],hotdog:[6,'f',0],ck_fri:[7,'m',0],ck_yang:[7,'m',0],ck_soy:[7,'m',0],ck_half:[7,'m',0],pizza:[8,'m',0],gimbap:[9,'m',0],gimbap_cheese:[9,'m',0],gimbap_tuna:[9,'m',0],gimbap_mayo:[9,'m',0],towel:[10,'f',0],beer:[11,'p',0]};
 export const FEELPAY=[300,800];
 export function feelAt(s,id,tk){const a=s.phase==='open'&&tk&&s.tiles[tk],p=s.players[id];if(!a||!p||!isHum(id)||p.pc)return-1;
-  if(a.t==='mold')return a.st==='empty'&&p.hold&&p.hold.k==='batter'?0:-1;const F=FEELAT[a.t];if(!F||a.st!==F[1]||(a.rp||0)!==F[2]||!hasIng(s,tk,p.hold))return-1;if(a.t!=='room'&&s.ing&&p.hold&&p.hold.k!=='ing')return-1;return hint(s,id,tk).g?F[0]:-1}
+  if(a.t==='mold')return a.st==='empty'&&p.hold&&p.hold.k==='batter'?0:-1;const F=FEELAT[a.t];if(!F||a.st!==F[1]||(a.rp||0)!==F[2]||!hasIng(s,tk,p.hold))return-1;if(!['room','suite','towel'].includes(a.t)&&s.ing&&p.hold&&p.hold.k!=='ing')return-1;return hint(s,id,tk).g?F[0]:-1}
 // 손맛 창이 열린 동안 손님은 천천히 기다리고 음식도 천천히 탐
 export const feeling=s=>{for(const k in s.players){const q=s.players[k];if(q.fl>s.time)return true}return false};
 export function feelOn(s,id,v){const p=s.players[id];if(p)p.fl=v&&s.phase==='open'?s.time+30:0}
