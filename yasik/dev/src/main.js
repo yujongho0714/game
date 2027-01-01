@@ -48,7 +48,7 @@ const on=(r,q,f)=>r.querySelectorAll(q).forEach(b=>b.addEventListener('click',e=
 const ic=(k,c='')=>`<span class="ic ${c}"><img alt="" src="${IC[k]||''}">${k==='fish:bean'?'<u>팥</u>':k==='fish:custard'?'<u class="c">슈</u>':k==='fish:sweet'?'<u class="s">고</u>':k==='fish:pz'?'<u class="z">피</u>':''}</span>`;
 // ── 제목
 // ── 손맛 연습장
-let TY=null;const tryOpen=async(i=0)=>{click();try{await more()}catch(e){return toast('인터넷이 끊겨 연습장을 못 열었어요')}TY=TY||makeTry({W,AU,el,on,ui,pads,LS,look:i=>i?lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1):me.look||M.defLook(0),back:()=>title()});mode='try';TY.open(i)};
+let TY=null;const tryOpen=async i=>{click();try{await more()}catch(e){return toast('인터넷이 끊겨 연습장을 못 열었어요')}TY=TY||makeTry({W,AU,el,on,ui,pads,LS,ic:k=>IC[k]||'',look:i=>i?lookHost||M.defLook(me.look&&me.look.hair==='bob'?0:1):me.look||M.defLook(0),back:()=>title()});mode='try';TY.open(i)};
 // ── 홈 화면에 설치, 전체 화면
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),appOn=()=>matchMedia('(display-mode: fullscreen)').matches&&!fsOn()||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let insE=null;
 const fsGo=v=>{const d=document,r=d.documentElement,f=v?(r.requestFullscreen||r.webkitRequestFullscreen):(d.exitFullscreen||d.webkitExitFullscreen);if(!f)return toast('이 기기는 홈 화면에 설치하면 전체 화면이 돼요');try{const p=f.call(v?r:d,v?{navigationUI:'hide'}:undefined);p&&p.catch&&p.catch(()=>{})}catch(e){}};
@@ -406,7 +406,7 @@ let phX=null;function padHint(s,seen){phX=null;if(!pads.active())return;for(cons
 // ── 한 프레임
 let bmpT=0;const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 let savT=0,last=0,acc=0,inT=0,inStr='';
-function frame(t){requestAnimationFrame(frame);const rd=(t-last)/1000||.016,dt=Math.min(.1,rd);last=t;W.perf(rd);padStep(dt);if(TY&&TY.on)return TY.tick(dt);const n=op.on&&id==='h'&&st&&st.phase==='open'?op.x:1;for(let i=1;i<n;i++){W.skip=1;tick(dt)}W.skip=0;tick(dt)}
+function frame(t){requestAnimationFrame(frame);const rd=(t-last)/1000||.016,dt=Math.min(.1,rd);last=t;W.perf(rd);padStep(dt);if(TY&&TY.on&&!TY.menu)return TY.tick(dt);const n=op.on&&id==='h'&&st&&st.phase==='open'?op.x:1;for(let i=1;i<n;i++){W.skip=1;tick(dt)}W.skip=0;tick(dt)}
 let opK='';function tick(dt){const s=st,playing=mode==='play'&&s&&!s.demo;{const k=op.on+mode+(s?s.demo||0:'x')+id;if(k!==opK){opK=k;opDraw()}}let tk=null,g=null;
   if(playing&&pos){const move=(s.phase==='open'||s.phase==='prep')&&!['out','help','safe'].includes(menuKey)&&!s.players[id]?.pc;const jm=joy.mv>=9||joy.id==null;const gp=pads.has(0)&&!pads.P[0].md?pads.P[0]:{x:0,y:0};let mx=gp.x+(jm?joy.x:0)+(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),my=gp.y+joy.y+(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
     if(l>.15)auto=null;

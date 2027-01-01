@@ -30,7 +30,7 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
       if(box&&box.isConnected)live()},
     open,joined:()=>S[1]!=null,drop2(){S[1]=null;last=[];draw()},swap(){[S[0],S[1]]=[S[1],S[0]];const t=map[0];map[0]=map[1];map[1]=t;LS.s('pad0',map[0]);LS.s('pad1',map[1]);draw()}};
   // ── 메뉴 이동
-  const ui=()=>document.querySelector('#ui'),modal=()=>!!ui().querySelector('.mid,.dress,.title');
+  const ui=()=>document.querySelector('#ui'),modal=()=>!!ui().querySelector('.mid,.dress,.title,.tmenu,.tbook');
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&!e.closest('[hidden]')&&!e.disabled};
   function items(){const D=[...ui().querySelectorAll('.dimbg')].pop();let root=[ui()];if(D){root=[];for(let n=D.nextElementSibling;n;n=n.nextElementSibling)root.push(n)}else if(!modal()&&document.querySelector('#tools'))root.push(document.querySelector('#tools'));return root.flatMap(r=>[...(r.matches('button')?[r]:[]),...r.querySelectorAll('button,input')]).filter(vis)}
   const sg=e=>e.id+'|'+JSON.stringify({...e.dataset})+'|'+(e.id||Object.keys(e.dataset).length?'':e.textContent);

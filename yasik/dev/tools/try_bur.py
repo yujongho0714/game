@@ -11,7 +11,7 @@ try:
   g.goto('http://localhost:8776/?try');g.wait_for_function('window.__g&&__g.TY&&__g.TY.on',polling=200);g.wait_for_timeout(400);g.evaluate('window.__mt=1')
   st=lambda t:g.evaluate("t=>{const n=Math.round(t/.033);for(let i=0;i<n;i++){const R=__g.W.R,r=R.render;if(i<n-1)R.render=function(a,b){if(__g.TY.T.rdy&&!__g.TY.T.SN){__g.TY.T.SN=1;r.call(R,a,b)}};__g.TY.tick(.033);R.render=r}}",t)
   for k,W in C.items():
-   g.evaluate('__g.TY.go(0);__g.TY.T.SN=0');st(.1)
+   g.evaluate('__g.TY.go(3);__g.TY.T.SN=0');st(.1)
    for w in (W if k=='king' else W+W+W):g.evaluate('w=>{const T=__g.TY.T;if(!T.end)T.chop(w)}',w);st(.1)
    st(1.2);st(1.6);st(1.6);f=f'/tmp/v19/u_{k}.png';g.screenshot(path=f);F.append(f);st(3);print(k,g.evaluate('[__g.TY.T.key,__g.TY.T.N,__g.TY.T.won,__g.TY.T.sl.length].join()'),flush=True)
   g.evaluate("document.querySelector('#bk').click()");g.wait_for_timeout(300);f='/tmp/v19/u_book.png';g.screenshot(path=f);F.append(f)
