@@ -55,9 +55,9 @@ export const GOAL=300;export function master(s){const T=Object.values(s.tiles),l
 export function checkMaster(s){if(s.shop!=='bung'||s.mst||s.phase!=='prep'||!master(s).every(q=>q[1]>=q[2]))return;s.mst=1;s.dz=s.dz||DZ0();s.dz.sg=6;emit(s,'master',{})}
 export function decoSet(s,o){if(s.phase!=='prep')return;const d=s.dz=s.dz||DZ0();s.own=s.own||{};
   if(o.t){d.t=o.t.slice(0,3).map(cleanT);while(d.t.length<3)d.t.push('');if(!d.t[0].trim())d.t[0]=SHOPDEF[s.shop]?SHOPDEF[s.shop].name:'붕어빵';return}
-  if(o.sg!=null){if(SIGN[o.sg]&&(o.sg<6||s.mst))d.sg=o.sg;return}
+  if(o.sg!=null){if(SIGN[o.sg]&&(o.sg<6||s.mst||o.fr))d.sg=o.sg;return}
   const L=DECO[o.c],q=L&&L[o.i];if(!q)return;const k=o.c+o.i;
-  if(q[1]&&!s.own[k]&&!(o.c==='tb'&&o.i===(TB0[s.shop]??1))){if(s.money<q[1])return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=q[1];s.own[k]=1;emit(s,'deco',{});if(o.c==='pr'||o.c==='ht'){const l=d[o.c]=d[o.c]||[];if(!l.includes(o.i))l.push(o.i)}else d[o.c]=o.i;return}
+  if(q[1]&&!s.own[k]&&!(o.c==='tb'&&o.i===(TB0[s.shop]??1))){const pr=o.fr?0:q[1];if(s.money<pr)return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=pr;s.own[k]=1;emit(s,'deco',{});if(o.c==='pr'||o.c==='ht'){const l=d[o.c]=d[o.c]||[];if(!l.includes(o.i))l.push(o.i)}else d[o.c]=o.i;return}
   if(o.c==='pr'||o.c==='ht'){const l=d[o.c]||[];d[o.c]=l.includes(o.i)?l.filter(x=>x!==o.i):[...l,o.i]}else d[o.c]=o.i}
 export const SHOPS={
   bung:{name:'붕어빵 포장마차',menu:['fish:bean'],map:{
