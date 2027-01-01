@@ -1,5 +1,6 @@
 // 요리 중간 모습: 재료가 실제 순서대로 하나씩 올라가고, 구우면 색이 천천히 변함
 import * as T from 'three';
+import {piece,skin,kimS,inner,pie} from './foodart.js';
 import {ownGeo,bl,hasIg,Mk as Mk0,GLOW,VM} from './models.js';
 import {MENU,CHK} from './shops.js';
 import {pubFood} from './pubart.js';
@@ -26,8 +27,8 @@ const pot=m=>{lathe(m,'#c3c9d2',[[0,.012],[.30,.012],[.315,.15],[.34,.155],[.335
 const strands=(m,c,R,y,n)=>{for(let i=0;i<n;i++)m.add(new T.TorusGeometry(R*(.25+.62*rn(i)),.011,5,18),mix(c,'#ffffff',.18*(i%3)),(rn(i+4)-.5)*R*.5,y+rn(i+8)*.022,(rn(i+2)-.5)*R*.5,{rx:1.57+(rn(i)-.5)*.25,kd:7});return m};
 // D(글자): 그 단계를 이미 했는지. h: 익은 정도 0~1. 돌려주는 줄: [이름, 나타나는 모습, 그리기, 익으면 색이 변하나]
 const C0={
-  gimbap:(D)=>D('r')?[['roll','roll',m=>{m.cyl('#1f3a2a',.105,.105,.62,0,.105,0,{rz:1.57,seg:24,kd:7});for(const o of[-1,1])m.cyl('#fff8ea',.09,.09,.006,o*.312,.105,0,{rz:1.57,seg:22});return m}]]:[
-    D('e')&&['nori','slide',m=>{m.box('#1f3a2a',.62,.010,.50,0,.005,0,{r:.004,kd:7});for(let i=0;i<46;i++)m.box(['#2c5a3a','#16291f'][i%2],.035,.004,.008,(rn(i)-.5)*.58,.011,(rn(i+5)-.5)*.46,{r:.001,kd:0});return m}],
+  gimbap:(D,k)=>D('r')?[['roll','roll',m=>{const q=new Mk;q.cyl('#26382c',.105,.105,.62,0,.105,0,{rz:1.57,seg:30,kd:7});skin(m,q.g[0],'s_gim',{mt:1,ao:0});for(const o of[-1,1])kimS(m,k||'gimbap',o*.304,.105,0,{r:.1055,h:.02,rz:-o*1.5708});return m}]]:[
+    D('e')&&['nori','slide',m=>{{const q=new Mk;q.box('#26382c',.62,.010,.50,0,.005,0,{r:.004,kd:7});skin(m,q.g[0],'s_gim',{mt:1,ao:0})}for(let i=0;i<46;i++)m.box(['#2c5a3a','#16291f'][i%2],.035,.004,.008,(rn(i)-.5)*.58,.011,(rn(i+5)-.5)*.46,{r:.001,kd:0});return m}],
     D('p')&&['rice','pour',m=>grain(m.box('#f6f1e2',.56,.018,.36,0,.020,.03,{r:.008,kd:7}),.55,.35,.032,130,['#ffffff','#fbf6e8','#f1ead6'],1,0,.03)],
     D('q')&&['f1','drop',m=>m.box('#ffd43a',.58,.030,.034,0,.055,-.055,{r:.006,kd:7})],
     D('q')&&['f2','drop',m=>{for(let i=0;i<5;i++)m.box(i%2?'#f08a2c':'#e67a1e',.56,.011,.010,0,.048+(i%2)*.010,-.012+i*.009,{r:.003,kd:7});return m}],
@@ -80,13 +81,13 @@ const cres=(m,x,z,c,k)=>{for(let i=0;i<7;i++){const a=(i-3)*.36;m.sph(i%2?c:mix(
 const C={...C0};
 // ── 하나씩 직접 올리는 음식: N(글자) 는 그 단계에서 지금까지 올린 개수
 const leaf=(m,x,z,a,s=1)=>m.sph('#3f8a34',.085*s,x,.040,z,{s:[1.25,.10,.85],ry:a,seg:14,seg2:6,kd:7}).box('#6fb85a',.18*s,.004,.006,x,.050,z,{r:.001,ry:a}),
- yel=(m,z)=>m.box('#ffd43a',.58,.030,.034,0,.055,z,{r:.006,kd:7}),car=(m,z)=>{for(let i=0;i<5;i++)m.box(i%2?'#f08a2c':'#e67a1e',.56,.011,.010,0,.048+(i%2)*.010,z+i*.009-.018,{r:.003,kd:7});return m},spi=(m,z)=>{for(let i=0;i<26;i++)m.sph(['#3f8a34','#57a843','#2f6f2a'][i%3],.022,-.27+i*.0216,.052+rn(i)*.012,z+(rn(i+3)-.5)*.022,{s:[1.7,.7,.8],ry:rn(i),seg:7,seg2:5,kd:7});return m},ham=(m,z)=>m.box('#f29a94',.57,.026,.034,0,.053,z,{r:.005,kd:7}).box('#e98078',.57,.004,.036,0,.053,z,{r:.001,kd:7}),
- per=m=>{for(let i=0;i<5;i++)leaf(m,-.23+i*.115,.02+(i%2)*.03,.4+(i%2)*.5,.95);return m},tuna=(m,z,mayo)=>{for(let i=0;i<60;i++)m.sph(['#c99a74','#b98662','#d9b08c'][i%3],.020,-.275+(i%30)*.019,.062+rn(i)*.024,z+(rn(i+6)-.5)*.075,{s:[1.5,.8,.9],ry:rn(i+1)*3,seg:6,seg2:4,kd:7});return m},mayo=(m,z)=>{for(let i=0;i<34;i++)m.sph(i%2?'#fffdf0':'#fff6d8',.0165,-.275+i*.0167,.100,z+Math.sin(i*.95)*.030,{seg:8,seg2:6,kd:7});return m},cheese=(m,z)=>{for(let i=0;i<4;i++)m.box(i%2?'#ffc22e':'#ffb41e',.145,.014,.095,-.21+i*.14,.060+i*.002,z,{r:.003,kd:7,ry:(i%2-.5)*.08});return m};
-const ubu=(m,z)=>{for(let i=0;i<6;i++)m.box(['#8a5a32','#6f4424','#a06c3e'][i%3],.56,.010,.009,(rn(i+2)-.5)*.02,.047+(i%2)*.010,z+i*.008-.020,{r:.003,ry:(rn(i)-.5)*.03,kd:7});return m},jid=(m,z)=>m.box('#ffd968',.58,.020,.040,0,.050,z,{r:.004,kd:7}).box('#fff0a8',.57,.004,.034,0,.061,z,{r:.001,kd:7});
+ yel=(m,z)=>piece(m,'t_yel',{w:.58,d:.040,h:.034,p:5,e:16,y:.036,z}),car=(m,z)=>piece(m,'t_car',{w:.58,d:.056,h:.034,p:2.6,e:14,y:.036,z}),spi=(m,z)=>piece(m,'t_spi',{w:.58,d:.060,h:.040,p:2.3,e:14,y:.036,z}),ham=(m,z)=>piece(m,'t_ham',{w:.57,d:.040,h:.034,p:5,e:16,y:.036,z}),
+ per=m=>{for(let i=0;i<5;i++)leaf(m,-.23+i*.115,.02+(i%2)*.03,.4+(i%2)*.5,.95);return m},tuna=(m,z)=>piece(m,'t_tna',{w:.58,d:.085,h:.052,p:2.2,e:12,y:.036,z,c:'#e2bd96'}),mayo=(m,z)=>piece(m,'t_tna',{w:.58,d:.098,h:.066,p:2.2,e:12,y:.036,z,c:'#fffdf2'}),cheese=(m,z)=>piece(m,'t_che',{w:.58,d:.050,h:.026,p:6,e:16,y:.036,z});
+const ubu=(m,z)=>piece(m,'t_ubu',{w:.58,d:.050,h:.032,p:2.6,e:14,y:.036,z}),jid=(m,z)=>piece(m,'t_jid',{w:.58,d:.046,h:.032,p:4,e:14,y:.036,z});
 const GB=[m=>yel(m,-.105),m=>car(m,-.050),m=>spi(m,.000),m=>ubu(m,.050),m=>jid(m,.098)],GT=[per,m=>yel(m,-.110),m=>car(m,-.068),m=>spi(m,-.028),m=>ubu(m,.014),m=>jid(m,.056),m=>tuna(m,.115)];
 const FILL={gimbap:[...GB,m=>ham(m,.150)],gimbap_cheese:[...GB,m=>cheese(m,.150)],gimbap_tuna:GT,gimbap_mayo:[...GT,m=>mayo(m,.115)]};
 export const fillPic=(t,i)=>FILL[t][i](new Mk).mesh();const OLDF={gimbap:[m=>yel(m,-.075),m=>car(m,-.025),m=>spi(m,.040),m=>ham(m,.090)],gimbap_cheese:[m=>yel(m,-.095),m=>ham(m,.105),m=>spi(m,.065),m=>cheese(m,-.010)],gimbap_tuna:[per,m=>yel(m,-.075),m=>car(m,.085),m=>tuna(m,.005)],gimbap_mayo:[per,m=>yel(m,-.080),m=>tuna(m,.010),m=>mayo(m,.010)]};
-for(const k in FILL)C[k]=(D,h,rp,st,N,ms)=>D('r')?C0.gimbap(D):[...C0.gimbap(q=>q==='q'||q==='r'?false:D(q)),...FILL[k].map((f,i)=>(st==='q'&&Array.isArray(ms)?ms.includes(i):N('q')>i)&&['fl'+i,i===7?'pour':'drop',f])];
+for(const k in FILL)C[k]=(D,h,rp,st,N,ms)=>D('r')?C0.gimbap(D,k):[...C0.gimbap(q=>q==='q'||q==='r'?false:D(q)),...FILL[k].map((f,i)=>(st==='q'&&Array.isArray(ms)?ms.includes(i):N('q')>i)&&['fl'+i,i===7?'pour':'drop',f])];
 const TZ=[-.20,-.065,.07,.205];
 for(const[k,dry,wet]of[['tang','#d93a42','#ff2f3a'],['tang_grape','#5f3f86','#7a3ab8']])C[k]=(D,h,rp,st,N)=>[...two.flatMap((x,i)=>[N('e')>0&&['sk'+i,'drop',m=>m.cyl('#d9a35e',.010,.010,.72,x,.085,.03,{rx:1.57,seg:8}).add(new T.ConeGeometry(.010,.04,8),'#c98a4a',x,.085,.41,{rx:1.57})],...TZ.map((z,j)=>N('e')>j&&['fr'+i+j,'thread',m=>{const w=D('m'),gr=k==='tang_grape';if(gr)m.sph(w?(j%2?'#8fd04a':wet):(j%2?'#8ab85a':dry),.076,x,.085,z,{seg:16,kd:w?7:0});else strawb(m,w?wet:dry,.078,x,.085,z,w);if(w)m.sph('#ffcf8a',.013,x,.040,z+.074,{s:[1,1,1.6],seg:6});if(w)m.sph('#ffffff',.018,x-.028,.146,z-.02,{seg:7}).sph('#fff0d0',.010,x+.032,.138,z+.03,{seg:5});return m},0,z])]),D('p')&&!D('m')&&['pan','slide',m=>cyl(lathe(m,'#e8ebef',[[0,.0],[.36,0],[.40,.05],[.42,.05],[.38,-.012],[0,-.012]],0,0,0,{seg:30}),'#f0a83a',.375,.375,.008,0,.006,0)]];
 C.sundae=(D,h,rp,st,N)=>[-.13,.03,.19].map((z,j)=>N('e')>j&&['sd'+j,'drop',m=>{for(let i=0;i<5;i++)m.cap(mix('#6b4a48','#3d2222',h),.062,.07,-.22+i*.11,.062,z,{rz:1.57,kd:7});return m},1]);
@@ -159,6 +160,16 @@ const gmr=(m,x,z,h,y=.040)=>{const c=mix('#fbf0d6','#d2913c',h);m.cap('#1f3528',
 C.gimari=(D,h,rp,st,N)=>GM.map((x,i)=>{const n=N('e');if(n<1)return 0;if(n<3)return['gs'+i+n,'drop',m=>{m.box('#1f3528',.13,.008,.24,x,.012,0,{r:.002,kd:7});if(n>1)for(let j=0;j<8;j++)m.cap('#f6efe0',.006,.15,x-.03+j*.009,.024+(j%2)*.008,(rn(j)-.5)*.02,{rx:1.57,rz:(rn(j)-.5)*.3,kd:7});return m}];return['gm'+i,D('p')?'':'pop',m=>gmr(m,x,0,h),1]});
 ownGeo('gimari',m=>{dish(m,.31);for(let i=0;i<4;i++)gmr(m,-.145+i*.095,-.02,1,.060);return m.cyl('#ffffff',.05,.042,.045,.20,.045,.13,{seg:18,kd:7}).cyl('#4a2414',.043,.043,.004,.20,.069,.13,{seg:18,kd:7})})}
 pubFood(C,ownGeo,Mk,{cyl,lathe,table,strands,pot,dish});
+// 마지막 모습은 그림을 입힌 음식으로: [냄비 안 반지름, 높이]
+const LASTP=(k,f,keep,mk)=>{const o=C[k];C[k]=(...a)=>f(...a)?[...o(...a).filter(e=>e&&keep.includes(e[0])),['pic','pop',mk]]:o(...a)};
+LASTP('ramen',(D,h,rp,st,N)=>N('f')>0,['pot','wt'],m=>inner(m,'ramen',.286,.108,.036));
+C.ramen_cheese=(D,h,rp,st,N)=>[...C.ramen(D,h,rp,st,N),N('f')>1&&['cz','drop',m=>piece(m,'p_chz',{w:.20,h:.012,p:6,e:12,x:.075,y:.140,z:.075,ry:.5})]];
+LASTP('tbk',(D,h,rp,st,N)=>N('f')>0,['pt'],m=>inner(m,'tbk',.286,.100,.050,.74));
+LASTP('gopch',(D,h,rp,st,N)=>D('q')||N('q')>1,['pt'],m=>inner(m,'gopch',.286,.100,.050,.80));
+LASTP('cheolu',(D,h,rp,st,N)=>D('f'),[],m=>inner(m,'cheolu',.33,.006,.060,.82));
+LASTP('pasta',(D,h,rp,st,N)=>N('f')>2,['pn'],m=>inner(m,'pasta',.285,.050,.070,.66));
+LASTP('jeon',(D,h,rp,st,N)=>D('m'),[],m=>inner(m,'jeon',.33,.012,.022,.84));
+{const o=C.pizza;C.pizza=(D,h,rp,st,N)=>D('q')?[['pz','',m=>h>.45?pie(m,.27,(h-.45)/.55):pza(m,h,.24,3),1]]:o(D,h,rp,st,N)}
 export const hasCook=t=>!!C[t];
 // 작업대에서 하는 동안에는 화덕 대신 밀가루 뿌린 작업대가 보임
 // 햄버거는 판에서 구운 뒤 도마로 옮겨서 쌓음

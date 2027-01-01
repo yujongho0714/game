@@ -1,0 +1,14 @@
+// 새 캐릭터: 갸름한 얼굴, 큰 눈, 긴 팔다리, 가닥으로 된 머리, 패션템
+import * as T from 'three';
+export const PI=Math.PI,V=(x,y,z=0)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lp=(a,b,t)=>a+(b-a)*t,rn=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+export const col=c=>new T.Color(c),mixc=(a,b,t)=>'#'+col(a).lerp(col(b),t).getHexString();
+// 단면을 세로로 쌓아 만든 몸·옷. R: [y, 반지름x, 반지름z, 앞뒤 밀기, 주름 크기]
+export function tube(R,o={}){const n=o.seg||40,sub=o.sub||5,P=[],N=[],I=[],U=[];const C=[];for(let i=0;i<R.length-1;i++)for(let j=0;j<sub;j++)C.push(i+j/sub);C.push(R.length-1);const at=(t,k)=>{const i=Math.min(R.length-2,Math.floor(t)),u=t-i,g=q=>(R[Math.max(0,Math.min(R.length-1,q))][k]||0),a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);return .5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u)};
+  const a0=o.a0??0,a1=o.a1??PI*2;C.forEach((t,i)=>{for(let j=0;j<=n;j++){const a=a0+(a1-a0)*j/n,pl=at(t,4),w=pl?1+pl*(o.sharp?Math.abs(((a*o.pl/PI/2)%1+1)%1-.5)*2-.5:Math.sin(a*(o.pl||12))):1;P.push(Math.sin(a)*at(t,1)*w,at(t,0),Math.cos(a)*at(t,2)*w+at(t,3));U.push(j/n,i/C.length)}});for(let i=0;i<C.length-1;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j,b=a+n+1;I.push(a,a+1,b,b,a+1,b+1)}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  if(a1-a0>6.28){const q=g.attributes.normal;for(let i=0;i<C.length;i++){const a=i*(n+1),b=a+n,x=q.getX(a)+q.getX(b),y=q.getY(a)+q.getY(b),z=q.getZ(a)+q.getZ(b),l=Math.hypot(x,y,z)||1;q.setXYZ(a,x/l,y/l,z/l);q.setXYZ(b,x/l,y/l,z/l)}}return g}
+// 머리카락 한 가닥: 휘어진 길을 따라 납작하고 끝이 뾰족한 덩어리
+export function lock(pts,w,th,o={}){const cv=new T.CatmullRomCurve3(pts),n=o.n||16,m=9,P=[],I=[],Cc=[],cen=o.c||V(0,0,0),c0=col(o.c0),c1=col(o.c1);let up=null;for(let i=0;i<=n;i++){const t=i/n,p=cv.getPoint(t),tg=cv.getTangent(t),out=p.clone().sub(cen);out.addScaledVector(tg,-out.dot(tg)).normalize();if(up)out.lerp(up,.5).normalize();up=out.clone();const sd=tg.clone().cross(out).normalize(),k=o.prof?o.prof(t):Math.pow(Math.sin(PI*Math.min(1,.16+.84*t)),.62)*(t>.5?lp(1,.05,Math.pow((t-.5)/.5,1.7)):1),ww=w*k,hh=th*Math.max(.12,k);for(let j=0;j<m;j++){const a=j/m*PI*2,cx=Math.cos(a),sy=Math.sin(a),q=p.clone().addScaledVector(sd,cx*ww).addScaledVector(out,(sy>0?sy:sy*.45)*hh);P.push(q.x,q.y,q.z);const hw=.055+.035*Math.cos(a*3+(o.s||0)),hl=Math.abs(t-(o.hl??.34))<hw&&sy>.25?1:0,cc=c0.clone().lerp(c1,sm(t)*.75).lerp(col(mixc(o.c0,'#0a0508',.45)),sy<.12?.55:0).lerp(col(mixc(o.c1,'#ffffff',.38)),hl*(o.hs??.8)*.7);Cc.push(cc.r,cc.g,cc.b)}}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;I.push(a,a+m,b,b,a+m,b+m)}const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeVertexNormals();return g}
+
+const MT=()=>null;

@@ -150,7 +150,7 @@ export const callOf=s=>({...CALL,list:3,...((SHOPDEF[s.shop]||{}).call||{})}); /
 // ── 재료 들기: 붕어빵처럼 재료통에서 들고 와서 넣음. 통은 닳지 않고, 둘이 같은 것을 들어도 됨
 export const IG={meat:'고기',fish:'해물',pota:'감자',bread:'빵',veg:'채소',sauce:'소스',salt:'소금',fruit:'과일',syrup:'시럽',cone:'콘',top:'토핑',bean:'원두',milk:'우유',ice:'얼음',dough:'반죽',sweet:'크림과 과일',powder:'튀김가루',cold:'냉장고',yang:'양념',herb:'버터와 허브',noodle:'면',egg:'달걀',rice:'밥',gim:'김',mandu:'만두 재료'};
 // 가게마다 부르는 이름이 다른 것
-const IGN={snack:{egg:'달걀',salt:'라면 스프',noodle:'면과 당면'},pub:{meat:'고기',noodle:'우동면',fruit:'파인애플'},truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀',noodle:'면',fruit:'파인애플'},hotel:{sweet:'케이크 재료'}};
+const IGN={snack:{dough:'떡',egg:'달걀',salt:'라면 스프',noodle:'면과 당면'},pub:{meat:'고기',noodle:'우동면',fruit:'파인애플'},truck:{meat:'소시지',fish:'새우'},chick:{meat:'닭'},burger:{sauce:'치즈와 소스'},cafe:{sweet:'과일과 크림'},buffet:{sweet:'케이크 재료',egg:'달걀',noodle:'면',fruit:'파인애플'},hotel:{sweet:'케이크 재료'}};
 export const igName=(shop,g)=>(IGN[shop]&&IGN[shop][g])||IG[g];
 const x=(g,n)=>Array(n).fill(g);
 // 음식 단계마다 누를 때 들고 있어야 하는 것('' 는 맨손 일)

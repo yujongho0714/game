@@ -1,0 +1,11 @@
+import subprocess,time,sys,base64
+from playwright.sync_api import sync_playwright as P
+PD='/tmp/cs_dist';subprocess.run(f'rm -rf {PD};mkdir {PD};cd /home/claude/foodstreet/dist;cp -r $(ls | grep -v "^v$") {PD}/',shell=True)
+s=subprocess.Popen(['python3','-m','http.server','8766','-d',PD],stdout=-3,stderr=-3);time.sleep(.6);JS=open('/home/claude/foodstreet/tools/shot2.py').read().split('JS="""')[1].split('"""')[0]
+try:
+ with P() as p:
+  b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_context(viewport={'width':900,'height':500}).new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:print('ERR',str(e)[:500]));g.on('console',lambda m:m.type=='error' and print('C',m.text[:500]))
+  g.add_init_script('('+JS+')()');g.goto('http://localhost:8766/');g.wait_for_function('window.__g',polling=200);g.evaluate('__step(2,1/30)')
+  r=g.evaluate("""async mode=>{const M=__g.M,W=__g.W,d=M.defLook(0),d1=M.defLook(1),B={...d,hat:'none',ap:-1};let L=[];if(mode==='hair')L=M.HAIR.map((h,i)=>({...B,hair:h[0],hc:i%16,ec:i%10,skin:i%7,oc:i%12}));if(mode==='out')L=M.OUTFIT.map((o,i)=>({...(i%2?d1:B),hat:'none',out:o[0],oc:(i*3)%12,ec:i%10,ap:i<2?0:-1}));if(mode==='hat')L=M.HAT.map((o,i)=>({...B,hair:M.HAIR[i%12][0],hc:i%10,hat:o[0],tc:i%9,out:M.OUTFIT[i%6][0],oc:(i*5)%12}));if(mode==='face')L=[...M.FACE.map((f,i)=>({...(i%2?d1:B),hat:'none',face:f[0],ec:i%10})),...M.EXTRA.slice(1).map((e,i)=>({...B,ex:e[0],hc:i%9,hair:M.HAIR[(i*3)%16][0],tc:i%8}))];
+   const c=document.createElement('canvas'),n=8,w=230,h=300;c.width=n*w;c.height=Math.ceil(L.length/n)*h;const x=c.getContext('2d');x.fillStyle='#e8d8bc';x.fillRect(0,0,c.width,c.height);for(let i=0;i<L.length;i++){const q=new M.Chef(L[i]);q.anim(.01,0,0,0);if(mode==='face'&&0)q.setMood('happy');const im=new Image;im.src=W.icon(q.root,300,{from:[.75,1.05,3.3],at:[0,.66,0]});await im.decode();x.drawImage(im,(i%n)*w-35,Math.floor(i/n)*h,300,300);x.fillStyle='#4a2c1e';x.font='20px Jua';x.fillText([L[i].hair,L[i].out,L[i].hat,L[i].face+' '+L[i].ex][['hair','out','hat','face'].indexOf(mode)],(i%n)*w+8,Math.floor(i/n)*h+22)}return c.toDataURL('image/png')}""",sys.argv[1]);open(f'/tmp/v28/cs_{sys.argv[1]}.png','wb').write(base64.b64decode(r.split(',')[1]))
+finally:s.kill()
