@@ -35,7 +35,7 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
       document.body.classList.toggle('padon',!!o.active());if(box&&box.isConnected)live()},
     open,joined:()=>S[1]!=null,drop2(){S[1]=null;last=[];draw()},swap(){[S[0],S[1]]=[S[1],S[0]];const t=map[0];map[0]=map[1];map[1]=t;LS.s('pad0',map[0]);LS.s('pad1',map[1]);draw()}};
   // ── 메뉴 이동
-  const ui=()=>document.querySelector('#ui'),modal=()=>!!ui().querySelector('.mid,.mapv,.dress,.title,.tmenu,.tbook,.vt');
+  const ui=()=>document.querySelector('#ui'),modal=()=>!!ui().querySelector('.mid,.mapv,.dress,.title,.tmenu,.tbook,.vt,.trl');
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&!e.closest('[hidden]')&&!e.disabled};
   function items(){const D=[...ui().querySelectorAll('.dimbg')].pop();let root=[ui()];if(D){root=[];for(let n=D.nextElementSibling;n;n=n.nextElementSibling)root.push(n)}else if(!modal()&&document.querySelector('#tools'))root.push(document.querySelector('#tools'));return root.flatMap(r=>[...(r.matches('button')?[r]:[]),...r.querySelectorAll('button,input')]).filter(vis)}
   const sg=e=>e.id+'|'+JSON.stringify({...e.dataset})+'|'+(e.id||Object.keys(e.dataset).length?'':e.textContent);
@@ -50,7 +50,7 @@ export function makePads(c){const{LS,el,on,AU,toast}=c,vb=[LS.g('vib0',1),LS.g('
   function page(d){const all=[...ui().querySelectorAll('.dimbg')].pop();let R=[ui()];if(all){R=[];for(let n=all.nextElementSibling;n;n=n.nextElementSibling)R.push(n)}
     for(const r of R)for(const q of['.stabs','.tabs','.ptb','.mrow'])for(const g of[...(r.matches(q)?[r]:[]),...r.querySelectorAll(q)]){const L=[...g.querySelectorAll('button')].filter(e=>!e.disabled&&e.getBoundingClientRect().width>4);if(L.length<2)continue;const n=L.findIndex(e=>e.matches('.on,.sel,.cur'));if(q==='.mrow'&&foc)focus(null);const t=L[n<0?0:(n+d+L.length)%L.length];focus(null);AU.p('ui',.5,1.1);t.click();return}
     move(d,0)}
-  function back(){const D=[...ui().querySelectorAll('.mid,.mapv,.dress')].pop();const b=(D||ui()).querySelector('#pn,#n,#bk,#sk')||ui().querySelector('.vtx,#lk')||ui().querySelector('#ok');if(b&&vis(b))b.click()}
+  function back(){const D=[...ui().querySelectorAll('.mid,.mapv,.dress,.trl')].pop();const b=(D||ui()).querySelector('#pn,#n,#bk,#sk')||ui().querySelector('.vtx,#lk')||ui().querySelector('#ok');if(b&&vis(b))b.click()}
   // ── 패드 연결 창
   function card(i){const g=padOf(i),std=!g||g.mapping==='standard';return`<div class="pc ${g?'on':''} p${i}" data-p="${i}"><div class="pl">${PIC}<div class="pn">${g?'':'신호 기다리는 중'}</div></div>${g?'':reg(i)}<div class="kl" ${g?'':'hidden'}>${ACT.map(([a,n])=>{const w=cap&&cap.i===i&&cap.a===a;return`<button data-k="${i},${a}" class="${w?'wt':''}" ${g?'':'disabled'}><span>${n}</span>${w?'<i>바꿀 단추를 누르세요</i>':`<em>${glyph(map[i][a],std)}</em>`}</button>`}).join('')}<div class="k2"><button data-v="${i}" ${g?'':'disabled'}>진동 ${vb[i]?'켜짐':'꺼짐'}</button><button data-r="${i}" ${g?'':'disabled'}>처음 키로</button></div></div></div>`}
   const nm=g=>/dualsense|0ce6|0df2/i.test(g.id)?'듀얼센스':/dualshock|05c4|09cc|wireless controller/i.test(g.id)?'플스 패드':/xbox|045e/i.test(g.id)?'엑스박스 패드':'패드';

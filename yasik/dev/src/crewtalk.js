@@ -18,6 +18,6 @@ const L={
 const FC={serve:'happy',happy:'happy',praise:'happy',promo:'happy',holi:'happy',edu:'happy',first:'happy',burnt:'sad',lost:'sad',tired:'sad'};
 const last={};
 export const trait=v=>((v>>>0)%5);
-export function line(k,w){const P=(L[k]||L.hi)[trait(w.v)],n=P.length;let i=Math.random()*n|0;if(n>1&&last[w.id+k]===i)i=(i+1)%n;last[w.id+k]=i;return P[i]}
+export function line(k,w){const P=(L[k]||L.hi)[w.ps?w.ps.t:trait(w.v)],n=P.length;let i=Math.random()*n|0;if(n>1&&last[w.id+k]===i)i=(i+1)%n;last[w.id+k]=i;return P[i]}
 export const face=k=>FC[k]||'';
 export const MOOD=m=>m>=80?['신나요','#2f9a5a']:m>=55?['좋아요','#6f9a3a']:m>=35?['보통이에요','#c08a2a']:['지쳤어요','#c0452f'];

@@ -1,0 +1,52 @@
+// 1호점~4호점과 골목 지도(방1). 저장 열쇠: 1호점은 옛 열쇠 그대로(bung), 2호점부터 bung#2
+// 숫자는 여기만: 호점 수, 붕어빵(개업 0원)의 기준값, 호점마다 곱하는 값
+export const BR={max:4,base:{bung:30000},mul:[1,1.1,1.25,1.4]};
+export const kindK=k=>String(k).split('#')[0],noK=k=>+(String(k).split('#')[1]||1),mkK=(k,n)=>n>1?k+'#'+n:k;
+export const keyOf=s=>mkK(s.shop,s.br||1),brT=s=>(s.br||1)+'호점';
+// 호점 창업비. 그 가게가 있고 앞 호점이 있어야 나옴(아니면 null)
+export function price(k,open,SHOP){const q=kindK(k),n=noK(k),j=SHOP.findIndex(x=>x[0]===q);if(j<0||open.includes(k))return null;if(n<2)return j>0&&open.includes(SHOP[j-1][0])?SHOP[j][3]:null;if(n>BR.max||!open.includes(mkK(q,n-1)))return null;return Math.round((BR.base[q]||SHOP[j][3])*BR.mul[n-1]/1000)*1000}
+export const sortK=(open,SHOP)=>open.sort((x,y)=>SHOP.findIndex(q=>q[0]===kindK(x))-SHOP.findIndex(q=>q[0]===kindK(y))||noK(x)-noK(y));
+const wx_=(a,k)=>[...a.o,...(a.x||[]).filter(x=>x!==k&&!a.o.includes(x))]; // 접은 가게도 차렸던 것으로 침
+export const has=(open,k)=>{let n=0;for(let i=1;i<=BR.max;i++)if(open.includes(mkK(k,i)))n++;return n};
+const CO=['#e0453a','#f0912c','#3f9f6a','#d8588f','#8a5a3a','#e7b62f','#d9772b','#3d6fd0','#b8402f','#7a5bb8','#2f9a9a','#c25f86','#4a66b8'];
+const CSS=`
+.rmap{width:min(760px,96vw)!important}.rmap .gm{position:relative;max-height:min(64vh,560px);overflow:auto;touch-action:pan-y;border-radius:12px;padding:10px 10px 12px 44px;background:linear-gradient(90deg,#0000 11px,#3a3a52 11px 35px,#0000 35px),radial-gradient(80% 60% at 60% 0,#3b4a63,#232b43 70%);box-shadow:inset 0 0 0 2px #0d0b1a,inset 0 6px 16px #0008}
+.rmap .gm:before{content:"";position:absolute;left:22px;top:0;height:var(--gh,100%);width:2px;background:repeating-linear-gradient(#ffd76a 0 10px,#0000 10px 22px);opacity:.75}
+.rst{position:relative;display:grid;grid-template-columns:88px repeat(4,1fr);gap:6px;align-items:end;padding:6px 6px 17px;margin-bottom:8px}
+.rst:after{content:"";position:absolute;left:-10px;right:0;bottom:2px;height:12px;background:repeating-linear-gradient(90deg,#ffe9ae 0 9px,#0000 9px 20px) 0 5px/100% 2px no-repeat,#3a3a52;border-radius:0 6px 6px 0}
+.rst .rnm{align-self:center;color:#fff3d6;font:400 17px/1.1 'Bagel Fat One',Jua;text-align:center;word-break:keep-all}.rst .rnm img{display:block;width:46px;height:42px;object-fit:contain;margin:0 auto 2px}
+.rst .rnm small{display:block;font:400 11.500px/1.2 Jua;color:#cfd3ee}
+.lot{position:relative;min-width:0;min-height:84px;padding:0 2px 4px;background:none;color:#fff3d6;text-align:center;font:400 14px/1.15 Jua;border-radius:9px;word-break:keep-all}
+.lot svg{display:block;width:100%;height:56px;overflow:visible}.lot b{display:block;font:400 16px/1.1 'Bagel Fat One',Jua}.lot small{display:block;font-size:13px;color:#cfd3ee}
+.lot.no{opacity:.5}.lot.can small{color:#ffd76a}.lot.sure small{color:#fff;background:#d8432c;border-radius:6px}.lot:not(.no):active{transform:translateY(3px)}
+.lot.me{background:#ffd76a2e;box-shadow:0 0 0 2px #ffd76a}.lot.me b{color:#ffd76a}.lot.pf{outline:3px solid #fff;outline-offset:1px}
+.rlk{display:flex;align-items:center;gap:10px;width:100%;color:#cfc9ee;background:none;text-align:left;font:400 15px/1.2 Jua;padding:5px 6px;min-height:48px;border-radius:8px}.rlk img{width:38px;height:34px;object-fit:contain;filter:brightness(.45)}.rlk span{flex:1}.rlk.can{color:#ffe9ae;box-shadow:inset 0 0 0 2px #ffd23e}.rlk.can img{filter:none}.rlk.sure{background:#d8432c;color:#fff}.rlk em{font-style:normal;color:#ffd76a}
+.lotr{display:flex;gap:10px;padding:0 3.4vw;justify-content:center}.lotr .lot{width:112px;min-height:78px;background:#12142fc4;padding-top:4px}.lotr .lot svg{height:44px}
+.mapv .row{display:flex;gap:24px}.mapv .row .sgn{margin:0 0 14px}@media (min-width:700px){.mapv .minf{padding-right:max(340px,calc(3vw + 320px))}}
+@media (orientation:landscape) and (max-height:480px){.lotr:not(:empty){position:absolute;left:max(172px,calc(3.4vw + 146px));bottom:max(10px,env(safe-area-inset-bottom));gap:5px;padding:0;z-index:2}.lotr .lot{width:76px;min-height:68px}.lotr:not(:empty)+.minf span,.lotr:not(:empty)+.minf em{display:none}.lotr .lot svg{height:34px}.lotr .lot b{font-size:14px}.lotr .lot small{font-size:12px}.rmap{padding:10px 14px!important}.rmap .sh{padding-bottom:4px}.rmap .row{margin-top:4px}.rmap .gm{max-height:calc(94vh - 128px);padding-top:4px}.rst{padding:2px 6px 15px;margin-bottom:2px}.rst .lot{min-height:66px;padding-bottom:1px}.rst .lot svg{height:38px}.rst .lot b{font-size:14.500px}.rst .lot small{font-size:12.500px}.rst .rnm img{width:34px;height:28px}.rst .rnm{font-size:15px}.rlk{min-height:48px}}
+.rmap .gm{container-type:inline-size}@container (max-width:430px){.rst{grid-template-columns:50px repeat(4,1fr);gap:3px;padding:6px 2px 17px;margin-left:-14px}.rst:after{left:4px}.rst .rnm{font-size:13.500px}.rst .rnm img{width:36px;height:32px}.rst .lot{padding:0 0 3px;min-height:72px}.rst .lot svg{height:42px}.rst .lot b{font-size:14.500px}.rst .lot small{font-size:12px;letter-spacing:-.5px;white-space:nowrap}.rlk{margin-left:-10px}}
+@media (min-width:1000px) and (min-height:600px){.lot b{font-size:20px}.lot small,.rst .rnm small{font-size:16px}.rst .rnm,.rlk{font-size:20px}.lotr .lot{width:136px}.rmap{width:min(900px,96vw)!important}}
+@media (max-width:560px) and (orientation:portrait){.rmap{padding:14px 9px!important}}
+`;
+// 집 그림: 지붕 색은 가게마다, 간판에는 몇 호점인지
+const house=(c,n,t)=>t==='on'?`<svg viewBox="0 0 90 60"><path d="M14 58V26h62v32z" fill="#f4dfb4"/><path d="M8 27L18 9h54l10 18z" fill="${c}"/><path d="M8 27h74v5H8z" fill="#0003"/><path d="M14 32h10.300v7a5.100 5.100 0 01-10.300 0zM34.700 32H45v7a5.100 5.100 0 01-10.300 0zM55.300 32h10.300v7a5.100 5.100 0 01-10.300 0z" fill="${c}"/><path d="M24.300 32h10.400v7a5.200 5.200 0 01-10.400 0zM45 32h10.300v7a5.100 5.100 0 01-10.300 0zM65.600 32H76v7a5.200 5.200 0 01-10.400 0z" fill="#fff6e2"/><path d="M20 46h28v9H20z" fill="#ffd76a"/><path d="M55 45h14v13H55z" fill="#7a4a2a"/><circle cx="45" cy="17" r="10" fill="#fff6e2"/><text x="45" y="22" text-anchor="middle" font-size="15" font-family="Bagel Fat One,Jua" fill="#3a2418">${n}</text></svg>`
+  :`<svg viewBox="0 0 90 60"><path d="M12 56h66" stroke="#8b93b5" stroke-width="3" stroke-linecap="round"/><path d="M16 54V${t==='can'?26:38}h58V54" fill="none" stroke="${t==='can'?'#ffd76a':'#6c7396'}" stroke-width="2.500" stroke-dasharray="6 5"/><path d="M45 56V34" stroke="#8a5a3a" stroke-width="4"/><path d="M28 18h34v18H28z" fill="${t==='can'?'#ffd76a':'#6c7396'}"/><text x="45" y="32" text-anchor="middle" font-size="14" font-family="Bagel Fat One,Jua" fill="#2a2036">${n}</text></svg>`;
+// c: {el,ui,on,won,toast,SHOP,IC}
+export function makeMap(c){const{el,ui,on,won,toast,SHOP}=c;{const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
+  const col=k=>CO[SHOP.findIndex(q=>q[0]===k)%CO.length];
+  // 집 하나. a = infoOf 꼴 {m 돈, o 연 가게들, d 가게마다 [날짜, 최고, 리본]}
+  const lot=(a,k,n,cur)=>{const key=mkK(k,n),d=a.d[key],op=a.o.includes(key),p=op?null:price(key,wx_(a,key),SHOP),t=op?'on':p!=null?'can':'no';
+    return`<button class="lot ${t==='on'?'op':t} ${key===cur?'me':''}" ${op?`data-go="${key}"`:p!=null?`data-new="${key}" data-p="${p}"`:''}>${house(col(k),n,t)}<b>${n}호점</b><small>${key===cur?'여기':op?(d?d[0]+'일째'+(d[2]?' · 리본 '+d[2]:''):'첫날'):p!=null?won(p)+'원':'빈터'}</small></button>`};
+  // 누르면 옮겨 가기, 빈터는 두 번 눌러 차리기
+  const bind=(n,a,f)=>{on(n,'[data-go]',b=>f.go(b.dataset.go));on(n,'[data-new]',b=>{if(f.one)return f.buy(b.dataset.new);const p=+b.dataset.p,k=b.dataset.new;if(a.m<p)return toast(won(p-a.m)+'원 더 모으면 차려요');if(!b.classList.contains('sure')){n.querySelectorAll('.sure').forEach(x=>{x.classList.remove('sure');x.querySelector('small,em').textContent=won(+x.dataset.p)+'원'});b.classList.add('sure');b.querySelector('small,em').textContent='한 번 더 누르기';return}f.buy(k)});on(n,'.lot.no,.rlk.no',b=>toast(b.classList.contains('lot')?'앞 호점부터 차려요':'앞 가게를 먼저 열어야 해요'))};
+  const draw=(a,cur)=>SHOP.map(([k,nm,i],j)=>{const t=nm.replace(' 포장마차','');if(a.o.includes(k))return`<div class="rst"><div class="rnm"><img alt="" src="${c.IC[i]}">${t}${(b=>b?`<small>최고 ${won(b)}원</small>`:'')(Math.max(0,...[1,2,3,4].map(n=>(a.d[mkK(k,n)]||[])[1]||0)))}</div>${[1,2,3,4].slice(0,BR.max).map(n=>lot(a,k,n,cur)).join('')}</div>`;
+    const p=price(k,wx_(a,k),SHOP);return`<button class="rlk ${p!=null?'can':'no'}" ${p!=null?`data-new="${k}" data-p="${p}"`:''}><img alt="" src="${c.IC[i]}"><span>${t}</span><em>${won(SHOP[j][3])}원</em></button>`}).join('');
+  // 큰 지도 창. f: {go(k), buy(k), close()}
+  function board(a,cur,f,over){const n=el(`<div class="mid board rmap"><div class="sh"><h2>골목 지도</h2><span class="mny">${won(a.m)}원</span></div><div class="gm">${draw(a,cur)}</div><div class="row"><button class="btn w s" id="n">닫기</button></div></div>`),d=el('<div class="dimbg"></div>');if(over)document.querySelector('#ui').append(d,n);else ui([d,n]);const x=()=>{d.remove();n.remove()};
+    bind(n,a,{go:k=>{x();f.go(k)},buy:k=>{x();f.buy(k)},one:f.one});on(n,'#n',()=>{x();f.close&&f.close()});const g=n.querySelector('.gm');g.style.setProperty('--gh',g.scrollHeight+'px');const m=n.querySelector('.lot.me');if(m)g.scrollTop=Math.max(0,m.closest('.rst').offsetTop-20);return n}
+  // 골목 고르기 화면에서 고른 가게의 호점 줄
+  function lots(a,k,cur,f){const n=el(`<div class="lotr">${a.o.includes(k)?[1,2,3,4].slice(0,BR.max).map(i=>lot(a,k,i,cur)).join(''):''}</div>`);bind(n,a,f);return n}
+  // 단추에 들어가는 아주 작은 지도: 내 집은 색 네모, 지금 있는 집은 노란 테
+  let mk='',mv='';function mini(a,cur){const K=SHOP.filter(q=>a.o.includes(q[0])).map(q=>q[0]),q=cur+K.map(k=>k+has(a.o,k)).join();if(q===mk)return mv;mk=q;const i=Math.max(0,K.indexOf(kindK(cur))),f=Math.max(0,Math.min(i-1,K.length-3)),V=K.slice(f,f+3),H=Math.max(1,V.length)*24;
+    return mv='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 88"><rect width="96" height="76" rx="10" fill="#2a3350"/><path d="M12 3v70" stroke="#565a78" stroke-width="9"/><path d="M12 3v70" stroke="#ffd76a" stroke-width="1.500" stroke-dasharray="5 5"/>${V.map((k,y)=>{const Y=(76-H)/2+y*24;return`<path d="M12 ${Y+21}h80" stroke="#565a78" stroke-width="5"/>`+[1,2,3,4].map(n=>{const o=a.o.includes(mkK(k,n)),X=20+(n-1)*18;return`<rect x="${X}" y="${Y+3}" width="14" height="14" rx="3" fill="${o?col(k):'#3c4568'}" ${mkK(k,n)===cur?'stroke="#ffe14d" stroke-width="3"':''}/>`}).join('')}).join('')}</svg>`)}
+  return{board,lots,mini}}
