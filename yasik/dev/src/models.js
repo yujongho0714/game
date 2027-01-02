@@ -227,11 +227,17 @@ export function stationMesh(t){if(t==='bin')return dispoMesh();if(t==='cartp'||t
   if(t==='oden'||t==='spicy'){g.userData.sk=[];for(let i=0;i<4;i++){const s=bl(t);s.scale.setScalar(1.15);s.position.set(-.28+i*.18,.75,-.02+(i%2)*.1);s.rotation.set(-.35,0,.12*(i-1.5));g.add(s);g.userData.sk.push(s)}}
   return g}
 let panG=null;export const setPanel=f=>{panel=f};
-export function coldFood(c){return shared('cf_'+c.join(),()=>{const m=new Mk();c.forEach((f,i)=>fishMk(m,-.29+(i%4)*.195,.505,-.24+Math.floor(i/4)*.235,{f,k:.56,ry:1.57,tilt:0}));return m})}
-export function warmFood(c){c=[...c].sort();return shared('wf_'+c.join(),()=>{const m=new Mk();c.forEach((f,i)=>fishMk(m,-.31+(i%4)*.205,.56+(i>3?.0:0),i<4?.2:-.13,{f,k:.66,ry:1.4+(i%3)*.12,tilt:.35}));return m})}
-export function moldFood(st,f,n=2){if(st==='empty')return null;return shared('mf_'+st+f+(n<2?1:''),()=>{const m=new Mk();for(const z of n<2?[.2]:[-.16,.2]){
-    if(st==='flip2')fishMk(m,0,.525,z,{f,k:1.32});else if(st==='batter'||st==='fill'||st==='a'){fishMk(m,.0,.5,z,{raw:1,k:st==='a'?1.3:1.2});if(st==='fill')m.sph({bean:'#5a2430',sweet:'#8a55b0',pz:'#d8431f'}[f]||'#ffd257',.07,-.01,.57,z,{s:[1.4,.5,.8]})}
-    else fishMk(m,0,.525,z,{f,k:1.32,burnt:st==='burnt'})}return m})}
+export function coldFood(c){return shared('cf_'+c.join(),()=>{const m=new Mk(),N=c.length,C=N>12?6:4,R=Math.max(3,Math.ceil(N/C));c.forEach((f,i)=>fishMk(m,C>4?-.345+(i%C)*.138:-.29+(i%4)*.195,.505,-.24+Math.floor(i/C)*(.47/(R-1)),{f,k:C>4?.40:.56,ry:1.57,tilt:0}));return m})}
+// 보온 진열대: 붕어빵은 세워 두고, 핫바·떡볶이·호떡도 같이. 많아지면 작게 여러 줄
+export function warmFood(c){c=[...c].sort();return shared('wf_'+c.join(),()=>{const m=new Mk(),N=c.length,C=N>16?7:N>8?6:4,R=Math.max(2,Math.ceil(N/C)),K=C>6?.58:C>4?.68:1;c.forEach((f,i)=>{const x=C>4?-.37+(i%C)*(.74/(C-1)):-.31+(i%4)*.205,rw=Math.floor(i/C),up=C>4?rw*.20/(R-1):0,z=C>4?.25-rw*.34/(R-1):.2-rw*.33;
+  if(f.startsWith('hb:'))fd(m,FD(f),x,.60+up,z+.05,{rx:-1.15,k:1.0*K});else if(f==='hotteok'||MENU[f]||f==='tteok'){const g=blGeo(f);g.computeBoundingBox();const b=g.boundingBox,k=.21*K/Math.max(b.max.x-b.min.x,b.max.z-b.min.z,(b.max.y-b.min.y)*.8);fd(m,f,x-(b.min.x+b.max.x)/2*k,.565+up-b.min.y*k,z-(b.min.z+b.max.z)/2*k,{k})}
+  else fishMk(m,x,.56+up,z,{f,k:.66*K,ry:1.4+(i%3)*.12,tilt:.35})});return m})}
+// 틀 한 번에 굽는 개수마다 자리 [x, z, 크기]
+const MCELL={1:[[0,.2,1]],2:[[0,-.16,1],[0,.2,1]],3:[[0,-.25,.78],[0,.01,.78],[0,.27,.78]],4:[[-.22,-.16,.66],[.22,-.16,.66],[-.22,.2,.66],[.22,.2,.66]],6:[[-.22,-.25,.60],[.22,-.25,.60],[-.22,.01,.60],[.22,.01,.60],[-.22,.27,.60],[.22,.27,.60]]};
+export const moldCav=N=>shared('mcav'+N,()=>{const m=new Mk();m.box('#2b2f38',.92,.035,.86,0,.492,.01,{r:.02,kd:6});for(const[x,z,k]of MCELL[N]||MCELL[2])fishMk(m,x,.482,z,{burnt:1,k:1.42*k});return m});
+export function moldFood(st,f,n=2,N=2){if(st==='empty')return null;const L=(MCELL[N]||MCELL[2]).slice(-Math.max(1,n));return shared('mf_'+st+f+n+'_'+N,()=>{const m=new Mk();for(const[x,z,q]of L){
+    if(st==='flip2')fishMk(m,x,.525,z,{f,k:1.32*q});else if(st==='batter'||st==='fill'||st==='a'){fishMk(m,x,.5,z,{raw:1,k:(st==='a'?1.3:1.2)*q});if(st==='fill')m.sph({bean:'#5a2430',sweet:'#8a55b0',pz:'#d8431f'}[f]||'#ffd257',.07*q,x-.01,.57,z,{s:[1.4,.5,.8]})}
+    else fishMk(m,x,.525,z,{f,k:1.32*q,burnt:st==='burnt'})}return m})}
 
 // ── 캐릭터
 export const SKIN=['#ffdfc4','#f7c9a0','#e8ac7c','#c4865a','#8d5a3a','#fff0e6','#ffd2c2','#f3d3a8','#d99a66','#a86c42','#6d4229','#4a2c1e','#bfe6c4','#c9bdf0','#a9d6f2'];
