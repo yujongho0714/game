@@ -1,0 +1,2 @@
+import {day} from './shops.mjs';const av=(n,o)=>{const R=[1,2,3,4,5].map(i=>day('snack',{seed:i,...o}));const m=q=>(R.reduce((a,r)=>a+r[q],0)/5).toFixed(1);console.log(n,'손님',m('served'),'놓침',m('lost'),'번 돈',m('rev'),'끝',R.every(r=>r.end))};
+av('혼자 처음 메뉴',{menu:['tbk','gimbap','ramen']});av('둘이',{np:2,menu:['tbk','gimbap','ramen','gimbap_tuna']});av('완전 자동',{idle:1,up:4,d:4});av('알바만',{idle:1,crew:['side','serve','side'],lv:1,d:4});

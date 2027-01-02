@@ -6,6 +6,7 @@ const SX=[138,419,701,981,1261].map(x=>x/1400); // 벽 그림에서 간판 가�
 const ST=[['#ffe9ae','#c91f14'],['#16905c','#fbfff0'],['#ffb81c','#4a1710'],['#e0301f','#fff3d2'],['#2458c4','#ffffff']]; // 가게 카드와 같은 색 순서
 const WV=`varying vec2 vU;varying vec3 vP;void main(){vU=uv;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const FOG=`uniform float am;vec3 fogc(vec3 c,vec3 p,vec3 e){float d=length(p-e);return mix(c,vec3(.030,.036,.085)*(.5+.5*am),smoothstep(12.,46.,d)*.92);}`;
+import {fundScene} from './room_alleyfund.js';
 export function makeAlley(c){let S=null,C=null,G={},fr=[],t=0,ph='',pt=0,ev=0,sel=null,bt0=0,asp=1;const{W,AU,M}=c,o={on:0,ph:()=>ph,ready:null};
   const names=()=>c.shops();
   // 소리: 차단기 탁, 등이 켜지는 쿵, 네온 지직
@@ -53,12 +54,12 @@ export function makeAlley(c){let S=null,C=null,G={},fr=[],t=0,ph='',pt=0,ev=0,se
     {const n=340,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rn(i)-.5)*9;a[i*3+1]=rn(i+500)*9;a[i*3+2]=6-rn(i+900)*34}const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(a,3));G.sn=new T.Points(g,new T.PointsMaterial({map:G.gt,color:'#dfe8ff',size:.14,transparent:true,opacity:.75,depthWrite:false}));S.add(G.sn)}
     G.sp=[];for(let i=0;i<16;i++){const m=new T.SpriteMaterial({map:G.gt,color:'#ffdcb0',transparent:true,opacity:0,depthWrite:false}),s=new T.Sprite(m);S.add(s);G.sp.push({s,m,a:rn(i),sd:i%2?1:-1,z:1-i*1.5})}
     // 우리 둘
-    S.add(G.hl=new T.HemisphereLight('#8fa4ee','#4a3550',.9));G.kl=new T.DirectionalLight('#ffd49a',0);G.kl.position.set(1.5,5,3);S.add(G.kl);G.bk=new T.DirectionalLight('#ff9a4a',0);G.bk.position.set(-2,4,-6);S.add(G.bk);S.environment=W.S.environment;S.environmentIntensity=.25;G.pl=[0,1].map(i=>{const g=new T.Group;S.add(g);return{g,ch:null,k:''}})}
+    S.add(G.hl=new T.HemisphereLight('#8fa4ee','#4a3550',.9));G.kl=new T.DirectionalLight('#ffd49a',0);G.kl.position.set(1.5,5,3);S.add(G.kl);G.bk=new T.DirectionalLight('#ff9a4a',0);G.bk.position.set(-2,4,-6);S.add(G.bk);G.fx=fundScene(S,mir,G.gt);S.environment=W.S.environment;S.environmentIntensity=.25;G.pl=[0,1].map(i=>{const g=new T.Group;S.add(g);return{g,ch:null,k:''}})}
   const folk=()=>c.looks().forEach((l,i)=>{const q=G.pl[i],k=JSON.stringify(l);if(q.k===k)return;q.k=k;q.g.clear();q.ch=new M.Chef(l);q.g.add(q.ch.root)});
   // 켜기: 깜빡깜빡하다가 켜짐
   const lit=(q,g,n=1)=>{if(q.g===g)return;q.g=g;q.fl=g>0&&n?.20+.16*Math.random():0;q.ft=0};
   const step=(q,dt)=>{if(q.fl>0){q.fl-=dt;q.ft+=dt;q.v=(Math.sin(q.ft*88)>-.1?1:.06)*q.g*1.25}else q.v+=(q.g-q.v)*Math.min(1,dt*9);return q.v};
-  const openOf=()=>c.open(),go=(p,v=0)=>{ph=p;pt=v;ev=0;document.body.classList.toggle('alrun',p==='run')};
+  const openOf=()=>c.open(),go=(p,v=0)=>{if(G.fx&&c.fund&&p!=='fund')G.fx.sync(c.fund());ph=p;pt=v;ev=0;document.body.classList.toggle('alrun',p==='run')};
   o.load=()=>o.ready||(o.ready=build().then(()=>{resize()}));
   const resize=()=>{asp=W.w/W.h;if(C){C.aspect=asp;C.updateProjectionMatrix()}};
   o.title=async first=>{o.on=1;sel=null;document.body.classList.add('alley');await o.load();folk();if(first){fr.forEach(f=>{f.g=f.v=0});G.st.forEach(s=>{s.g=s.v=0});G.ls.forEach(s=>{s.g=s.v=0});go('wait')}else if(ph!=='on')go('on');if(ph==='on')all(0)};
@@ -68,6 +69,7 @@ export function makeAlley(c){let S=null,C=null,G={},fr=[],t=0,ph='',pt=0,ev=0,se
   o.side=k=>{const i=names().findIndex(q=>q[0]===k);return i%2};o.pick=(k,lock)=>{if(!S||ph!=='map'){o.nk=k;o.nl=lock;return}if(!k||sel===k)return;sel=k;pt=0;whoosh();const f=fr.find(f=>f.s===k);clearTimeout(o.tm);if(f)o.tm=setTimeout(()=>{if(ph!=='map'||sel!==k)return;if(lock){f.rt=.4;rattle()}else{f.o2=1;lit(f,1,1);f.g=1;f.fl=.3;f.ft=0;zap(1.1);shut()}c.rumble(lock?.25:.5,90)},330)};o.relit=k=>{const f=fr.find(f=>f.s===k);if(f){f.g=0;f.v=0;lit(f,1,1);boom()}};
   o.off=()=>{o.on=0;document.body.classList.remove('alley')};
   // 아무 단추나 누르면 시작, 도는 중에 또 누르면 끝으로
+  o.fund=(k,q,pv)=>{if(!G.fx)return;G.fx.sync(q,pv);if(k){G.fx.see=k;if(ph!=='fund')go('fund')}};o.grow=k=>G.fx&&G.fx.grow(k);o.fxi=()=>G.fx?G.fx.info():{};
   o.press=()=>{if(ph==='wait'){go('run');return 1}if(ph==='run'&&pt>.35){skip();return 1}return ph==='run'?1:0};
   const skip=()=>{all(0);go('on');done()},done=()=>{boom();AU.want='';c.music();c.menu()};
   const cam=new T.Vector3(0,1.9,9.4),look=new T.Vector3(0,2.9,-4),tp=new T.Vector3,tl=new T.Vector3;let snap=1;
@@ -77,16 +79,16 @@ export function makeAlley(c){let S=null,C=null,G={},fr=[],t=0,ph='',pt=0,ev=0,se
       const T1=i=>2.65+[0,.25,.5,.75][i];while(ev>=NS&&ev<NS+4&&pt>T1(ev-NS)){const i=ev-NS;ev++;lit(G.ls[i],1,1);zap(1+i*.12);c.rumble(.5,70)}
       if(pt>3.85){go('on');G.ls.forEach(s=>{s.v=2.6});G.st.forEach(s=>s.v=1.9);done()}}
     // 박자에 맞춰 전구가 살짝 숨 쉼
-    const bp=ph==='on'||ph==='map'?Math.exp(-((t-bt0)%BT)*7)*.16:0;let am=0;G.st.forEach((s,i)=>{const v=step(s,dt)*(1+((Math.floor((t-bt0)/BT)+i)%2?0:bp*2));s.im.material.color.setRGB(.05+1.9*v,.04+1.25*v,.035+.55*v);s.pm.opacity=.62*Math.min(1.5,v);G.sl.value[i]=Math.min(1.6,v);am+=v});G.am.value=cl(am/NS);G.kl.intensity=.08+2.2*G.am.value;G.bk.intensity=1.6*G.am.value;G.hl.intensity=.12+1.1*G.am.value;S.environmentIntensity=.05+.2*G.am.value;
+    const bp=ph==='on'||ph==='map'?Math.exp(-((t-bt0)%BT)*7)*.16:0;let am=0;G.st.forEach((s,i)=>{const v=step(s,dt)*(1+((Math.floor((t-bt0)/BT)+i)%2?0:bp*2));s.im.material.color.setRGB(.05+1.9*v,.04+1.25*v,.035+.55*v);s.pm.opacity=.62*Math.min(1.5,v);G.sl.value[i]=Math.min(1.6,v);am+=v});G.am.value=cl(am/NS);if(G.fx){const f=ph==='map'&&fr.find(f=>f.s===sel);G.fx.tick(dt,t,ph,f?f.z:0)}G.kl.intensity=.08+2.2*G.am.value;G.bk.intensity=1.6*G.am.value;G.hl.intensity=.12+1.1*G.am.value;S.environmentIntensity=.05+.2*G.am.value;
     for(const f of fr){const v=step(f,dt)*(f.s&&f.s===sel?1.22:1);f.on[f.k]=v;if(f.sm){const k=.018+v*1.0;f.sm.color.setRGB(k,k,k*(v>.1?1:1.35));f.hm.opacity=.20*v+(f.s===sel?.10*v:0)}}
-    const ttl=ph!=='map';G.lg.visible=ttl;G.lm.visible=ttl;G.ls.forEach(s=>{const v=step(s,dt)*(1+bp*.5),k=.02+v*.98;s.m.color.setRGB(k,k,k);s.hm.opacity=Math.min(.55,.20*v)});
+    const ttl=ph!=='map'&&ph!=='fund';G.lg.visible=ttl;G.lm.visible=ttl;G.ls.forEach(s=>{const v=step(s,dt)*(1+bp*.5),k=.02+v*.98;s.m.color.setRGB(k,k,k);s.hm.opacity=Math.min(.55,.20*v)});
     for(const f of fr)if(f.sh){const on=ph!=='map'||f.s===sel&&f.o2;if(f.s!==sel)f.o2=0;f.op+=((on?1:0)-f.op)*Math.min(1,dt*(on?7:9));const k=Math.max(.04,1-f.op);f.sh.visible=ph==='map';f.sh.scale.y=k;f.shm.map.repeat.y=k;f.rt=Math.max(0,f.rt-dt);f.sh.position.z=f.z+Math.sin(f.rt*95)*.05*(f.rt/.4);f.sh.position.y=2.12+Math.sin(f.rt*120)*.02*(f.rt/.4);const v=(.10+.5*G.am.value)*(f.s===sel?1.25:.8);f.shm.color.setRGB(v,v*.92,v*.85)}
     {const a=G.sn.geometry.attributes.position,p=a.array;for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(.42+.3*rn(i));p[i]+=Math.sin(t*.7+i)*dt*.12;if(p[i+1]<0)p[i+1]+=8.5}a.needsUpdate=true}
     for(const q of G.sp){q.a+=dt*.20;if(q.a>1)q.a-=1;const u=q.a;q.s.position.set(q.sd*(AW/2-.55-u*.5),1.0+u*2.4,q.z);q.s.scale.setScalar(.8+u*2.0);q.m.opacity=.11*Math.sin(u*PI)*G.am.value}
     G.pl.forEach((q,i)=>{if(!q.ch)return;const low=!por&&W.h<=520,px=por||low?(i?.62:-.62):(i?2.15:.95),pz=low?-1.5:por?1.9:1.2;q.g.visible=ttl;q.g.position.set(px,0,pz);q.g.rotation.y=(i?-.30:.22)+Math.sin(t*.6+i)*.06;q.g.scale.setScalar(1.12);if(ph==='on'&&pt<.5)q.ch.setMood('happy');else if(ph==='on'&&pt>1.6&&pt<1.7)q.ch.setMood('');q.ch.anim(dt,0,0,0);q.ch.root.position.y=ph==='on'&&pt<.9?Math.abs(Math.sin(pt*7))*.22*(1-pt/.9):0});
     // 카메라
-    if(ph==='map'){const f=fr.find(f=>f.s===sel)||fr[0];tp.set(f.sd*-2.7,1.55,f.z+2.9);tl.set(f.sd*2.6,.95,f.z-1.5);if(por){tp.set(f.sd*-2.3,2.2,f.z+3.6);tl.set(f.sd*2.4,2.6,f.z-.2)}const sp=Math.min(1,cam.distanceTo(tp)/4);C.fov+=((por?62:50)+5*sp-C.fov)*Math.min(1,dt*6);C.up.set(0,1,0)}
+    if(ph==='fund'){G.fx.cam(tp,tl,por,t);C.fov+=((por?56:44)-C.fov)*Math.min(1,dt*5);C.up.set(0,1,0)}else if(ph==='map'){const f=fr.find(f=>f.s===sel)||fr[0];tp.set(f.sd*-2.7,1.55,f.z+2.9);tl.set(f.sd*2.6,.95,f.z-1.5);if(por){tp.set(f.sd*-2.3,2.2,f.z+3.6);tl.set(f.sd*2.4,2.6,f.z-.2)}const sp=Math.min(1,cam.distanceTo(tp)/4);C.fov+=((por?62:50)+5*sp-C.fov)*Math.min(1,dt*6);C.up.set(0,1,0)}
     else{const d=ph==='wait'?0:ph==='run'?sm(pt,0,3.8):1;tp.set(Math.sin(t*.23)*.16,lp(1.25,1.6,d)+Math.sin(t*.31)*.05,(por?10.6:lp(8.4,7.5,d)));tl.set(0,lp(2.3,2.42,d),-4);C.up.set(0,1,0);C.fov+=((por?56:45)-C.fov)*Math.min(1,dt*4);if(!por)G.lg.position.set(0,W.h<=520?4.35:4.2,-2.2);else G.lg.position.set(0,5.3,-2.4)}
-    const k=snap?1:1-Math.pow(ph==='map'?.018:.06,dt);snap=0;cam.lerp(tp,k);look.lerp(tl,k);C.position.copy(cam);C.lookAt(look);const sy=ttl&&!por&&W.h<=520&&ph!=='wait'?W.h*.075*(ph==='run'?sm(pt,2,3.8):1):0;if(sy)C.setViewOffset(W.w,W.h,0,sy,W.w,W.h);else if(C.view)C.clearViewOffset();C.updateProjectionMatrix();
+    const k=snap?1:1-Math.pow(ph==='map'?.018:.06,dt);snap=0;cam.lerp(tp,k);look.lerp(tl,k);C.position.copy(cam);C.lookAt(look);const sx=ph==='fund'&&!por?-W.w*.235:0,sy=ttl&&!por&&W.h<=520&&ph!=='wait'?W.h*.075*(ph==='run'?sm(pt,2,3.8):1):0;if(sy||sx)C.setViewOffset(W.w,W.h,-sx,sy,W.w,W.h);else if(C.view)C.clearViewOffset();C.updateProjectionMatrix();
     const R=W.R,ex=R.toneMappingExposure,tm=R.toneMapping;R.toneMappingExposure=1.05;R.setViewport(0,0,W.w,W.h);R.setScissorTest(false);R.render(S,C);R.toneMappingExposure=ex};
   o.snd={clack,zap,boom};return o}
