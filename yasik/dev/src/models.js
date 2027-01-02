@@ -190,6 +190,16 @@ export function lauMesh(t){const g=new T.Group,u=g.userData;if(t==='cartp'){g.ad
   const lp=u.lp=new Mk().box(w?'#7fe0ff':'#ffd34d',.20,.07,.02,-.24,1.26,.46,{r:.01}).mesh(GLOW);g.add(lp);return g}
 export function cartMesh(n,d){const g=new T.Group;g.add(shared('lcart'+n+'_'+d,()=>{const m=new Mk,S='#c3c9d2';m.box('#3f8fc4',.62,.26,.46,0,.40,0,{r:.04,kd:5}).box(S,.66,.03,.50,0,.54,0,{r:.01}).box(S,.64,.03,.48,0,.16,0,{r:.01});for(const x of[-.29,.29])for(const z of[-.21,.21])m.cyl(S,.014,.014,.42,x,.34,z).sph('#2b2f38',.05,x,.06,z);
     for(let i=0;i<Math.min(n,6);i++)m.box(['#ffffff','#dcecf6'][i%2],.27,.062,.38,-.155,.585+i*.064,0,{r:.028,kd:5});for(let i=0;i<d;i++)m.sph(['#d9c9a8','#c9b48c'][i%2],.135,.155+(i%2)*.03,.58+i*.085,(i%2-.5)*.10,{s:[1.05,.55,1.25],kd:5,seg:10,seg2:7});return m}));return g}
+// 조리대 화덕: 받침은 그대로 두고, 피자가 옆에 안 닿게 입구를 넓힌 돔으로 바꿈
+ownGeo('kb_ovenw',m=>{const g=blGeo('kb_oven'),P=g.attributes.position,I=g.index.array,O=[];for(let i=0;i<I.length;i+=3)if(Math.max(P.getY(I[i]),P.getY(I[i+1]),P.getY(I[i+2]))<.57)O.push(I[i],I[i+1],I[i+2]);
+  const o=g.clone();for(const k in o.attributes)if(!['position','normal','color','k'].includes(k))o.deleteAttribute(k);o.setIndex(O);
+  m.sph('#b5613f',.47,0,.55,-.10,{s:[1,.86,.84],seg:30,seg2:18,kd:0});
+  for(let r=0;r<4;r++){const e=.22+r*.33,c=Math.cos(e),n=[15,13,10,6][r];for(let i=0;i<n;i++){const b=(i+(r%2)*.5)/n*Math.PI*2,x=Math.cos(b)*c*.465,z=-.10+Math.sin(b)*c*.39,y=.55+Math.sin(e)*.40;if(z>.06&&Math.abs(x)<.37&&y<.86)continue;m.box(['#a8553a','#c47450','#b5613f','#98492f'][(i*3+r)%4],.155*(r===3?1.1:1),.105,.06,x,y,z,{ry:Math.PI/2-b,rx:-e*.9,r:.016,kd:0})}}
+  m.cyl('#7a3c28',.075,.09,.20,0,.99,-.16,{seg:18,kd:0}).cyl('#5e2c1e',.10,.10,.045,0,1.09,-.16,{seg:18,kd:0});
+  m.sph('#1c0d0a',.335,0,.56,.17,{s:[1,.80,.40],seg:26,seg2:14,kd:0});
+  for(let i=0;i<13;i++){const t=Math.PI*i/12;m.box(i%2?'#d08a62':'#b96a47',.115,.085,.15,Math.cos(t)*.375,.565+Math.sin(t)*.305,.20,{rz:t,r:.014,kd:0})}
+  m.box('#d9cdb8',.74,.018,.30,0,.553,.26,{r:.006,kd:0});
+  m.g.push(o.toNonIndexed());return m});
 // 피자집 큰 벽돌 화덕(2x2칸)
 export function ovenMesh(){const g=new T.Group;g.add(shared('bigoven',()=>{const m=new Mk;m.box('#8a4a34',1.94,.62,1.94,0,.31,0,{r:.03,kd:0}).box('#d9cdb8',2.0,.08,2.0,0,.66,0,{r:.02,kd:0});for(let r=0;r<3;r++)for(let i=0;i<6;i++)m.box(['#a35a40','#94503a','#b2674a'][(r+i)%3],.29,.15,.03,-.80+i*.32+(r%2)*.05,.14+r*.18,.975,{r:.01,kd:0});
     m.sph('#efe2cc',.92,0,.72,-.05,{s:[1,.92,1],seg:26,seg2:16,kd:0}).cyl('#8a4a34',.19,.22,.95,0,1.75,-.30,{kd:0}).cyl('#6d3826',.25,.25,.10,0,2.22,-.30,{kd:0});
@@ -202,7 +212,7 @@ let glG=null,glM=null;
 export function stationMesh(t){if(t==='bin')return dispoMesh();if(t==='cartp'||t==='lwash'||t==='ldry')return lauMesh(t);const g=new T.Group();
   if(t==='pc'){g.add(bl('kb_pc'));return g}
   if(MENU[t]||TH[t]||t==='tray'||t==='decog'){const M=MENU[t],u=g.userData;if(t==='decog'){g.add(shared('mat',()=>new Mk().box('#a8323a',.96,.02,1.1,0,.03,0,{r:.01}).box('#f2c14e',.84,.006,.98,0,.042,0,{r:.003}).box('#a8323a',.78,.008,.92,0,.043,0,{r:.003})));return g}
-    if(!M||M.b!=='bed')g.add(bl(M?'kb_'+M.b:t==='tray'?'kb_buffet':TH[t]));u.food=new T.Group;g.add(u.food);if(M){u.au=[1,2,3,4].map(i=>{const m=bl('au'+i);m.visible=false;g.add(m);return m});if(M.b!=='bed'&&panel){const p=new T.Mesh(panG||(panG=new T.PlaneGeometry(.34,.34)),panel(t));p.position.set(0,.25,.505);g.add(p)}}
+    if(!M||M.b!=='bed')g.add(bl(M?M.b==='oven'?'kb_ovenw':'kb_'+M.b:t==='tray'?'kb_buffet':TH[t]));u.food=new T.Group;g.add(u.food);if(M){u.au=[1,2,3,4].map(i=>{const m=bl('au'+i);m.visible=false;g.add(m);return m});if(M.b!=='bed'&&panel){const p=new T.Mesh(panG||(panG=new T.PlaneGeometry(.34,.34)),panel(t));p.position.set(0,.25,.505);g.add(p)}}
     if(t.startsWith('deco')){const c=bl('d_pot');c.scale.setScalar(.72);c.position.y=.49;g.add(c)}return g}
   const base=blx['st_'+t]?bl('st_'+t):shared('st_'+t,()=>{const m=new Mk();
     if(t.startsWith('deco')){m.g.push(blGeo('st_counter').toNonIndexed());if(0){m.box(WOOD2,.94,.4,.94,0,.22,0,{r:.03});for(let i=0;i<4;i++)m.box(i%2?WOOD:'#9c6a42',.245,.07,1,-.375+i*.25,.455,0,{r:.018});for(const x of[-.3,0,.3])m.box('#7c4521',.02,.32,.95,x,.23,0,{r:.005});}
