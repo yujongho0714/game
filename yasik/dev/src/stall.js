@@ -6,7 +6,7 @@ import * as PP from './room_people.js';
 import {wx,wz} from './world.js';
 import {HN} from './room_move.js';
 const NM={oilc:'식용유',batter:'반죽',bean:'팥',custard:'슈크림',sweet:'고구마',pz:'피자 속',bin:'쓰레기통',oden:'어묵',spicy:'매운 오뎅',hotteok:'호떡 철판',tteok:'떡볶이 철판',pc:'배달 컴퓨터',warmer:'보온 진열대',freezer:'냉동 보관대',packer:'자동 포장기',robo:'서빙 로봇',picker:'집게 로봇',pourer:'반죽 기계',filler:'속 기계',belt:'벨트',serve:'손님 창구',counter:'조리대',decow:'벽 장식',decov:'화덕',lwash:'세탁기',ldry:'건조기',cartp:'카트 자리',tray:'음식 칸',decog:'장식',deco0:'금고',deco1:'화분',deco2:'화분',deco3:'화분'},FOOD={batter:1,bean:1,custard:1,sweet:1,pz:1};
-export const nameOf=a=>S.isIg(a.t)?S.igName(nameOf.sh,a.t.slice(3)):a.t==='mold'?(a.nb?'안 타는 틀':'붕어빵 틀')+(a.fx?' · 자동 뒤집개':''):a.t==='fryer'?a.so===1?'소떡 튀김기':a.so===0?'핫바 튀김기':'튀김기':a.t==='serve'&&a.slot!=null&&S.MENU?NM.serve:NM[a.t]||(S.MENU[a.t]&&S.MENU[a.t].b!=='bed'?S.MENU[a.t].n:'');
+export const nameOf=a=>S.isIg(a.t)?S.igName(nameOf.sh,a.t.slice(3)):a.t==='mold'?(a.nb?'안 타는 틀':'붕어빵 틀')+(a.fx?' · 자동 뒤집개':''):a.t==='fryer'?a.so===1?'소떡 튀김기':a.so===0?'핫바 튀김기':'튀김기':a.t==='serve'&&a.slot!=null&&S.MENU?NM.serve:a.t==='pc'&&S.kindOf(nameOf.sh)==='room'?'객실 전화':NM[a.t]||(S.MENU[a.t]&&S.MENU[a.t].b!=='bed'?S.MENU[a.t].n:'');
 const HBN={chili:'고추맛',cheese:'치즈맛',sotteok:'소떡소떡'};
 export function makeStall(c){
   const {el,AU,toast,ov,setK,won}=c,kb=t=>`<b class="pk">${t}</b>`,KB={grab:'스페이스',act:'E',love:'R',shop:'Q',start:'엔터',auto:''};let kbd=0;

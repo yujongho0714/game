@@ -42,7 +42,7 @@ export const BURN={b:{grill:1,fry:1,oven:1},k:1};
 export const PLAYS={shk:[3,1.0],dip:[3,1.15],lat:[3,1.15],stk:[4,1.2],tos:[3,1.25],flm:[3,1.15],chp:[4,.9],fld:[3,1.2],flp:[2,1.25]};
 const setM=(k,S,o)=>{Object.assign(MENU[k],o?{o}:{});MENU[k].S={...MENU[k].S,...S};for(const q in MENU[k].S)if(MENU[k].S[q]==null)delete MENU[k].S[q]},G=(n,t)=>[n,t,PLAYS[t][0]];
 setM('hotdog',{m:G('톡톡 튕기기','shk')});setM('fries',{m:G('탈탈 털기','shk')});setM('tornado',{m:G('탈탈 털기','shk')});setM('shrimp',{c:null,m:G('탈탈 털기','shk'),f:['접시에 담기','put']});setM('chicken',{m:G('탈탈 털기','shk')});
-setM('tang',{m:G('시럽 돌리기','dip')});setM('tang_grape',{m:G('시럽 돌리기','dip')});setM('bingsu',{m:G('소복 쌓기','lat')});setM('softcone',{m:G('빙글 짜기','lat')});
+setM('tang',{m:G('돌리며 굳히기','dip')});setM('tang_grape',{m:G('돌리며 굳히기','dip')});setM('bingsu',{m:G('소복 쌓기','lat')});setM('softcone',{m:G('빙글 짜기','lat')});
 setM('cafe',{m:G('우유 붓기','lat')});setM('strawlatte',{p:['얼음 넣기','rice'],m:G('우유 붓기','lat')});setM('bubbletea',{p:['얼음 넣기','rice'],m:G('밀크티 붓기','lat')});
 setM('burger',{e:['패티 올리기','fry',2],p:null,q:['햄버거 쌓기','put',9],b:2,m:G('패티 뒤집기','flp'),f:['빵 덮기','press']},'eambqf');MENU.burger.y=2;
 setM('pizza',{e:['반죽 꺼내기','dough'],m:G('던져 돌리기','tos'),b:null,r:['화덕에 밀어 넣기','peel'],f:['자르기','cut']},'empqraf');setM('jeon',{f:null,c:null,b:2,m:G('던져 뒤집기','tos')});
@@ -50,7 +50,7 @@ setM('steak',{e:['불 켜기','ign'],p:['고기 올리기','fry'],m:G('집게로
 setM('sushi',{e:['생선 올리기','put'],p:null,m:G('탁탁 썰기','chp'),f:['밥에 얹기','pinch']});setM('gimbap',{p:['돌돌 말기','turn'],m:G('탁탁 썰기','chp'),f:null});setM('sundae',{f:null,m:G('탁탁 썰기','chp')});
 setM('room',{p:['새 이불 올리기','put'],q:['바닥 닦기','brush'],m:G('이불 팡','fld'),f:['베개와 수건 놓기','plop']});setM('suite',{p:['비단 이불 올리기','put'],q:['바닥 닦기','brush'],m:G('이불 팡','fld'),f:['베개와 꽃 놓기','leek']});setM('towel',{m:G('수건 팡','fld'),f:['수건 개기','put']});
 setM('gimbap',{e:['김 올리기','put'],p:['밥 펴기','rice'],q:['속 재료 놓기','stick'],r:['돌돌 말기','turn']},'epqrm');setM('sushi',{e:['생선 놓기','put'],q:['밥 쥐기','pinch'],f:['생선 얹기','plop']},'emqf');setM('mandu',{e:['만두피 놓기','put'],p:['속 넣기','plop'],q:['만두 빚기','pinch'],r:['찜기 닫기','put']},'epqra');
-setM('ramen',{q:['스프 넣기','sprk']});setM('pasta',{e:['면 삶기','rice'],p:['소스 붓기','sauce']},'eapmbf');setM('omurice',{p:['달걀 붓기','pour']},'eapmbf');setM('waffle',{p:['뚜껑 덮기','press']});setM('tang',{p:['시럽 붓기','sauce']});setM('tang_grape',{p:['시럽 붓기','sauce']});setM('hotdog',{e:['빵 벌리기','put']});setM('croissant',{e:['반죽 자르기','press']});
+setM('ramen',{q:['스프 넣기','sprk']});setM('pasta',{e:['면 삶기','rice'],p:['소스 붓기','sauce']},'eapmbf');setM('omurice',{p:['달걀 붓기','pour']},'eapmbf');setM('waffle',{p:['뚜껑 덮기','press']});setM('tang',{p:['끓인 설탕물 입히기','sauce']});setM('tang_grape',{p:['끓인 설탕물 입히기','sauce']});setM('hotdog',{e:['빵 벌리기','put']});setM('croissant',{e:['반죽 자르기','press']});
 // 분식: 간, 순대꼬치, 돈까스, 곰돌이 돈까스
 MENU.liver={n:'간',s:'간',p:2400,y:4,b:'steam',S:{e:['간 찌기','put',2],a:3.5,m:G('탁탁 썰기','chp'),f:['소금 곁들이기','sprk']}};
 MENU.sundae_s={n:'순대꼬치',s:'순대꼬치',p:3000,y:3,b:'grill',S:{e:['순대 꽂기','stick',3],a:2.5,m:G('톡톡 굴리기','shk'),f:['양념 바르기','brush',3]}};
