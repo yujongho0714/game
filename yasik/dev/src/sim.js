@@ -8,7 +8,7 @@ export const BAL={
   crew:{hire:[10000,20000,35000,50000,70000],hour:[10700,11000,11500,12000,13000],hrs:3,week:5,edu:10700,spd:[2.5,2.8,3.1,3.4,3.7],lag:[.75,.6,.48,.38,.3],xp:[0,300,650,1300,2000],max:[2,3,4,5],cap:.4},
   speed:3.1, dash:13.2,walk:2.4, radius:.23, dayLen:125,rush:[.45,.8],
   mold:{a:5.5,b:5.5,burn:28}, grill:{cook:7,burn:26}, oden:{refill:7,max:4},fry:{t:7,hot:26},next:150000,
-  chop:1.5, wash:1.6, scrape:1.0, jug:4, plates:4, bagMax:4,
+  chop:1.5, wash:1.6, scrape:1.0, jug:4, plates:4, bagMax:4, skill:{xp:[0,60,180,400,800],bag:[4,5,6,7,8],kind:[2,2,3,3,4]},
   // 날짜별: 손님 간격(초) · 참을성(초) · 주문 최대 크기
   days:[[15,80,2],[14.5,80,2],[14,78,2],[13.5,78,3],[13,75,3],[12.4,72,3],[11.8,70,3]],
   wait:{hand:12}, // 손 많이 가는 음식 종류마다 더 기다리는 초
@@ -145,8 +145,8 @@ function dropSt(s,t){if(s.shop==='bung'&&SIDES[t])s.money+=Math.max(0,cntT(s,t)-
 export const fryL=(s,a)=>hbOf(s).filter(f=>a.so==null||(f==='sotteok')===!!a.so);
 export function fryPick(s,id,f){const p=s.players[id],a=p&&p.fy&&s.tiles[p.fy];if(!p)return;if(a&&a.t==='serve'){const c=s.cust.find(c=>c.slot===a.slot&&c.idn),[x,y]=p.fy.split(',').map(Number);p.fy=null;if(c&&f!=null)idCheck(s,c,+f===1,x+.5,y+.5,id);return}if(a&&GIM[a.t]){if(f==null||a.st!=='q'){p.fy=null;return}const i=+f;if((a.ms||[]).includes(i)||!GIM[a.t][i])return;a.wi=i;const k=p.fy;p.gp=1;grab(s,id,k);p.gp=0;if(a.st!=='q')p.fy=null;return}if(!f||!a||a.t!=='fryer'||a.mk||a.w||a.tn||!fryL(s,a).includes(f)){p.fy=null;if(a&&a.t==='fryer')a.pk=null;return}{const G=x=>x==='sotteok',q=a.pk&&a.pk.length&&G(a.pk[0])===G(f)?a.pk:[];if(!q.length){a.pk=[f];return emit(s,'put',{x:p.x,y:p.y,id,pk:1})}a.pk=null;p.fy=null;a.mk={l:[q[0],f],i:0}}emit(s,'put',{x:p.x,y:p.y,id})}
 export const fryWant=(s,a)=>{const L=fryL(s,a),H=[...(a.c||[]),...(a.pk||[])],q=s.cust.filter(c=>c.st==='wait').sort((x,y)=>x.p-y.p).flatMap(c=>c.o).filter(x=>x.startsWith('hb:')).map(x=>x.slice(3)).find(f=>{if(!L.includes(f))return 0;const i=H.indexOf(f);if(i>=0){H.splice(i,1);return 0}return 1});return q||(a.pk&&a.pk[0])||L[0]};
-function fryAct(s,a,h,hu){if(h&&h.k!=='bag')return null;const ob=oilBad(s,a);if(a.tn===1)return{do:'굴리기'};if(a.tn===3)return{do:'바르기'};const c=a.c||[],w=a.w||[];if(!h||h.c.length<BAL.bagMax)for(const q of s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p)){const l=left(q.o,h?h.c:[]);const f=l&&fryL(s,a).find(f=>l.includes('hb:'+f)&&c.includes(f));if(f)return{take:f}}
-  if(a.mk)return{do:fSteps(a.mk.l)[a.mk.i][0]};if(ob)return c.length?{take:c[0]}:null;if(hu&&!w.length&&!h&&fryL(s,a).length){const L=fryL(s,a),d=s.cust.some(q=>q.st==='wait'&&q.o.some(x=>x.startsWith('hb:')&&L.includes(x.slice(3))&&!c.includes(x.slice(3))));if(c.length&&(!d||c.length>7))return{take:c[0]}}if(hu&&!w.length&&!h&&fryL(s,a).length)return fryL(s,a).length>1?{pick:1,do:'맛 고르기'}:{do:fSteps(fryL(s,a))[0][0],new:[fryL(s,a)[0],fryL(s,a)[0]]};let miss=fryL(s,a).flatMap(f=>Array(Math.max(0,2-c.filter(x=>x===f).length-w.filter(x=>x===f).length)).fill(f));if(miss.length&&!w.length){const G=f=>f==='sotteok',d=s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p).flatMap(q=>q.o).filter(x=>x.startsWith('hb:')).map(x=>x.slice(3)).find(f=>miss.includes(f))||miss[0];miss=miss.filter(f=>G(f)===G(d));return{do:fSteps(miss)[0][0],new:miss}}if(c.length&&(!h||h.c.length<BAL.bagMax))return{take:c[0]};return null}
+function fryAct(s,a,h,hu){if(h&&h.k!=='bag')return null;const ob=oilBad(s,a);if(a.tn===1)return{do:'굴리기'};if(a.tn===3)return{do:'바르기'};const c=a.c||[],w=a.w||[];if(!h||h.c.length<mxOf(h))for(const q of s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p)){const l=left(q.o,h?h.c:[]);const f=l&&fryL(s,a).find(f=>l.includes('hb:'+f)&&c.includes(f));if(f)return{take:f}}
+  if(a.mk)return{do:fSteps(a.mk.l)[a.mk.i][0]};if(ob)return c.length?{take:c[0]}:null;if(hu&&!w.length&&!h&&fryL(s,a).length){const L=fryL(s,a),d=s.cust.some(q=>q.st==='wait'&&q.o.some(x=>x.startsWith('hb:')&&L.includes(x.slice(3))&&!c.includes(x.slice(3))));if(c.length&&(!d||c.length>7))return{take:c[0]}}if(hu&&!w.length&&!h&&fryL(s,a).length)return fryL(s,a).length>1?{pick:1,do:'맛 고르기'}:{do:fSteps(fryL(s,a))[0][0],new:[fryL(s,a)[0],fryL(s,a)[0]]};let miss=fryL(s,a).flatMap(f=>Array(Math.max(0,2-c.filter(x=>x===f).length-w.filter(x=>x===f).length)).fill(f));if(miss.length&&!w.length){const G=f=>f==='sotteok',d=s.cust.filter(q=>q.st==='wait').sort((x,y)=>x.p-y.p).flatMap(q=>q.o).filter(x=>x.startsWith('hb:')).map(x=>x.slice(3)).find(f=>miss.includes(f))||miss[0];miss=miss.filter(f=>G(f)===G(d));return{do:fSteps(miss)[0][0],new:miss}}if(c.length&&(!h||h.c.length<mxOf(h)))return{take:c[0]};return null}
 export const CARDS={
   custard:{shop:'bung',t:'슈크림 붕어빵',d:'새 메뉴 · 900원',g:'fish:custard',st:'custard',menu:'fish:custard'},
   sweet:{shop:'bung',t:'고구마 붕어빵',d:'새 메뉴 · 1,000원',g:'fish:sweet',st:'sweet',menu:'fish:sweet'},
@@ -170,7 +170,7 @@ export const HOT={warmer:8,freezer:12};// 진열대 속 이름: 붕어빵은 맛
 const sideIn=f=>f.startsWith('hb:')||(!!TWO[f]&&!BAL.two[f].z&&f!=='towel');export const pickable=t=>t==='mold'||t==='fryer'||(!!TWO[t]&&sideIn(t));export const iK=f=>sideIn(f)||f.startsWith('fish:')?f:'fish:'+f;const cK=x=>x.startsWith('fish:')?x.slice(5):x,canIn=(a,x)=>x.startsWith('fish:')||(a.t==='warmer'&&sideIn(x));
 const isHot=a=>!!a&&!!HOT[a.t],hcap=a=>HOT[a.t]+(a.cx||0);
 // 봉투를 든 채 진열대 앞에 섬: 손님 주문에 모자란 게 있으면 더 담고, 아니면 봉투 속 붕어빵을 진열대에 넣음
-const warmWant=(s,a,h)=>!!a.c.length&&h.c.length<BAL.bagMax&&s.cust.some(c=>c.st==='wait'&&(left(c.o,h.c)||[]).some(x=>a.c.includes(cK(x)))),warmIn=(s,a,h)=>!!h&&h.k==='bag'&&h.c.some(x=>canIn(a,x))&&a.c.length<hcap(a)&&!warmWant(s,a,h);
+const warmWant=(s,a,h)=>!!a.c.length&&h.c.length<mxOf(h)&&s.cust.some(c=>c.st==='wait'&&(left(c.o,h.c)||[]).some(x=>a.c.includes(cK(x)))),warmIn=(s,a,h)=>!!h&&h.k==='bag'&&h.c.some(x=>canIn(a,x))&&a.c.length<hcap(a)&&!warmWant(s,a,h);
 export const ROT={belt:1,filler:1};
 // 속 재료. 기계는 왼쪽 통=팥, 오른쪽 통=슈크림, 앞뒤는 메뉴에 있는 속을 알아서
 export const FILLS=['bean','custard','sweet','pz'];const isFill=k=>FILLS.includes(k);
@@ -223,7 +223,7 @@ function widen(v){const[oW,oH]=[[9,7],[11,7],[13,8],[15,9]][v.lv||0],t={};for(co
 export function newGame(shop,save){setSize(save&&save.lv,shop);
   const s={shop,phase:'prep',day:1,money:0,cards:{},menu:[...SHOPS[shop].menu],tiles:baseTiles(shop),
     players:{},cust:[],time:0,rev:0,served:0,lost:0,combo:0,bestCombo:0,team:0,love:0,loveT:0,spawnT:2,nid:1,ev:[],evn:0,pick:null,ready:{},best:0,lv:0,dm:0,ez:0,hard:0,slow:1,up:{},dz:DZ0(shop),loc:0,own:{},staff:[],bank:B0(),rec:{rev:0,served:0,combo:0,day:1,tot:0},mst:0,mb:1,seed:(Math.random()*1e9)|0};
-  if(save){save=JSON.parse(JSON.stringify(save));if(save.w==='9c'&&shop==='bung')widen(save);if(flipOf(shop)&&Object.entries(save.tiles||{}).some(([k,a])=>a.t==='serve'&&k.endsWith(',0'))){const t={};for(const k in save.tiles){const[x,y]=k.split(',').map(Number);t[key(x,H-1-y)]=save.tiles[k]}save.tiles=t}if(save.w!=='11'){const old=Object.values(save.tiles||{}).map(t=>t.t);delete save.tiles;Object.assign(s,save);const cnt=t=>Object.values(s.tiles).filter(a=>a.t===t).length;for(const t of new Set(old)){if(t==='counter'||t==='serve'||t.startsWith('deco'))continue;const n=old.filter(o=>o===t).length;while(cnt(t)<n&&addStation(s,t));}}else Object.assign(s,save);delete s.cards.oden;if(!s.rec.rev&&s.best)s.rec.rev=s.best;s.rec.day=Math.max(s.rec.day,s.day);for(const a of s.lifts||[])if(a.t==='serve'){const k=Object.keys(s.tiles).find(k=>rimK(k)&&s.tiles[k].t==='counter');if(k)s.tiles[k]=a}else putAnywhere(s,a);delete s.lifts;if(shop==='bung'){const F=Object.values(s.tiles).filter(a=>a.t==='fryer'),hb=s.menu.includes('hb:chili'),so=s.menu.includes('hb:sotteok');for(const a of F)if(a.so==null&&hb!==so)a.so=so?1:0;if(hb&&so&&F.length&&F.every(a=>a.so==null)){F[0].so=0;if(F[1])F[1].so=1;else{const k=addStation(s,'fryer');if(k)s.tiles[k].so=1;else delete F[0].so}}}}
+  if(save){save=JSON.parse(JSON.stringify(save));if(save.w==='9c'&&shop==='bung')widen(save);if(flipOf(shop)&&Object.entries(save.tiles||{}).some(([k,a])=>a.t==='serve'&&k.endsWith(',0'))){const t={};for(const k in save.tiles){const[x,y]=k.split(',').map(Number);t[key(x,H-1-y)]=save.tiles[k]}save.tiles=t}if(save.w!=='11'){const old=Object.values(save.tiles||{}).map(t=>t.t);delete save.tiles;Object.assign(s,save);const cnt=t=>Object.values(s.tiles).filter(a=>a.t===t).length;for(const t of new Set(old)){if(t==='counter'||t==='serve'||t.startsWith('deco'))continue;const n=old.filter(o=>o===t).length;while(cnt(t)<n&&addStation(s,t));}}else Object.assign(s,save);delete s.cards.oden;if(!s.rec.rev&&s.best)s.rec.rev=s.best;s.rec.day=Math.max(s.rec.day,s.day);if(!s.sk)s.sk={h:s.rec.tot||0,g:s.rec.tot||0};for(const a of s.lifts||[])if(a.t==='serve'){const k=Object.keys(s.tiles).find(k=>rimK(k)&&s.tiles[k].t==='counter');if(k)s.tiles[k]=a}else putAnywhere(s,a);delete s.lifts;if(shop==='bung'){const F=Object.values(s.tiles).filter(a=>a.t==='fryer'),hb=s.menu.includes('hb:chili'),so=s.menu.includes('hb:sotteok');for(const a of F)if(a.so==null&&hb!==so)a.so=so?1:0;if(hb&&so&&F.length&&F.every(a=>a.so==null)){F[0].so=0;if(F[1])F[1].so=1;else{const k=addStation(s,'fryer');if(k)s.tiles[k].so=1;else delete F[0].so}}}}
   seatSync(s);
   for(const k in s.tiles)if(s.tiles[k].t==='bag'){const[x,y]=k.split(',').map(Number);if(x&&y&&x<W-1&&y<H-1&&shop==='bung')delete s.tiles[k];else s.tiles[k]={t:'counter'}}
   for(const k in s.tiles){const a=s.tiles[k];if(a.t==='filler'&&a.d==null){const[x,y]=k.split(',').map(Number),m=DIR.findIndex(([p,q])=>s.tiles[key(x+p,y+q)]?.t==='mold');a.d=m<0?0:m}}
@@ -234,14 +234,14 @@ export function newGame(shop,save){setSize(save&&save.lv,shop);
 const slim=a=>{const o={t:a.t};if(a.d!=null)o.d=a.d;if(a.ry)o.ry=a.ry;if(a.fx)o.fx=1;if(a.nb)o.nb=1;if(a.so!=null)o.so=a.so;if(a.slot!=null)o.slot=a.slot;if(a.w)o.w=1;if(a.t==='freezer'&&a.c&&a.c.length)o.c=[...a.c];return o};
 export const recOf=s=>s.phase!=='open'?s.rec:{rev:Math.max(s.rec.rev,s.rev),served:Math.max(s.rec.served,s.served),combo:Math.max(s.rec.combo,s.bestCombo),day:s.rec.day,tot:(s.rec.tot||0)+s.served};
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]=slim(a);if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:'11',mx:s.mx||[],nopc:s.nopc||0,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,slow:s.slow,ing:s.ing,igm:s.igm,igf:s.igf,dkv:s.dkv,up:s.up,...(s.fly?{fly:s.fly}:{}),...(s.rib?{rib:s.rib}:{}),...(s.crd?{crd:s.crd}:{}),dz:s.dz,own:s.own,staff:(s.staff||[]).map(({id,name,v,role,on,lv,xp,jobs,md,wk,tr,ed,edd,mn})=>({id,name,v,role,on,lv,xp,md:Math.round(md??70),wk:wk||0,tr:tr||0,...(jobs?{jobs}:{}),...(ed?{ed}:{}),...(mn&&mn.length?{mn}:{}),...(edd!=null?{edd}:{})})),bank:s.bank,rv:s.rv||[],mst:s.mst,mb:s.mb,loc:s.loc||0,pl:PLV,rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
+  return{w:'11',mx:s.mx||[],nopc:s.nopc||0,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,slow:s.slow,ing:s.ing,igm:s.igm,igf:s.igf,dkv:s.dkv,up:s.up,...(s.fly?{fly:s.fly}:{}),...(s.rib?{rib:s.rib}:{}),...(s.crd?{crd:s.crd}:{}),dz:s.dz,own:s.own,staff:(s.staff||[]).map(({id,name,v,role,on,lv,xp,jobs,md,wk,tr,ed,edd,mn})=>({id,name,v,role,on,lv,xp,md:Math.round(md??70),wk:wk||0,tr:tr||0,...(jobs?{jobs}:{}),...(ed?{ed}:{}),...(mn&&mn.length?{mn}:{}),...(edd!=null?{edd}:{})})),bank:s.bank,rv:s.rv||[],mst:s.mst,mb:s.mb,loc:s.loc||0,pl:PLV,sk:s.sk||{},...(s.led&&s.led.length?{led:s.led}:{}),rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
-  s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.sch=0;s.schN=0;s.tmd=0;s.tmn=0;s.gb=0;s.gbd=0;s.calls=[];s.dlv=[];s.callT=callOf(s).at;s.cid=1;for(const i in s.players){s.players[i].pc=0;s.players[i].fy=null}s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
+  s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.sch=0;s.schN=0;s.tmd=0;s.tmn=0;s.gb=0;s.gbd=0;s.calls=[];s.dlv=[];s.dd=null;s.dfee=0;s.callT=callOf(s).at;s.cid=1;for(const i in s.players){s.players[i].pc=0;s.players[i].fy=null}s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
   capSync(s);for(const k in s.tiles){const a=s.tiles[k];a.i=null;a.p=0;a.cd=0;delete a.bl;if(a.t==='warmer'){a.c=[];a.gd=0}if(TWO[a.t]){a.st='e';a.n=0;a.gd=0;a.rp=0;a.res=0;a.by={};if(BAL.two[a.t].z){a.st='d';a.n=1}}if(a.t==='cartp'){a.i={k:'cart',n:LAU.start,d:0};a.i2=Object.keys(s.players).length>1?{k:'cart',n:LAU.start,d:0}:null}if(a.t==='lwash'||a.t==='ldry'){a.st='e';a.n=0}if(a.t==='tray'){a.n=3;a.gd=0}if(a.t==='serve')a.dt=0;if(a.t==='freezer')a.c=a.c||[];if(a.t==='robo')a.b=botAt(k);
     if(isFry(a)){a.ol=0;a.od=0}if(a.t==='mold'){a.st='empty';a.n=0;a.f=null;a.gd=0}
     if(a.t==='plates')a.n=BAL.plates;if(a.t==='sink')a.n=0;if(POT[a.t])a.n=BAL.oden.max;if(a.t==='fryer'){a.c=[];a.w=null;a.o=0;a.mk=null;a.tn=0;a.g=0}}
-  for(const id in s.players){s.players[id].hold=null;s.players[id].sb=null}
+  for(const id in s.players){s.players[id].hold=null;s.players[id].sb=null;s.players[id].bk=null}
   for(const w of s.staff||[]){w.hold=null;w.tk=null;w.cd=0;w.mv=0;standBy(s,w)}
 }
 export const freshDay=resetDay;
@@ -278,6 +278,12 @@ function shelfStep(s){for(const d of s.dlv){if(!d.rdy)continue;const c=s.cust.fi
 const dLeft=d=>left(d.o,d.pt&&d.pt.c)||[];
 export const tagFor=(s,h)=>{const H=inOf(h);if(!H||!H.length)return null;let b=null,bv=0;for(const d of s.dlv||[]){if(d.rdy||d.st==='out')continue;const o=dLeft(d),n=H.filter(x=>{const i=o.indexOf(x);if(i<0)return false;o.splice(i,1);return true}).length;if(!n)continue;const v=n*10+(o.length?0:5)+(!!d.nm===!!h.nm?1:0);if(v>bv){bv=v;b=d}}return b};
 function tagPut(s,id,d,x,y){const p=s.players[id],h=p.hold,o=dLeft(d),g=[],r=[];for(const q of inOf(h)){const i=o.indexOf(q);if(i>=0){o.splice(i,1);g.push(q)}else r.push(q)}if(!g.length)return;const t=d.pt||(d.pt={k:'bag',c:[],by:{},gd:0,fr:0,nm:0});merge(t,h);t.by[id]=1;t.gd+=h.gd||0;t.fr+=h.fr||0;t.nm+=h.nm||0;if(h.fm)t.fm=h.fm;t.c.push(...g);p.hold=r.length?{...h,k:'bag',c:r,gd:0,fr:0,nm:0}:null;if(!o.length){d.rdy=d.pt;return emit(s,'tag',{x,y,id,no:d.no})}const c=s.cust.find(c=>c.d===d.id);if(c)c.o=o;emit(s,'part',{x,y,id,n:o.length,dl:1})}
+// 배달 수수료: 중개 수수료(가게가 작으면 적게)와 가게가 내는 배달비. 배달비는 주문값의 1/4까지만
+export const DFEE=[[.02,1900],[.068,2100],[.078,2400],[.078,3400]];
+export const dFee=(s,v)=>{const[r,b]=DFEE[Math.min(3,s.lv||0)],c=Math.round(v*r/10)*10,d=Math.min(b,Math.floor(v/4/10)*10);return[c,d,c+d]};
+// 매출대장: 하루 한 줄. [날, 손님, 음식값, 팁, 배달 수, 배달 매출, 중개 수수료, 배달비, 알바비, 은행, 그 밖에 번 돈]
+export const MONTH=30;
+export function ledger(s,m){const L=(s.led||[]).filter(r=>Math.ceil(r[0]/MONTH)===m),q=i=>L.reduce((n,r)=>n+(r[i]||0),0),inc=q(2)+q(3)+q(10),fee=q(6)+q(7),out=fee+q(8)+q(9);return{L,days:L.length,cust:q(1),food:q(2),tip:q(3),dn:q(4),dv:q(5),cut:q(6),ride:q(7),pay:q(8),bank:q(9),etc:q(10),inc,fee,out,net:inc-out}}
 export function callTake(s,cid,who){if(s.phase!=='open')return;const c=s.calls.find(c=>c.id===cid);if(!c)return;if(s.dlv.length>=callOf(s).max)return emit(s,'bad',{id:who,m:'빌지는 '+['','한','두','세'][callOf(s).max]+' 장까지'});s.calls=s.calls.filter(q=>q!==c);s.dno=(s.dno||Math.floor(rf(s)*60)+20)+1;s.dlv.push({id:c.id,no:s.dno,o:c.o,v:c.v,t:0,st:'go',who,m:c.m,...(c.ck?{ck:1}:{}),...(c.nm?{nm:1}:{})});emit(s,'took',{id:who})}
 export const pcClose=(s,id)=>{const p=s.players[id];if(p)p.pc=0};
 export function emit(s,k,o){s.ev.push({n:++s.evn,k,...o});if(s.ev.length>24)s.ev.shift()}
@@ -344,14 +350,21 @@ function mate(s,id){const p=s.players[id];for(const o in s.players){if(o===id)co
 export function plateAdd(pl,it){if(!PLATEOK.includes(it.k)||pl.c.includes(it.k))return false;pl.c.push(it.k);merge(pl,it);return true}
 // 치킨무 빼 달라는 배달이 있고, 아직 뺀 것이 없으면 참
 export const nomu=(s,a)=>{if(!CHK[a.t])return false;const need=(s.dlv||[]).filter(d=>d.nm&&!d.rdy&&d.st!=='out'&&d.o.includes(a.t)).length;if(!need)return false;let have=0;for(const k in s.tiles){const q=s.tiles[k];if(q.t===a.t&&q.nm&&q!==a)have+=q.nm;if(q.i&&q.i.nm)have++}for(const i in s.players)if(s.players[i].hold&&s.players[i].hold.nm)have++;return have<need};
-function bagAdd(b,c,src){if(b.c.length>=BAL.bagMax)return false;b.c.push(c);if(src){merge(b,src);if(src.fr)b.fr=(b.fr||0)+1;if(src.gd)b.gd=(b.gd||0)+1;if(src.nm)b.nm=(b.nm||0)+1;if(src.fm)b.fm=src.fm}return true}
+// 숙련도: 사람마다 따로. 오를수록 음식을 더 많이, 물건을 더 여러 가지 듦
+const skX=(s,id)=>(s.sk||{})[id]||0;
+export const skLv=(s,id)=>{const w=(s.staff||[]).find(w=>w.id===id);if(w)return w.lv||1;const x=skX(s,id);let l=1;BAL.skill.xp.forEach((v,i)=>{if(x>=v)l=i+1});return l};
+export const bagN=(s,id)=>BAL.skill.bag[skLv(s,id)-1],kindN=(s,id)=>BAL.skill.kind[skLv(s,id)-1];
+export const skNext=(s,id)=>{const l=skLv(s,id);return l>=5?null:BAL.skill.xp[l]-skX(s,id)};
+function skUp(s,id,n){if(!s.players[id]||!isHum(id))return;const a=skLv(s,id);(s.sk=s.sk||{})[id]=skX(s,id)+n;const b=skLv(s,id);if(b>a){const p=s.players[id];emit(s,'skup',{x:p.x,y:p.y,id,lv:b})}}
+const mxOf=b=>b.mx||BAL.bagMax;
+function bagAdd(b,c,src){if(b.c.length>=mxOf(b))return false;b.c.push(c);if(src){merge(b,src);if(src.fr)b.fr=(b.fr||0)+1;if(src.gd)b.gd=(b.gd||0)+1;if(src.nm)b.nm=(b.nm||0)+1;if(src.fm)b.fm=src.fm}return true}
 // 봉투끼리 옮겨 담기: 한 번에 1개. 어느 쪽으로 옮길지는 처음 누를 때 정하고, 자리를 뜨기 전까지 그대로
 const isBag=o=>o&&o.k==='bag';
 const srcOf=(s,k,f)=>{const a=s.tiles[k];if(!a)return false;if(a.t==='mold')return a.st==='done';if(a.t==='fryer')return!!fryAct(s,a,{k:'bag',c:[f]})?.take;if(POT[a.t])return a.n>0;if(TWO[a.t])return a.st==='d';if(isHot(a))return s.cust.some(c=>c.st==='wait'&&(left(c.o,[f])||[]).some(x=>a.c.includes(cK(x))));return a.t==='belt'&&!!(a.i&&a.i.k==='fish')};
 const wrap=h=>({...h,k:'bag',c:['fish:'+h.f],f:undefined,...(h.fr?{fr:1}:{}),...(h.gd?{gd:1}:{})});
 export function pourDir(p,h,o,key,both){if(!isBag(h)||!isBag(o))return 0;const x=p.xf,on=x&&x.k===key&&Math.hypot(p.x-x.x,p.y-x.y)<.8;
-  if(on){const[a,b]=x.d>0?[o,h]:[h,o];return a.c.length&&b.c.length<BAL.bagMax?x.d:0}
-  if(!h.c.length)return o.c.length?1:0;if(!o.c.length)return-1;return both&&h.c.length<BAL.bagMax?1:0} // 1: 내 봉투로, -1: 저쪽 봉투로
+  if(on){const[a,b]=x.d>0?[o,h]:[h,o];return a.c.length&&b.c.length<mxOf(b)?x.d:0}
+  if(!h.c.length)return o.c.length?1:0;if(!o.c.length)return-1;return both&&h.c.length<mxOf(h)?1:0} // 1: 내 봉투로, -1: 저쪽 봉투로
 function pour(s,p,h,o,key,both,id){const d=pourDir(p,h,o,key,both);if(!d)return false;const[a,b]=d>0?[o,h]:[h,o],w=s.cust.filter(c=>c.st==='wait');let bi=a.c.length-1,bs=-1;
   a.c.forEach((f,i)=>{const n=[...b.c,f],m=a.c.filter((_,j)=>j!==i),v=(w.some(c=>left(c.o,n))?4:0)+(w.some(c=>left(c.o,m))?2:0)+(f===a.c[a.c.length-1]?1:0);if(v>=bs){bs=v;bi=i}}); // 주문에 맞는 것부터
   b.c.push(a.c.splice(bi,1)[0]);if(a.fr){a.fr--;b.fr=(b.fr||0)+1}if(a.gd){a.gd--;b.gd=(b.gd||0)+1}merge(b,a);by(b,id);p.xf={k:key,d,x:p.x,y:p.y,t:s.time};return true}
@@ -376,9 +389,19 @@ export function drop(s,id){const p=s.players[id],h=p&&p.hold;if(!h||s.phase!=='o
   s.floor=s.floor||[];s.floor.push({x:+(p.x+p.dx*.35).toFixed(2),y:+(p.y+p.dy*.35).toFixed(2),i:h});if(s.floor.length>12){const o=s.floor.shift();if(o.i.k==='plate')returnPlate(s)}emit(s,'put',{x:p.x,y:p.y,id})}
 export function floorNear(s,p){let b=-1,bd=.95;(s.floor||[]).forEach((f,i)=>{const d=Math.hypot(f.x-p.x-p.dx*.25,f.y-p.y-p.dy*.25);if(d<bd){bd=d;b=i}});return b}
 // 재료를 다 넣었으면 손에서 사라짐(같은 재료를 이어서 더 넣어야 할 때만 계속 들고 있음)
-export function grab(s,id,tk,...R){const p=s.players[id]||(s.staff||[]).find(w=>w.id===id),a=tk&&s.tiles[tk],h=p&&p.hold,g=a&&h&&h.k==='ing'?needAt(s,tk,id):'',q=g&&g===h.g?[a.st,a.rp||0,subOf(a)]:null,r=grab0(s,id,tk,...R);
-  if(q&&p.hold===h&&s.tiles[tk]===a&&(a.st!==q[0]||(a.rp||0)!==q[1])){if(g==='cold'){h.c=(h.c||[]).filter(x=>x!==q[2]);if(!h.c.length)ingOff(p)}else if(needAt(s,tk,id)!==g)ingOff(p)}return r}
-function grab0(s,id,tk,ok){const p=s.players[id];if(!p)return;
+export function grab(s,id,tk,...R){const p=s.players[id]||(s.staff||[]).find(w=>w.id===id),a=tk&&s.tiles[tk],h=p&&p.hold,g=a&&h&&h.k==='ing'&&!handFor(s,id,tk)?needAt(s,tk,id):'',q=g&&g===h.g?[a.st,a.rp||0,subOf(a)]:null,r=grab0(s,id,tk,...R);
+  if(q&&p.hold===h&&s.tiles[tk]===a&&(a.st!==q[0]||(a.rp||0)!==q[1])){if(g==='cold'){h.c=(h.c||[]).filter(x=>x!==q[2]);if(!h.c.length)ingOff(p)}else if(needAt(s,tk,id)!==g)ingOff(p)}{const P=s.players[id];if(P)handBack(P)}return r}
+// 여러 가지를 들고 있을 때: 앞에 있는 기구에 맞는 것을 알아서 손에 쥠. 맞는 게 없고 집을 게 있으면 들던 것은 품에 안음
+const WEAK=/^(|놓기|바꾸기|내려놓기|버리기|건네기)$/,one=h=>!h||h.k!=='bag'||h.c.length,sameH=(a,b)=>a.k===b.k&&a.k!=='bag'&&(a.g||'')===(b.g||'')&&a.f===b.f;
+function handFor(s,id,tk){const p=s.players[id];if(!p||!isHum(id)||s.phase!=='open'||!tk||p.sb||!p.hold||p.hold.k==='cart')return null;const a=s.tiles[tk];if(!a||a.t==='pc'||a.t==='ig_cold'||a.t==='bin')return null;
+  const B=p.bk||[],v=h=>({...s,players:{...s.players,[id]:{...p,hold:h,bk:null}}}),ht=h=>hint1(v(h),id,tk),ok=q=>q.g&&!WEAK.test(q.g),ig=isIg(a.t)?{k:'ing',g:a.t.slice(3)}:SUP[a.t]&&SUP[a.t]!=='bag'?{k:SUP[a.t]}:null;
+  if(ig){if(sameH(p.hold,ig))return null;const j=B.findIndex(h=>sameH(h,ig));if(j>=0)return{i:j};return 1+B.length<kindN(s,id)?{push:1}:null}
+  if(ok(ht(p.hold)))return null;for(let j=B.length-1;j>=0;j--)if(ok(ht(B[j])))return{i:j};
+  if(1+B.length<kindN(s,id)&&ok(ht(null))&&!cartDo(v(null),id,a))return{push:1};return null}
+function handSet(p,q){const B=p.bk=p.bk||[];if(q.push){B.push(p.hold);p.hold=null}else{const h=B[q.i];B[q.i]=p.hold;p.hold=h}}
+const handBack=p=>{while(p.bk&&p.bk.length&&!p.hold&&!p.sb){const h=p.bk.pop();if(one(h))p.hold=h}};
+function grab0(s,id,tk,ok){const q=handFor(s,id,tk),p=s.players[id];if(p&&q)handSet(p,q);const mx=()=>{if(p&&p.hold&&p.hold.k==='bag')p.hold.mx=bagN(s,id)};mx();const r=grab1(s,id,tk,ok);if(p){handBack(p);mx()}return r}
+function grab1(s,id,tk,ok){const p=s.players[id];if(!p)return;
   if(s.phase==='prep')return liftGrab(s,id,tk);
   if(s.phase!=='open')return;
   if(isHum(id)){const f=funNear(s,p);if(f){f.p++;emit(s,f.k==='spill'?'wipe':'fuse',{x:f.x,y:f.y,id});if(f.p>=FUN[f.k].tap){s.fx=s.fx.filter(q=>q!==f);if(f.k==='fuse')s.dark=0;gift(s,FUN[f.k].pay*pmOf(s),f.x,f.y,id,f.k)}return}if(tk&&s.tiles[tk]&&s.tiles[tk].t==='pc'){const d=tagFor(s,p.hold);if(d){const[tx,ty]=tk.split(',').map(Number);return tagPut(s,id,d,tx+.5,ty+.5)}p.pc=1;return emit(s,'pc',{id})}}
@@ -498,7 +521,7 @@ function idCheck(s,c,ok,x,y,id){const ad=c.yr<=idYear();if(ad&&!ok)return emit(s
 export function whoWants(s,h){let b=null,bs=-1;for(const c of s.cust){const q=giveOf(h,c);if(!q)continue;const v=(q.o.length?0:100)+q.g.length*10-q.r.length*3+(1-c.p/c.pm);if(v>bs){bs=v;b={c,...q}}}return b}
 const serveAt=(s,c)=>Object.keys(s.tiles).find(k=>s.tiles[k].t==='serve'&&s.tiles[k].slot===c.slot);
 function nearServe(s,p){let b=null,bd=2.15;for(const k in s.tiles){const a=s.tiles[k];if(a.t!=='serve')continue;const c=s.cust.find(c=>c.slot===a.slot&&c.st==='wait'),q=c&&giveOf(p.hold,c);if(!q)continue;const[x,y]=k.split(',').map(Number),d=Math.hypot(x+.5-p.x,y+.5-p.y)+(q.o.length?.5:0);if(d<bd){bd=d;b=k}}return b}
-function give(s,id,c,q,h,E){const p=s.players[id],rest=q.r.length&&h.k==='bag'?{...h,c:q.r,gd:0,fr:0,nm:0}:null,G=c.gh||(c.gh={by:{},gd:0,fr:0,nm:0});merge(G,h);G.gd+=h.gd||0;G.fr+=h.fr||0;G.nm+=h.nm||0;if(h.fm)G.fm=h.fm;c.got=[...(c.got||[]),...q.g];
+function give(s,id,c,q,h,E){skUp(s,id,1);for(const w of Object.keys(h.by||{}))if(w!==id)skUp(s,w,1);const p=s.players[id],rest=q.r.length&&h.k==='bag'?{...h,c:q.r,gd:0,fr:0,nm:0}:null,G=c.gh||(c.gh={by:{},gd:0,fr:0,nm:0});merge(G,h);G.gd+=h.gd||0;G.fr+=h.fr||0;G.nm+=h.nm||0;if(h.fm)G.fm=h.fm;c.got=[...(c.got||[]),...q.g];
   if(q.o.length){c.o=q.o;c.p=Math.min(c.pm,c.p+c.pm*.4);if(p)p.hold=rest;return E('part',{n:q.o.length})}
   c.o=c.got;serve(s,id,c,{k:'bag',c:c.got,...G},E);if(p)p.hold=rest}
 // 맛 평론가: 빠르기, 정성(황금·손맛), 가게 꾸미기, 직원 친절. 못 받아도 손해 없음
@@ -513,7 +536,7 @@ function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.
   let tip=(r>.35||c.dk)?v*BAL.tip*(c.dk?1.6:r)*(1+.4*mod(s,'jar')+decoTip(s)):0;{const w=(s.staff||[]).find(w=>w.id===id);if(w)tip*=1+.08*((w.ed||{}).kind||0)+(moodOf(w)>=80?.05:0)}if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
   const gd=Math.min(h.gd||0,c.o.length);tip+=gd*BAL.gold.tip*payX(s);const nm=c.nm&&h.nm?1:0;if(nm)tip+=NOMU.tip*payX(s);
   const bn=mod(s,'bonus')&&(s.served+1)%(5-mod(s,'bonus'))===0;if(bn)tip=tip*2+300*payX(s);
-  v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st=kindOf(s.shop)==='table'&&c.sp!=='rider'?'eat':'happy';c.t=0;{const[X,Y]=SPOS[c.slot];if(c.sp==='granny')gift(s,FUN.granny*pmOf(s),X+.5,Y+.5,id,'granny');if(c.sp==='tuber'&&r>.4){s.buzz=FUN.buzz;emit(s,'buzz',{x:X+.5,y:Y+.5})}if(c.sp==='rider')emit(s,'ridego',{});else if(c.sp==='critic')critic(s,c,h,r,X+.5,Y+.5);else if(rf(s)<(r>.55?.55:.25))emit(s,'yum',{x:X+.5,y:Y+.5,c:c.id,w:gd?'gold':r>.7?'fast':r>.4?'good':'slow',f:c.o[Math.floor(rf(s)*c.o.length)],v:c.v})}
+  v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st=kindOf(s.shop)==='table'&&c.sp!=='rider'?'eat':'happy';c.t=0;{const[X,Y]=SPOS[c.slot];if(c.sp==='granny')gift(s,FUN.granny*pmOf(s),X+.5,Y+.5,id,'granny');if(c.sp==='tuber'&&r>.4){s.buzz=FUN.buzz;emit(s,'buzz',{x:X+.5,y:Y+.5})}if(c.sp==='rider'){emit(s,'ridego',{});const F=dFee(s,v),D=s.dd=s.dd||[0,0,0,0];D[0]++;D[1]+=v;D[2]+=F[0];D[3]+=F[1]}else if(c.sp==='critic')critic(s,c,h,r,X+.5,Y+.5);else if(rf(s)<(r>.55?.55:.25))emit(s,'yum',{x:X+.5,y:Y+.5,c:c.id,w:gd?'gold':r>.7?'fast':r>.4?'good':'slow',f:c.o[Math.floor(rf(s)*c.o.length)],v:c.v})}
   if(h.k==='plate')s.dirtyQ.push(5);
   E('serve',{v:v+tip,tip,team,combo:s.combo,...(bn?{bn:1}:{}),...(gd?{gd}:{}),...(fr?{fr}:{}),...(nm?{nm}:{}),...(h.fm?{fm:h.fm}:{})});
   if(s.love>=100){s.love=0;s.loveT=BAL.loveTime;emit(s,'love',{})}
@@ -651,7 +674,7 @@ function order(s,cfg){if(s.shop==='snack'&&SETM.every(m=>s.menu.includes(m))&&rn
   if(kd==='buffet'){const l=[...s.menu];for(let i=0;i<Math.min(s.menu.length,1+n);i++)o.push(l.splice(Math.floor(rnd(s)*l.length),1)[0]);return o}
   for(let i=0;i<n;i++){const k=[...new Set(o)],l=(k.length>1?k:s.menu).filter(m=>!(MENU[m].z&&o.includes(m)));if(l.length)o.push(any(l))}return o}
 export function step(s,dt){
-  if(s.phase==='open'){for(const q in s.players){const h=s.players[q].hold;if(h&&h.k==='bag'&&!h.c.length)s.players[q].hold=null}for(const k in s.tiles){const a=s.tiles[k];if(a.t==='counter'&&a.i&&a.i.k==='bag'&&!a.i.c.length)a.i=null}}
+  if(s.phase==='open'){for(const q in s.players){const h=s.players[q].hold;if(h&&h.k==='bag'&&!h.c.length)s.players[q].hold=null;handBack(s.players[q])}for(const k in s.tiles){const a=s.tiles[k];if(a.t==='counter'&&a.i&&a.i.k==='bag'&&!a.i.c.length)a.i=null}}
   if(s.phase==='prep'){checkMaster(s);for(const w of s.staff||[])if(w.x==null||solid(s,Math.floor(w.x),Math.floor(w.y)))standBy(s,w)}
   for(const id in s.players){const p=s.players[id];p.busy=0;if(!p.act||s.phase!=='open')continue;const a=s.tiles[p.tk];if(!a)continue;
     const[x,y]=p.tk.split(',').map(Number),E=(k,o)=>emit(s,k,{x:x+.5,y:y+.5,id,...o}),hs=1+.5*mod(s,'hands');
@@ -782,7 +805,7 @@ export function hire(s,r){if(s.phase!=='prep')return;const RO=rolesOf(s),c=hireC
 const mnKey=x=>x==='hb:chili'||x==='hb:cheese'?'hb':x;
 export const menusOf=(s,w)=>{const J=jobsOf(s,w),L=[];for(const x of s.menu){const fish=x.startsWith('fish:');if(fish?!J.includes('cook'):!J.includes('side')||POT[x]||isDk(x))continue;const k=mnKey(x);if(!L.includes(k))L.push(k)}return L};
 export const pickOf=(s,w)=>{const L=menusOf(s,w);return(w.mn||[]).filter(k=>L.includes(k))};
-export function crewSet(s,o){const w=(s.staff||[]).find(w=>w.id===o.w);if(!w)return;if(o.m&&s.phase==='prep'){if(o.m==='*')w.mn=[];else if(menusOf(s,w).includes(o.m)){const P=pickOf(s,w);w.mn=P.includes(o.m)?P.filter(k=>k!==o.m):[...P,o.m]}}if(rolesOf(s)[o.r]&&s.phase==='prep'){let J=jobsOf(s,w);const mx=gradeOf(w)+1;if(J.includes(o.r)){if(J.length>1)J=J.filter(k=>k!==o.r)}else{if(J.length>=mx&&mx>1)emit(s,'msg',{m:GRADE[mx-1]+'은 '+['한','두','세'][mx-1]+' 가지까지. 먼저 고른 일을 뺐어요'});J=[...J,o.r].slice(-mx)}w.jobs=J;w.role=J[0];w.jr=null}if(o.on!=null&&s.phase==='prep')w.on=o.on?1:0;if(o.v)w.v=(w.v+104729)>>>0;if(o.n){const n=[...String(o.n).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim()].slice(0,5).join('');if(n)w.name=n}s.ready={}}
+export function crewSet(s,o){const w=(s.staff||[]).find(w=>w.id===o.w);if(!w||!['prep','open'].includes(s.phase))return;const J0=w.jobs+'|'+w.mn;if(o.m){if(o.m==='*')w.mn=[];else if(menusOf(s,w).includes(o.m)){const P=pickOf(s,w);w.mn=P.includes(o.m)?P.filter(k=>k!==o.m):[...P,o.m]}}if(rolesOf(s)[o.r]){let J=jobsOf(s,w);const mx=gradeOf(w)+1;if(J.includes(o.r)){if(J.length>1)J=J.filter(k=>k!==o.r)}else{if(J.length>=mx&&mx>1)emit(s,'msg',{m:GRADE[mx-1]+'은 '+['한','두','세'][mx-1]+' 가지까지. 먼저 고른 일을 뺐어요'});J=[...J,o.r].slice(-mx)}w.jobs=J;w.role=J[0];w.jr=null}if(o.on!=null&&s.phase==='prep')w.on=o.on?1:0;if(o.v)w.v=(w.v+104729)>>>0;if(o.n){const n=[...String(o.n).replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim()].slice(0,5).join('');if(n)w.name=n}if(s.phase==='prep')s.ready={};else if(w.jobs+'|'+w.mn!==J0){w.tk=null;w.rt=0;w.jr=null;if(w.hold&&!['bag','fish'].includes(w.hold.k))w.hold=null}} // 장사 중에 바꾸면 들던 도구는 제자리에 두고 새 일을 시작
 // 자동 모드 둘이 같은 기구로 몰리지 않게, 상대가 가는 기구는 빼고 할 일을 찾음
 export function planFor(s,id){const T=Object.entries(s.players).filter(([i,p])=>i!==id&&p.at&&s.tiles[p.at]&&!noLock(s.tiles[p.at].t)).map(([,p])=>p.at);if(!T.length)return guide(s,id);const v={...s,tiles:{...s.tiles}};for(const k of T)delete v.tiles[k];return guide(v,id)}
 function crewView(s,w){const on=s.staff.filter(q=>q.on),pl={...s.players};for(const q of on)pl[q.id]=q;const v={...s,players:pl};
@@ -814,13 +837,15 @@ function endDay(s){const tg=target(s);s.tg=tg;s.ok=true;
   if(s.ms&&msNow(s)>=s.ms.n){s.ms.ok=1;s.money+=s.ms.r}
   s.stars=1+(s.rev>=tg?1:0)+(s.rev>=tg*1.35&&s.lost<=1?1:0);s.ez0=s.ez||0;s.ez=s.lost>=3?Math.min(3,s.ez0+1):s.lost?s.ez0:Math.max(0,s.ez0-1);
   {const C=BAL.crew;let sum=0;s.slip=[];for(const w of s.staff||[]){if(!w.on){w.tr=0;feelW(w,25);continue}const h=wageOf(w),b=h*C.hrs;let o=0;w.tr=(w.tr||0)+1;w.wk=(w.wk||0)+1;if(w.wk>=C.week){w.wk=0;o=h*C.hrs;feelW(w,12)}if(w.tr>5)feelW(w,-7);else feelW(w,-2);sum+=b+o;s.slip.push([w.name,h,b,o]);say(s,w,o?'holi':'bye',1)}
-    s.pay=Math.min(sum,Math.floor(s.rev*C.cap/100)*100);s.sup=sum-s.pay;s.debt=bankDay(s,s.rev,s.rev*.5-s.pay);s.money-=s.pay+s.debt}
+    s.pay=Math.min(sum,Math.floor(s.rev*C.cap/100)*100);s.sup=sum-s.pay;const D=s.dd||[0,0,0,0];s.dfee=D[2]+D[3];s.debt=bankDay(s,s.rev,s.rev*.5-s.pay-s.dfee);s.money-=s.pay+s.debt+s.dfee;
+    s.led=[...(s.led||[]).filter(r=>r[0]!==s.day),[s.day,s.served,s.rev-s.tips,s.tips,...D,s.pay,s.debt,s.ms&&s.ms.ok?s.ms.r:0]].sort((a,b)=>a[0]-b[0]).slice(-120)}
   s.money+=s.rev;s.best=Math.max(s.best||0,s.rev);s.coin=Math.round((s.rev*.1+s.stars*300)/100)*100;s.nb=[];{const R=s.rec;R.tot=(R.tot||0)+s.served;for(const[k,v]of[['rev',s.rev],['served',s.served],['combo',s.bestCombo]])if(v>(R[k]||0)){if(R[k])s.nb.push(k);R[k]=v}R.day=Math.max(R.day,s.day+(s.ok?1:0))}s.phase='result';
   delete s.cards.snow; // 첫눈은 하루만
-  for(const id in s.players)s.players[id].hold=s.players[id].sb=null;for(const w of s.staff||[]){w.hold=null;w.tk=null;w.mv=0}for(const a of Object.values(s.tiles))if(a.b)a.b.hold=null;emit(s,'win',{})}
+  for(const id in s.players)s.players[id].hold=s.players[id].sb=s.players[id].bk=null;for(const w of s.staff||[]){w.hold=null;w.tk=null;w.mv=0}for(const a of Object.values(s.tiles))if(a.b)a.b.hold=null;emit(s,'win',{})}
 
 // 지금 버튼을 누르면 무슨 일이 되는지(버튼 글자)
-export function hint(s,id,tk){const p=s.players[id];if(p&&s.phase==='open'&&isHum(id)){const f=funNear(s,p);if(f)return{g:(f.k==='spill'?'닦기 ':'올리기 ')+(FUN[f.k].tap-f.p),a:1,z:f.k==='spill'?'brush':'press'}}const a=s.phase==='open'&&p&&tk&&s.tiles[tk],h=p&&p.hold;if(a&&a.t==='ig_cold')return{g:'냉장고 열기'};if(a&&isIg(a.t)){const g=a.t.slice(3);return{g:h?h.k!=='ing'?'':h.g===g?'내려놓기':igName(s.shop,g)+' 들기':igName(s.shop,g)+' 들기'}}
+export function hint(s,id,tk){const q=handFor(s,id,tk);if(q){const p={...s.players[id],bk:[...(s.players[id].bk||[])]};handSet(p,q);return hint1({...s,players:{...s.players,[id]:p}},id,tk)}return hint1(s,id,tk)}
+function hint1(s,id,tk){const p=s.players[id];if(p&&s.phase==='open'&&isHum(id)){const f=funNear(s,p);if(f)return{g:(f.k==='spill'?'닦기 ':'올리기 ')+(FUN[f.k].tap-f.p),a:1,z:f.k==='spill'?'brush':'press'}}const a=s.phase==='open'&&p&&tk&&s.tiles[tk],h=p&&p.hold;if(a&&a.t==='ig_cold')return{g:'냉장고 열기'};if(a&&isIg(a.t)){const g=a.t.slice(3);return{g:h?h.k!=='ing'?'':h.g===g?'내려놓기':igName(s.shop,g)+' 들기':igName(s.shop,g)+' 들기'}}
   if(a){const n=needAt(s,tk,id);if(n&&!hasIng(s,tk,h))return{g:'',w:ndName(s,tk)+' 필요',nd:n};if(h&&h.k==='ing')return hint0({...s,players:{...s.players,[id]:ingV(p)}},id,tk)}
   return hint0(s,id,tk)}
 function hint0(s,id,tk){const p=s.players[id];if(!p)return{};if(s.phase==='prep')return{g:p.lift?tk&&s.tiles[tk]&&!fixd(s,s.tiles[tk])?'바꾸기':'놓기':tk&&s.tiles[tk]&&!fixd(s,s.tiles[tk])?'들기':''};if(s.phase!=='open')return{};
@@ -831,7 +856,7 @@ function hint0(s,id,tk){const p=s.players[id];if(!p)return{};if(s.phase==='prep'
   if(a.t==='pc'&&isHum(id)){const d=tagFor(s,h);if(d)return{g:d.no+'번 영수증 붙이기'}}if(a.t==='pc')return isHum(id)?{g:'배달 콜'+(s.calls.length?' '+s.calls.length:'')}:{};if(a.t==='serve'&&a.dt)return{g:s.shop==='pub'&&a.dt>1?'빈 병 치우기 '+(a.dt-1):'치우기',a:1};if(a.t==='serve'&&s.shop==='pub'){const c=s.cust.find(c=>c.slot===a.slot);if(c&&c.dr===1)return{g:'대리 불러 주기'};if(c&&c.idn&&c.st==='wait')return{g:'민증 검사'}}if(a.t==='tray')return{g:isBag(h)&&h.c.includes(a.m)&&a.n<TRAY?'채우기':''};
   if(isFry(a)&&!(a.t==='fryer'&&(a.c||[]).length&&(!h||h.k==='bag'))&&(oilBad(s,a)||(h&&h.k==='oil'&&oilIdle(a)&&(a.ol||0)>0)))return h&&h.k==='oil'?{g:a.od?'새 기름 붓기':'헌 기름 빼기',a:1}:{g:'',w:'식용유 필요'};
   if(TWO[a.t]&&a.st==='x')return h?{}:{g:'탄 음식 집기'};
-  if(TWO[a.t])return h&&h.k!=='bag'&&!(h.k==='cart'&&isBed(a.t))?{}:TWO[a.t].st[a.st]?{g:(a.st==='f'&&a.rp===1&&nomu(s,a)?'치킨무 빼기':nth(a.t,a.st,a.rp)||TWO[a.t].st[a.st][0])+(TWO[a.t].st[a.st][2]&&!nth(a.t,a.st,a.rp)?' '+(TWO[a.t].st[a.st][2]-(a.rp||0)):''),a:a.st==='m'||a.st==='f'?1:0,...(a.st==='m'?{z:TWO[a.t].st.m[1]}:{})}:a.st==='d'&&(!h||(h.c&&h.c.length<BAL.bagMax))?{g:'담기'}:{};
+  if(TWO[a.t])return h&&h.k!=='bag'&&!(h.k==='cart'&&isBed(a.t))?{}:TWO[a.t].st[a.st]?{g:(a.st==='f'&&a.rp===1&&nomu(s,a)?'치킨무 빼기':nth(a.t,a.st,a.rp)||TWO[a.t].st[a.st][0])+(TWO[a.t].st[a.st][2]&&!nth(a.t,a.st,a.rp)?' '+(TWO[a.t].st[a.st][2]-(a.rp||0)):''),a:a.st==='m'||a.st==='f'?1:0,...(a.st==='m'?{z:TWO[a.t].st.m[1]}:{})}:a.st==='d'&&(!h||(h.c&&h.c.length<mxOf(h)))?{g:'담기'}:{};
   if(a.t==='packer')return{g:!h&&a.i&&a.p>=1?cnOf(s)+' 받기':''};if(a.t==='belt')return{g:!h&&a.i?'잡기':h&&((h.k==='fish'&&!a.i)||(h.k==='bag'&&a.i))?'담기':h&&h.k==='bag'&&!a.i&&h.c.some(x=>x.startsWith('fish:'))?'올리기':''};if(isHot(a))return{g:h?(h.k==='fish'&&a.c.length<hcap(a)?'넣기':h.k==='bag'&&warmWant(s,a,h)?(NM[iK(warmPick(s,a,h))]||'')+' 담기':warmIn(s,a,h)?'넣기':''):a.c.length?(NM[iK(warmPick(s,a,h))]||'')+' 꺼내기':''};
   if(SUP[a.t]){const k=SUP[a.t];return{g:!h?'잡기':h.k===k?'놓기':ING[h.k]&&ING[k]?'바꾸기':h.k==='fish'&&k==='bag'?'담기':''}}
   switch(a.t){case'counter':return{g:h?(a.i?((h.k==='bag'&&a.i.k==='fish')||(h.k==='fish'&&a.i.k==='bag')?'담기':isBag(h)&&isBag(a.i)?(pourDir(p,h,a.i,tk,1)?'옮겨 담기':''):'바꾸기'):'놓기'):a.i?'잡기':''};case'bin':return{g:h?'버리기':''};
@@ -841,9 +866,11 @@ function hint0(s,id,tk){const p=s.players[id];if(!p)return{};if(s.phase==='prep'
 export const NM={'fish:bean':'팥','fish:custard':'슈크림','fish:sweet':'고구마','fish:pz':'피자',oden:'어묵',spicy:'매운 오뎅','hb:chili':'고추 핫바','hb:cheese':'치즈 핫바','hb:sotteok':'소떡소떡',tteok:'떡볶이',hotteok:'호떡'};for(const k in MENU)NM[k]=MENU[k].n;
 // 꾹 누르고 있으면 이어지는 일인지(새로 시작하기·담기·건네기는 아님)
 export function holdOK(s,id,tk){const P=s.players[id];if(P&&isHum(id)&&funNear(s,P))return true;const a=s.phase==='open'&&tk&&s.tiles[tk];if(!a||!hint(s,id,tk).g)return false;if(TWO[a.t])return(a.st!=='e'||a.rp>0)&&!!TWO[a.t].st[a.st];if(a.t==='fryer')return !!(a.mk||a.tn===1||a.tn===3);return a.t==='mold'&&(a.st==='flip'||a.st==='burnt')}
+const longHold=(s,p)=>{const k=p.hold?JSON.stringify(p.hold.c||p.hold.f):'';if(p.hwK!==k){p.hwK=k;p.hwT=s.time}return s.time-p.hwT>30};
 // 도우미: 다음에 할 일 한 가지
 // 다음 할 일. 재료가 필요하면 재료통부터 가리킴
-export function guide(s,id,role){const p=s.players[id];if(!p||!s.ing||s.shop==='bung'||!isHum(id)||role)return guide0(s,id,role);const h=p.hold&&p.hold.k==='ing'?p.hold:null,v=h?{...s,players:{...s.players,[id]:ingV(p)}}:s,D=k=>{const[x,y]=k.split(',').map(Number);return Math.hypot(x+.5-p.x,y+.5-p.y)};
+export function guide(s,id,role){const g=guide1(s,id,role),p=s.players[id],a=g&&g.k&&s.tiles[g.k];if(!role&&a&&p&&p.bk&&p.bk.length&&!p.sb){const w=isIg(a.t)?{k:'ing',g:a.t.slice(3)}:SUP[a.t]?{k:SUP[a.t]}:null,j=w?p.bk.findIndex(h=>sameH(h,w)):-1;if(j>=0)return guide1({...s,players:{...s.players,[id]:{...p,hold:p.bk[j],bk:null}}},id,role)}return g}
+function guide1(s,id,role){const p=s.players[id];if(!p||!s.ing||s.shop==='bung'||!isHum(id)||role)return guide0(s,id,role);const h=p.hold&&p.hold.k==='ing'?p.hold:null,v=h?{...s,players:{...s.players,[id]:ingV(p)}}:s,D=k=>{const[x,y]=k.split(',').map(Number);return Math.hypot(x+.5-p.x,y+.5-p.y)};
   if(h){const q=Object.keys(s.tiles).filter(k=>{const a=s.tiles[k];return TWO[a.t]&&(a.st!=='e'||a.rp>0)&&needAt(s,k,id)===h.g&&hasIng(s,k,h)&&!auDo(s,k)}).sort((a,b)=>D(a)-D(b))[0];if(q){const a=s.tiles[q];return{k:q,t:nth(a.t,a.st,a.rp)||TWO[a.t].st[a.st][0]}}}
   let g=null;if(p.hold&&!h){const T={};for(const k in s.tiles)if(!needAt(s,k,id))T[k]=s.tiles[k];g=guide0({...s,tiles:T},id,role)}
   if(!g||!g.k||(s.tiles[g.k]||{}).t==='counter')g=guide0(v,id,role);if(!g||!g.k)return g;const n=needAt(s,g.k,id);if(!n||hasIng(s,g.k,h))return g;const k=Object.keys(s.tiles).filter(k=>s.tiles[k].t==='ig_'+n).sort((a,b)=>D(a)-D(b))[0];return k?{k,t:n==='cold'?'냉장고 열기':igName(s.shop,n)+' 들기',st:g.k}:g}
@@ -860,7 +887,7 @@ function guide0(s,id,role){const R=q=>!role||role===q,p=s.players[id];if(!p||s.p
   if(s.shop==='pub'&&R('serve')&&(!h||h.k==='bag')){const P=s.cust.filter(c=>c.dr===1||(c.idn&&c.st==='wait')),q=near(all('serve').filter(k=>P.some(c=>c.slot===s.tiles[k].slot)));if(q)return go(q,P.find(c=>c.slot===s.tiles[q].slot).dr?'대리 불러 주기':'민증 검사')}
   if(own&&!h&&R('clean')){const q=near(Object.keys(s.tiles).filter(k=>s.tiles[k].dt));if(q)return go(q,'테이블 치우기')}
   if(kindOf(s.shop)==='buffet'){const T=all('tray'),low=x=>T.filter(k=>s.tiles[k].m===x&&s.tiles[k].n<TRAY).sort((a,b)=>s.tiles[a].n-s.tiles[b].n)[0],cnt=x=>T.filter(k=>s.tiles[k].m===x).reduce((n,k)=>n+s.tiles[k].n,0),dem=x=>wait.filter(c=>c.o.includes(x)).length,L=[...s.menu].sort((a,b)=>(cnt(a)-dem(a)*2)-(cnt(b)-dem(b)*2)),pt=x=>near(all(x).filter(k=>s.tiles[k].st==='d'));
-    if(h&&h.k==='bag'&&h.c.length){const x=h.c[0],q=pt(x);if(q&&h.c.length<BAL.bagMax&&D(q)<2.2&&R('serve'))return go(q,NM[x]+' 담기');const t=low(x);return t?go(t,NM[x]+' 칸 채우기'):go(near(all('bin')),'넘치는 음식 치우기')}
+    if(h&&h.k==='bag'&&h.c.length){const x=h.c[0],q=pt(x);if(q&&h.c.length<mxOf(h)&&D(q)<2.2&&R('serve'))return go(q,NM[x]+' 담기');const t=low(x);return t?go(t,NM[x]+' 칸 채우기'):go(near(all('bin')),'넘치는 음식 치우기')}
     if(h&&h.k==='bag')return go(near(all('bag')),'쟁반 돌려놓기');if(h)return null;
     if(R('serve'))for(const x of L)if(pt(x)&&low(x)&&cnt(x)<6*T.filter(k=>s.tiles[k].m===x).length)return go(pt(x),NM[x]+' 담기');
     if(R('side'))for(const x of L){if(!ok(x))continue;const q=near(all(x).filter(k=>s.tiles[k].st==='e'&&!auDo(s,k)));if(q)return go(q,NM[x]+' '+stp(q))}return null}
@@ -874,13 +901,16 @@ function guide0(s,id,role){const R=q=>!role||role===q,p=s.players[id];if(!p||s.p
     soon=x=>x==='oden'||x==='spicy'||(TWO[x]&&all(x).some(k=>((LH&&isBed(x)?'qmf':'abcpqrmf').includes(s.tiles[k].st)||auDo(s,k))))||(x.startsWith('hb:')&&frF(x).some(k=>s.tiles[k].w||s.tiles[k].mk||auDo(s,k)))||all('mold').some(k=>{const a=s.tiles[k];return'fish:'+a.f===x&&(a.st==='b'||(a.st==='a'&&a.p>.5))}),
     cnt=all('counter'),bags=cnt.filter(k=>s.tiles[k].i&&s.tiles[k].i.k==='bag'),free=cnt.filter(k=>!s.tiles[k].i&&!k.endsWith(','+topY(s.shop))),
     toCust=c=>go(all('serve').find(k=>s.tiles[k].slot===c.slot),'손님에게 주기');
-  if(h&&h.k==='fish'){const f='fish:'+h.f;if(role&&space.length)return go(near(space),'진열대에 넣기');const c=wait.find(c=>c.o.length===1&&c.o[0]===f);if(c)return toCust(c);return space.length?go(near(space),'진열대에 넣기'):go(near(all('bin')),'안 쓰는 붕어빵 버리기')}
+  if(h&&h.k==='fish'){const f='fish:'+h.f;if(role&&space.length)return go(near(space),'진열대에 넣기');const c=wait.find(c=>c.o.length===1&&c.o[0]===f);if(c)return toCust(c);if(space.length)return go(near(space),'진열대에 넣기');if(role){if(free.length)return go(near(free),'내려놓기');if(!longHold(s,p))return null}return go(near(all('bin')),'안 쓰는 붕어빵 버리기')}
   const odd=bags.filter(k=>{const c=s.tiles[k].i.c;return c.length&&!wait.some(w=>left(w.o,c))&&wait.some(w=>w.o.some(x=>c.includes(x)))}); // 잘못 담은 봉투
+  if(h&&h.k==='bag'&&role==='serve'&&kindOf(s.shop)!=='buffet'&&p.lv>1&&h.c.length){const pool=[...h.c],want=[];let full=0;for(const c of wait){const m=[];for(const x of c.o){const i=pool.indexOf(x);if(i>=0)pool.splice(i,1);else m.push(x)}if(!m.length){full++;continue}if(m.every(x=>ready(x)&&!isDk(x))&&h.c.length+want.length+m.length<=bagN(s,id))want.push(...m)}
+    const c0=wait[0];if(want.length&&!(full&&c0&&c0.p<14))return isSide(want[0])?go(pot(want[0]),NM[want[0]]+' 담기'):go(near(done(want[0])),NM[want[0]]+' 붕어빵 담기');if(full){const q=whoWants(s,h);if(q)return toCust(q.c)}}
   if(h&&h.k==='bag'){let part=null;
     for(const c of wait){const l=left(c.o,h.c);if(!l)continue;if(!l.length)return toCust(c);part=part||[c,l];{const x=p.xf&&p.xf.d>0&&bags.includes(p.xf.k)&&Math.hypot(p.x-p.xf.x,p.y-p.xf.y)<.8&&s.tiles[p.xf.k];if(x&&l.some(f=>x.i.c.includes(f)))return go(p.xf.k,'옮겨 담기')}const od=near(odd.filter(k=>l.some(x=>s.tiles[k].i.c.includes(x))));if(od)return go(od,'옮겨 담기');for(const x of l)if(ready(x))return isSide(x)?go(pot(x),NM[x]+' 담기'):go(near(done(x)),NM[x]+' 붕어빵 담기');if(!role)for(const x of l)if(cook(x))return ckGo(x)}
-    if(!h.c.length)return null;{const q=whoWants(s,h);if(q&&(!part||!part[1].some(soon)||q.r.length))return toCust(q.c)}if(part&&(role||part[1].some(soon)))return null;
+    if(!h.c.length)return null;{const q=whoWants(s,h);if(q&&(!part||!part[1].some(soon)||q.r.length))return toCust(q.c)}if(part&&(role||part[1].some(soon)))return null;if(role&&!part){const w=near(boxes.filter(k=>warmIn(s,s.tiles[k],h)));if(w)return go(w,'진열대에 넣기')}
     if(!part&&free.length&&wait.some(w=>w.o.some(x=>h.c.includes(x))))return go(near(free),'내려놓고 새 봉투에 나눠 담기');
     if(role&&h.c.length&&free.length)return go(near(free),'내려놓기');
+    if(role&&!part&&!longHold(s,p))return null;
     if(!part&&wait.length)return go(near(all('bin')),'주문에 없는 음식 버리기');
     return go(near(free),'봉투 잠깐 내려놓기')}
   const have=[...bags.flatMap(k=>s.tiles[k].i.c),...all('packer').flatMap(k=>s.tiles[k].i?s.tiles[k].i.c:[]),...[...Object.values(s.players),...Object.values(s.tiles).map(a=>a.b).filter(Boolean)].flatMap(q=>q.hold&&q.hold.k==='bag'?q.hold.c:[])];
@@ -892,10 +922,10 @@ function guide0(s,id,role){const R=q=>!role||role===q,p=s.players[id];if(!p||s.p
   if(h&&h.k==='batter')return Fo.length?go(near(Fo),'반죽으로 덮기'):plan()&&M('empty').filter(k=>!auto(k,'pourer')).length?go(near(M('empty').filter(k=>!auto(k,'pourer'))),'틀에 반죽 붓기'):go(near(all('batter')),'주전자 돌려놓기');
   if(h&&isFill(h.k))return Bo.length&&ok('fish:'+h.k)?go(near(Bo),'속 넣기'):go(near(all(h.k)),'제자리에 돌려놓기');
   const pk=!h&&all('packer').find(k=>{const a=s.tiles[k];return a.i&&a.p>=1&&wait.some(c=>left(c.o,a.i.c))});if(pk&&R('serve'))return go(pk,'포장된 봉투 받기');
-  const bagN=Object.keys(s.players).filter(q=>q!==id&&s.players[q].hold&&s.players[q].hold.k==='bag').length;
+  const bagK=Object.keys(s.players).filter(q=>q!==id&&s.players[q].hold&&s.players[q].hold.k==='bag').length;
   if(!h){if(R('serve')){const bk=near(bags.filter(k=>wait.some(c=>{const l=left(c.o,s.tiles[k].i.c);return l&&(!l.length||l.some(ready))})));if(bk)return go(bk,'봉투 다시 잡기');
     {const q=near(bags.filter(k=>whoWants(s,s.tiles[k].i)));if(q)return go(q,'다시 잡기')}
-    if(role?wait.length>0:!bagN)for(const c of wait)for(const x of c.o)if(need.includes(x)&&ready(x))return isSide(x)?go(pot(x),NM[x]+' 담기'):go(near(done(x)),NM[x]+' 붕어빵 잡기')}if(role==='serve')return null;
+    if(role?wait.length>0:!bagK)for(const c of wait)for(const x of c.o)if(need.includes(x)&&ready(x))return isSide(x)?go(pot(x),NM[x]+' 담기'):go(near(done(x)),NM[x]+' 붕어빵 잡기')}if(role==='serve')return null;
     if(LH&&need.some(x=>isBed(x)&&!pot(x))){const q=lauGuide(s,null,go,near,all,wait);if(q)return q}
     if(!role){const x=need.find(cook);if(x)return ckGo(x)}
     const F1=Fo.filter(k=>!auto(k,'pourer')),B1=Bo,E1=M('empty').filter(k=>!auto(k,'pourer'));
