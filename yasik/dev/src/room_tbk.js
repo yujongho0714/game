@@ -1,3 +1,4 @@
+import {soupLook as SL_} from './food_look.js';
 // 분식집 떡볶이 판: 네모난 스텐 판에서 국물이 끓고, 빨개지고, 졸아듦. 다 되면 그릇이 아니라 판에서 퍼 감
 // 화면에만 보임. 규칙과 저장은 안 건드림. 숫자와 색은 이 표에만
 import * as T from 'three';
@@ -15,7 +16,7 @@ let G0=null;function geos(){if(G0)return G0;const w=TB.w/2,d=TB.d/2,h=TB.h,R=(x,
   return G0={base:flat(new T.ExtrudeGeometry(R(w,d,.07),{depth:.012,bevelEnabled:false})),wall:flat(new T.ExtrudeGeometry(wall,{depth:h,bevelEnabled:false})),lip:flat(new T.ExtrudeGeometry(lip,{depth:.012,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:2})),cake,fish,leek,egg,yolk:new T.CircleGeometry(.024,16).rotateX(-Math.PI/2),white:new T.CircleGeometry(.046,22).rotateX(-Math.PI/2).scale(1.25,1,1),sn:new T.SphereGeometry(.0052,5,4),bub:new T.SphereGeometry(1,12,7,0,Math.PI*2,0,Math.PI/2),
     steel:S('#cfd4da',.28,.85),wood:S('#c98f52',.6,0),cakeM:new T.MeshPhysicalMaterial({color:'#fff',roughness:.3,clearcoat:.55,clearcoatRoughness:.2}),fishM:S('#fff',.55,0),leekM:S('#6cb83f',.5,0),eggM:S('#fff7ea',.4,0),yolkM:S('#f5a623',.55,0),snM:S('#fff2d2',.6,0),bubM:new T.MeshPhysicalMaterial({color:'#fff',roughness:.12,clearcoat:1,transparent:true,opacity:.7})}}
 export function makePan(){const q=geos(),g=new T.Group,M=(a,b,y=0,c=1)=>{const m=new T.Mesh(a,b);m.position.y=y;m.castShadow=!!c;m.receiveShadow=true;g.add(m);return m};M(q.base,q.steel);M(q.wall,q.steel);M(q.lip,q.steel,TB.h);
-  const sg=new T.PlaneGeometry(TB.w-.05,TB.d-.05,NX-1,NZ-1);sg.rotateX(-Math.PI/2);sg.setAttribute('color',new T.BufferAttribute(new Float32Array(NX*NZ*3),3));const sm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.2,clearcoat:.85,clearcoatRoughness:.13}),so=M(sg,sm,.05,0);
+  const sg=new T.PlaneGeometry(TB.w-.05,TB.d-.05,NX-1,NZ-1);sg.rotateX(-Math.PI/2);sg.setAttribute('color',new T.BufferAttribute(new Float32Array(NX*NZ*3),3));const sm=SL_(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.2,clearcoat:.85,clearcoatRoughness:.13})),so=M(sg,sm,.05,0);
   const I=(a,b,n)=>{const m=new T.InstancedMesh(a,b,n);m.frustumCulled=false;m.castShadow=true;g.add(m);return m},ck=I(q.cake,q.cakeM,TB.ck),ek=I(q.fish,q.fishM,TB.ek),pa=I(q.leek,q.leekM,TB.pa),sn=I(q.sn,q.snM,50),bb=I(q.bub,q.bubM,16),eg=I(q.egg,q.eggM,TB.egg),ew=I(q.white,q.eggM,TB.egg),ey=I(q.yolk,q.yolkM,TB.egg);sn.castShadow=bb.castShadow=false;
   // 나무 주걱
   const ld=new T.Group,bl=new T.Mesh(new T.BoxGeometry(.13,.016,.15),q.wood),hd=new T.Mesh(new T.CylinderGeometry(.016,.019,.56,10),q.wood);hd.position.set(0,.13,.24);hd.rotation.x=1.08;ld.add(bl,hd);for(const m of[bl,hd])m.castShadow=true;g.add(ld);
