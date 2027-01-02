@@ -597,3 +597,10 @@ body.strip #tools{top:calc((max(8px,env(safe-area-inset-top)) + 70px*var(--uz,1)
 @media(orientation:landscape) and (min-height:600px) and (max-width:1100px){.lcal{grid-template-columns:repeat(6,1fr)}.lcal b{font-size:15px}}
 /* 가로 폰 골목: 티비를 왼쪽 위 빈 곳에 크게, 카드는 낮춰서 안 가리게 */
 @media(orientation:landscape) and (max-height:520px){.mapv .tv,.mapv .tv.lf{top:22px;left:max(3.4vw,24px,env(safe-area-inset-left));right:auto;width:calc((100vh - 252px)*1.6);transition:none}.mapv .mrow{padding-top:22px;padding-bottom:20px}.mapv .sgs{height:94px;padding-top:7px!important}.mapv .sgs.cur{height:114px}.mapv .sgs.cur b{font-size:20px!important}.mapv .mtop{padding-top:14px;justify-content:flex-end;gap:14px}.mapv .mtop h2{display:none}.mapv .mtop #fnd{position:relative!important;top:0!important;left:0!important;font-size:16px!important;white-space:nowrap;margin:0!important}.mapv .mtop .stkb{margin:0 4px}}
+
+/* 누르는 순간 바로 눌림(무거운 번짐 없이) */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn.prs,.btn.y.prs,.btn.g.prs,.btn.w.prs{transform:translateY(6px);transition:none}
+.keys .btn{transition:none}
+.keys .btn:active,.keys .btn.prs{transform:translateY(5px);filter:none!important;background:#fff3c9!important;color:#2b1c4a!important;text-shadow:none!important;box-shadow:0 0 0 3px #ffd34d,0 1px 0 5px #0d0b1a!important}
+.keys .btn{white-space:nowrap}.keys .btn[data-k="지우기"]{font-size:18px}

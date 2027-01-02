@@ -1,3 +1,4 @@
+import {hush as hush_} from './room_press.js';
 import * as WN_ from './room_won.js';
 // 금고 화면: 번호판, 여닫이문, 안쪽 선반
 import * as V from './vault.js';
@@ -77,7 +78,7 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   // 돈 숫자가 굴러가며 바뀜
   function roll(b,M,B){const z=Z;for(const[k,to]of[['ra',M],['rb',B]]){if(z[k]==null)z[k]=to;const fr=z[k];if(fr===to)continue;const t0=performance.now(),e=b.querySelector(`[data-r=${k[1]}]`),f=()=>{if(Z!==z||!e.isConnected)return;const u=Math.min(1,(performance.now()-t0)/480);z[k]=Math.round(fr+(to-fr)*(1-(1-u)**3));e.textContent=won(z[k]);if(u<1)requestAnimationFrame(f)};f()}}
   let key0='';
-  function frame(dt){if(!Z)return;const s=c.st();if(!s||s.phase!=='prep')return close();const z=Z;if(!z.room)return;R.perf(dt);R.update(Math.min(.12,dt));R.render();
+  function frame(dt){if(!Z)return;const s=c.st();if(!s||s.phase!=='prep')return close();const z=Z;if(!z.room)return;R.perf(dt);R.update(Math.min(.12,dt));if(!(hush_()&&document.querySelector('.sfk')))R.render();
     if(z.wait&&R.mode==='in'&&z.mode!=='open'&&z.h&&!z.off){z.mode='open';z.wait=0;key0='';watch(z);draw()}
     if(z.mode==='shut'&&R.t>=TL.shut)return close();if(z.mode!=='open')return;const k=s.money+JSON.stringify(S.safeList(s));if(k!==key0){key0=k;draw()}
     const o=Q('.vtout');if(o&&R.sel){const p=R.at(R.sel);if(p)o.style.transform=`translate(${Math.max(74,Math.min((Z.hf==null?innerWidth:innerWidth/2)-74,p[0]-(Z.hf===1?innerWidth/2:0)))}px,${Math.max(96,Math.min(innerHeight-R.deck-34,p[1]+30))}px) translate(-50%,-50%)`}}
