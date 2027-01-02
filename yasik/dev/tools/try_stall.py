@@ -40,7 +40,7 @@ try:
   ev('Object.assign(__g.st.players.h,{x:3.6,y:5.9})');ax(0,-.95,-.12);st(1.1);ax(0,0,0);st(.1);pic('5give');bt(0,0);ok('하나 먼저 주기',ev("__g.st.cust[0].o.length")==1 or ev("__g.st.cust[2].o.length")==1,ev("JSON.stringify([__g.st.cust.map(c=>c.o),__g.st.players.h.hold,__g.st.players.h.x])"))
   # 튀김기 맛 고르기 2P
   fk=ev("Object.keys(__g.st.tiles).find(k=>__g.st.tiles[k].so===0)");X,Y=map(int,fk.split(','));ev(f"()=>{{const p=__g.st.players.g;Object.assign(p,{{x:{X}+.62,y:{Y}-.6,dx:.2,dy:.98,hold:null}})}}");st(.1);bt(1,0);ok('맛 고르기 뜸',g.locator('.fpk').count()==1,ev("__g.st.players.g.fy"));pic('6pick')
-  ax(1,1,0);st(.1);ax(1,0,0);st(.1);bt(1,0);ok('치즈로 정함',ev(f"__g.st.tiles['{fk}'].mk?.l.join()")=='cheese,cheese')
+  ax(1,1,0);st(.1);ax(1,0,0);st(.1);bt(1,0);st(.1);bt(1,0);ok('치즈로 정함',ev(f"__g.st.tiles['{fk}'].mk?.l.join()")=='cheese,cheese')
   for _ in range(4):bt(1,0)
   st(7);ev(f"()=>{{const a=__g.st.tiles['{fk}'];__g.st.cust[1].o=['hb:cheese'];a.tn=2;a.w=a.w||['cheese','cheese'];a.p=.99}}");st(.5);bt(1,0);ok('하나씩 꺼냄',ev("JSON.stringify(__g.st.players.g.hold?.c)")=='["hb:cheese"]',ev(f"JSON.stringify(__g.st.tiles['{fk}'])"))
   # 옆 기구 안 눌림: 어느 기구 앞에서든 그 기구
