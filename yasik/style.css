@@ -503,3 +503,8 @@ body.vaulth #ui{z-index:8}body.vaulth #toast{z-index:9}
 .callp.fri,body.duo .callp.fri{width:clamp(270px,23vw,460px);height:clamp(200px,36vh,400px);border-radius:12px}.callp.fri .fv button>b{font-size:clamp(13px,1.05vw,20px);padding:3px 8px 5px;margin-bottom:-8px}.callp.fri .phb{font-size:clamp(13px,1vw,18px);padding:5px 6px 7px}.callp.fri .fv .on:before{border-width:3px}
 }
 .pvh{display:inline-flex;align-items:center;gap:7px;color:#fff6e2;font-size:clamp(16px,1.3vw,22px);margin-right:14px}.pvh svg,.dt svg{width:1.35em;height:1.35em;vertical-align:-.3em}
+
+/* v47: 운영자 단추는 설정 안에만 */
+.setb #opb{position:static;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center;margin:0 auto 10px;flex:none}.setb #opb[hidden]{display:none}.setb #opb button{min-height:44px;font-size:16px;padding:6px 14px 8px}
+@media(pointer:coarse){.fpk button{min-width:76px;min-height:70px}.fpk .gm button{min-width:0;min-height:48px}}
+@media(max-height:560px){.setb{overflow:auto!important;display:block;touch-action:pan-y;padding-bottom:10px}.setb .sfx{overflow:visible}.setb>.row:last-child{position:absolute;right:16px;top:12px;margin:0}}
