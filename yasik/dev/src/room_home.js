@@ -79,7 +79,7 @@ export const REST={base:4,star:4}; // 자고 나면 다음 장사 팁이 몇 % �
 // ── 규칙(화면 없음)
 export const homeOf=a=>{const H=a.home||(a.home={v:1,at:'one',own:['one'],h:{},z:0});fixUp(H);if(!H.h[H.at])H.h[H.at]={it:[{t:'mat',x:0,y:0,r:0},...(GIVE[H.at]||[]).map(q=>({...q}))],wl:0,fl:0};return H};
 export const roomOf=a=>{const H=homeOf(a);return H.h[H.at]};
-export const dim=i=>i.w?[i.w,i.h]:i.r%2?[FU[i.t].h,FU[i.t].w]:[FU[i.t].w,FU[i.t].h];
+export const dim=i=>i.wd?(i.r%2?[3,i.wd]:[i.wd,3]):i.w?[i.w,i.h]:i.r%2?[FU[i.t].h,FU[i.t].w]:[FU[i.t].w,FU[i.t].h];
 export const points=R=>{const n={};let s=(WALL[R.wl]||WALL[0])[3]/2e4+(FLOOR[R.fl]||FLOOR[0])[3]/2e4;for(const i of R.it){n[i.t]=(n[i.t]||0)+1;s+=Math.sqrt(cost_(FU,i)/1000)/n[i.t]}return Math.round(s+extra(R))}; // 같은 것을 여러 개 놓으면 덜 오름
 export const stars=a=>{const H=homeOf(a),h=HM[H.at];return Math.min(h.mx,Math.floor(allPoints(H,points)/h.s))};
 export const restOf=a=>REST.base+REST.star*stars(a);

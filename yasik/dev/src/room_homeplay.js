@@ -158,7 +158,7 @@ export function makePlay(E){const{AU,el,toast,won}=E.c,FU=E.FU;if(typeof documen
   // 파는 수영장 크기 단추
   function tools(k){const i=E.sel;if(!k||!E.edit||!i||i.t!=='dig')return;const b=k.querySelector('[data-a=rot]');if(b)b.remove();const[w,h]=size(i),n=el(`<span style="position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:#fffdf6;color:#20140f;border-radius:11px;padding:0 6px;font-size:15px"><button data-z="-1,0">−</button>가로 ${w}<button data-z="1,0">+</button><button data-z="0,-1">−</button>세로 ${h}<button data-z="0,1">+</button></span>`);k.append(n);n.querySelectorAll('button').forEach(b=>{b.style.cssText='min-width:40px;padding:6px 0 9px;font-size:22px';b.onclick=()=>grow(...b.dataset.z.split(',').map(Number))})}
   function grow(dx,dy){const i=E.sel,q=resize(E.al(),E.h,E.R,i,dx,dy,E.fits,FU);if(q.m){AU.p('bad',.5);return toast(q.m)}AU.k(q.c>0?'cash':'put',.7);const e=E.items.get(i);if(e){const n=mk(i);S.remove(e.g);e.g.traverse(o=>o.geometry&&o.geometry.dispose());e.g=n;e.pop=.6;S.add(n)}E.save();E.head();E.tools()}
-  const mk=i=>{if(i.t!=='dig')return null;const g=new T.Group,m=new Mk;digModel(m,spot(i),curve);g.add(m.mesh());return g};
+  const mk=i=>{if(i.wd&&UPMD[i.t]){const m=new Mk,g=new T.Group;UPMD[i.t](m,i.wd);g.add(m.mesh());return g}if(i.t!=='dig')return null;const g=new T.Group,m=new Mk;digModel(m,spot(i),curve);g.add(m.mesh());return g};
   // ── 누르면: 1 이면 내가 맡음
   function use(p,it,e){const a=act(it);if(call('use',p,it,e,a))return 1;if(G){const r=seekUse(p,it,e);if(r)return 1}
     if(a==='tv'){chan(e);if(hero(p))AU.p(e.on?'ding':'ui',.4,e.on?1.5:.8);p.u=null;return 1}

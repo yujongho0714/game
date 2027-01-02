@@ -634,3 +634,30 @@ body:has(#ui>.pmt) #tools{display:none!important}
 @media(orientation:portrait){#ui>.rdy.pmr{align-items:center}.rdy.pmr .btn{min-width:calc(var(--pu)*200px)}}
 @media(hover:hover){.pmb:hover:not(.on),.pmi:hover{filter:brightness(1.05)}}
 #ui .pmb.pf,#ui .pmi.pf,#ui .pmh.pf{outline:3px solid #ffe14d;outline-offset:2px}
+/* 골목 고르기: 가게 이름은 카드에 있어 티비 밑 이름표는 뺌. 세로 화면(펼친 접는 폰 포함)은 화면 폭에 맞춰 크게 */
+.tvn{display:none!important}
+@media(min-width:701px) and (orientation:landscape){.mapv:not(.fndv) .minf{padding-right:420px!important;font-size:clamp(18px,1.7vw,26px)}}
+@media(orientation:portrait){
+.mapv:not(.fndv){--q:min(1vw,.45vh);background:linear-gradient(#0a0d24e6,#0a0d2466 16%,#0a0d2400 40%,#0a0d24d9 66%,#0a0d24f2)}
+.mapv:not(.fndv) .mtop{flex-wrap:wrap;row-gap:calc(var(--q)*2)}
+.mapv:not(.fndv) .mtop h2{flex:1 1 100%;white-space:nowrap;font-size:calc(var(--q)*6)}
+.mapv:not(.fndv) .mtop .mny{font-size:calc(var(--q)*5.6)}
+.mapv:not(.fndv) .mtop .stkb{order:0;margin:0 0 0 auto;font-size:calc(var(--q)*4.3);padding:calc(var(--q)*1.5) calc(var(--q)*3) calc(var(--q)*2)}
+.mapv:not(.fndv) .mtop .stkb+.stkb{margin-left:calc(var(--q)*4)}
+.mapv:not(.fndv) .tv,.mapv:not(.fndv) .tv.lf{position:relative;top:auto;right:auto;left:auto;margin:calc(var(--q)*6.5) auto 0;max-width:none;width:min(calc(100vw - 52px),52vh);flex:none}
+.mapv:not(.fndv) .mrow{padding:calc(var(--q)*5) 5vw calc(var(--q)*5);gap:calc(var(--q)*5);margin-top:auto;flex:none}
+.mapv:not(.fndv) .sgs{width:calc(var(--q)*25)!important;height:calc(var(--q)*28)}
+.mapv:not(.fndv) .sgs.cur{width:calc(var(--q)*30)!important;height:calc(var(--q)*34)}
+.mapv:not(.fndv) .sgs b{font-size:calc(var(--q)*5)!important}.mapv:not(.fndv) .sgs.cur b{font-size:calc(var(--q)*6.2)!important}
+.mapv:not(.fndv) .lotr{padding:0 5vw;gap:calc(var(--q)*2)}
+.mapv:not(.fndv) .lotr .lot{flex:1;width:auto;min-height:0;padding:calc(var(--q)*1.5) 2px calc(var(--q)*2)}
+.mapv:not(.fndv) .lotr .lot svg{height:calc(var(--q)*11)}
+.mapv:not(.fndv) .lotr .lot b{font-size:calc(var(--q)*4.5)}.mapv:not(.fndv) .lotr .lot small{font-size:calc(var(--q)*3.7);white-space:nowrap}
+.mapv:not(.fndv) .minf{display:flex;flex-wrap:wrap;align-items:baseline;gap:calc(var(--q)*1) calc(var(--q)*3);min-height:calc(var(--q)*17);padding:calc(var(--q)*3) 5vw calc(var(--q)*2)!important;align-content:center}
+.mapv:not(.fndv) .minf b{font-size:calc(var(--q)*6);white-space:nowrap}
+.mapv:not(.fndv) .minf span{font-size:calc(var(--q)*4.2);white-space:normal;word-break:keep-all;overflow:visible}
+.mapv:not(.fndv) .minf em{flex:1 1 100%;margin:0;font-size:calc(var(--q)*4.6);white-space:normal;word-break:keep-all}
+.mapv:not(.fndv) .row{position:static;width:100%;box-sizing:border-box;justify-content:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--q)*5);padding:calc(var(--q)*2) 6vw max(calc(var(--q)*6),env(safe-area-inset-bottom))!important}
+.mapv:not(.fndv) .row .sgn{margin:0;width:100%;padding:calc(var(--q)*2.4) 4px calc(var(--q)*3);font-size:calc(var(--q)*4.7);white-space:nowrap}
+.mapv:not(.fndv) #fnd{font-size:calc(var(--q)*4.3)!important;white-space:nowrap}
+}
