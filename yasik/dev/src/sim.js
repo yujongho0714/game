@@ -1,3 +1,4 @@
+import * as RE_ from './room_real.js';
 import {gbNeed,gbWi,gbMiss,gbGive,gbOn,isGb,GBSET} from './room_gimbap.js';
 import {SETM,ALCO,isAlc,GIM,isDk,IG,NEED,igName,CHK,MEMO2,NOMU,callOf,nth,MENU,SHOPDEF,LOCS,LOVE,TABLES,FUN,CALL,MEMO,TBN,TB0,planOf,PLV,LAU,PLAYS,beatOf,BURN,price as shPrice} from './shops.js';
 // 야식골목 규칙(화면과 분리). 밸런스 숫자는 모두 BAL 에 있음.
@@ -272,7 +273,7 @@ export const funNear=(s,p)=>s.phase!=='open'?null:(s.fx||[]).find(f=>FUN[f.k].ta
 const memoOf=(s,o)=>{const r=rf(s),q=rf(s);if(!o.some(x=>CHK[x]))return{m:Math.floor(r*MEMO.length)};if(q<NOMU.p)return{m:0,ck:1,nm:1};return q<.75?{m:1+Math.floor(r*(MEMO2.length-1)),ck:1}:{m:Math.floor(r*MEMO.length)}};
 export const memoT=c=>(c.ck?MEMO2:MEMO)[c.m]||'';
 function callStep(s,dt,cfg){if(!Object.values(s.tiles).some(a=>a.t==='pc'))return;for(const c of s.calls)c.p-=dt;if(s.calls.some(c=>c.p<=0))s.calls=s.calls.filter(c=>c.p>0);
-  if(s.time<dayLen(s)-45&&(s.callT-=dt)<=0){const cl=callOf(s);s.callT=cl.gap[0]+rf(s)*(cl.gap[1]-cl.gap[0]);if(s.calls.length<cl.list){const DR=s.menu.filter(isDk),F0=s.menu.filter(m=>m!=='beer'&&!isDk(m)),M=F0.length?F0:DR,o=[],n=2+Math.floor(rf(s)*2),pick=()=>M[Math.floor(rf(s)*M.length)];for(let i=0;i<n;i++){const k=[...new Set(o)],l=(k.length>1?k:M).filter(m=>!(MENU[m]&&MENU[m].z));if(l.length)o.push(l[Math.floor(rf(s)*l.length)])}if(DR.length&&o.length&&M!==DR&&rf(s)<.7)o.push(DR[Math.floor(rf(s)*DR.length)]);
+  if(s.time<dayLen(s)-45&&(s.callT-=dt)<=0){const cl=callOf(s);s.callT=cl.gap[0]+rf(s)*(cl.gap[1]-cl.gap[0]);if(s.calls.length<cl.list){const DR=s.menu.filter(isDk),F0=s.menu.filter(m=>m!=='beer'&&!isDk(m)),M=F0.length?F0:DR,o=[],n=2+Math.floor(rf(s)*2),pick=()=>M[Math.floor(rf(s)*M.length)];for(let i=0;i<n;i++){const k=[...new Set(o)],l=(k.length>1?k:M).filter(m=>!(MENU[m]&&MENU[m].z));if(l.length)o.push(l[Math.floor(rf(s)*l.length)])}if(DR.length&&o.length&&M!==DR&&rf(s)<.7)o.push(DR[Math.floor(rf(s)*DR.length)]);if(s.shop==='chick'&&o.length>2){const q=RE_.fix(s,o,rf);o.splice(0,9,...q)}
       if(o.length){const v=Math.round(o.reduce((a,k)=>a+priceIt(s,k),0)*CALL.pay*payX(s)/100)*100;s.calls.push({id:s.cid++,o,v,p:CALL.ttl,km:+(.4+rf(s)*2.8).toFixed(1),...memoOf(s,o)});emit(s,'call',{})}}}
   for(const d of s.dlv){d.t+=dt;if(d.st==='go'&&d.t>=CALL.ride){const u=new Set(s.cust.filter(c=>c.st!=='happy'&&c.st!=='angry').map(c=>c.slot));for(const k in s.tiles)if(s.tiles[k].dt)u.add(s.tiles[k].slot);const V=new Set(Object.values(s.tiles).filter(a=>a.t==='serve').map(a=>a.slot)),f=SPOS.map((_,i)=>i).filter(i=>!u.has(i)&&V.has(i));if(f.length){d.st='in';s.cust.push({id:s.nid++,slot:f[f.length-1],o:dLeft(d),p:400,pm:400,st:'come',t:0,v:7+d.id*13,sp:'rider',d:d.id,...(d.nm?{nm:1}:{})})}}}}
 export {ALCO,isAlc,GIM,isDk,MEMO,MEMO2,CHK,IG,NEED,igName};
@@ -310,7 +311,7 @@ export function dayCfg(s){const L=LV(s),i=Math.min(s.day,7)-1;let[g,p,z]=BAL.day
   if(Object.keys(s.players).length<2){g*=BAL.solo.gap;p*=BAL.solo.pat}
   g/=s.fly?Math.sqrt(BAL.fly[s.fly][1]):1;g/=s.fm||1;g/=1+.07*(s.rib||0);g*=L.gap;p*=L.pat;z=Math.min(z,L.size);return{gap:Math.max(2,g),pat:Math.max(28,p),size:z}}
 export const estCust=s=>Math.min(Math.round(dayLen(s)/dayCfg(s).gap*(s.fly?Math.sqrt(BAL.fly[s.fly][1]):1))+1,Math.round(SLOTS.length*dayLen(s)/16)); // 오늘 올 손님 어림
-export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i];t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];t*=(SHOPDEF[s.shop]||{tg:1}).tg;if(Object.keys(s.players).length<2)t*=.6;t*=LV(s).tgt;return Math.max(1000,Math.round(t/500)*500)}
+export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i];t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];t*=(SHOPDEF[s.shop]||{tg:1}).tg;t*=RE_.GOAL[s.shop]||1;if(Object.keys(s.players).length<2)t*=.6;t*=LV(s).tgt;return Math.max(1000,Math.round(t/500)*500)}
 export function solid(s,x,y){return x<0||y<0||x>=W||y>=H||!!s.tiles[key(x,y)]}
 const BR=.5;
 export function others(s,p,id){const o=[];for(const k in s.players)if(k!==id&&s.players[k]!==p)o.push(s.players[k]);for(const k in s.tiles){const b=s.tiles[k].b;if(b&&b!==p&&!s.tiles[Math.floor(b.x)+','+Math.floor(b.y)])o.push(b)}return o}
@@ -686,7 +687,8 @@ function pubStep(s,dt,free,come){const D=dayLen(s);if(s.gb>0)s.gb=Math.max(0,s.g
 // ── 분식집: 학교 끝난 아이들, 떡튀순 세트
 const SNK={at:[.28,.66],n:3,bonus:2500,set:1000};
 function snackStep(s,free,come){s.sch=s.sch||0;if(s.sch<SNK.at.length&&s.time>dayLen(s)*SNK.at[s.sch]&&s.time<dayLen(s)){const f=free();if(f.length<2)return;s.sch++;s.schN=0;const n=Math.min(SNK.n,f.length);s.schT=n;for(let i=0;i<n;i++){come(f[i]);const c=s.cust[s.cust.length-1];c.sp='stu';c.o=c.o.slice(0,2);c.p=c.pm=c.pm*1.5}emit(s,'sch',{n})}}
-function order(s,cfg){if(s.shop==='snack'&&SETM.every(m=>s.menu.includes(m))&&rnd(s)<.28)return[...SETM];const n=1+Math.floor(rnd(s)*cfg.size);
+function order(s,cfg){return RE_.fix(s,order0(s,cfg),rnd)}
+function order0(s,cfg){if(s.shop==='snack'&&SETM.every(m=>s.menu.includes(m))&&rnd(s)<.28)return[...SETM];const n=1+Math.floor(rnd(s)*cfg.size);
   if(s.shop==='bung'){const o=[],any=l=>l[Math.floor(rnd(s)*l.length)];for(let i=0;i<n;i++){const k=[...new Set(o)];const F=s.menu.filter(m=>!isSide(m)),D=s.menu.filter(isSide);o.push(any(!s.hard&&k.length>1?k:D.length&&rnd(s)<.4?D:F))}return o}
   const DR=m=>isDk(m)||m==='beer',FD=s.menu.filter(m=>!DR(m)),DD=s.menu.filter(DR),all=s.menu;if(DD.length&&FD.length){const q=order({...s,menu:FD,get seed(){return s.seed},set seed(v){s.seed=v}},cfg);if(s.shop==='pub'){const A=DD.filter(isAlc),n=rnd(s)<.45?2:1;for(let i=0;i<n&&A.length;i++)q.push(A[Math.floor(rnd(s)*A.length)]);return q.slice(0,1).concat(q.slice(-n))}if(rnd(s)<.55)q.push(DD[Math.floor(rnd(s)*DD.length)]);return q}
   const o=[],kd=kindOf(s.shop),lv=locNow(s),W0=m=>lv&&lv.love===m?3:MENU[m].z?1.6:1,any=l=>{let q=rnd(s)*l.reduce((a,m)=>a+W0(m),0);for(const m of l)if((q-=W0(m))<=0)return m;return l[0]};
@@ -981,3 +983,4 @@ export function hallSet(s,o){if(s.phase!=='prep')return;const h=s.hp=s.hp||{};if
 // ── 새방 A: 신메뉴 연구소와 불쇼(규칙은 room_lab.js, room_fireshow.js)
 BAL.up.tch=SH_.SHOW.up;UPN.tch=SH_.TCH;LAB_.labInit({TWO,BAL,AUN,NM,SIDES,GOODS});SH_.showInit(critic);
 export const labDo=(s,o)=>LAB_.labRun(s,o,emit,sideSet),labReg=LAB_.labReg,labSI=LAB_.labSI,showGo=(s,id)=>SH_.go(s,id,emit);
+RE_.install({BAL,SIDES,CARDS}); // 진짜 같은 값(room_real.js)

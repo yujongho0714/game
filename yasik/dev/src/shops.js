@@ -1,3 +1,4 @@
+import * as RE_ from './room_real.js';
 // 붕어빵 다음 가게들. 음식마다 진짜 만드는 순서(S), 가게마다 메뉴와 그 가게만의 규칙
 // S: e,p,q 손질 → a 저절로 익음(초) → m 손동작[글자,소리,횟수] → b 저절로 → f 마무리 → c 저절로 → d 완성. 없는 단계는 건너뜀. z: 손님이 쓰는 시간(방)
 // n 이름, s 짧은 이름, p 기본값, y 한 번에 나오는 개수, b 기구 모양(board 작업대, grill 불판, fry 튀김솥, oven 화덕, drink 음료 기계, bed 방)
@@ -128,7 +129,8 @@ export const LAU={cap:4,wash:7,dry:6,start:3};
 export const PLV=2; // 뼈대가 바뀌면 올림: 옛 저장은 기구를 새 자리에 다시 놓음
 // 레스토랑 테이블 자리(가게 넓이별)
 export const TABLES=[[[2,2],[5,2],[8,2],[3,4],[7,4]],[[2,2],[6,2],[10,2],[4,4],[8,4],[6,6]],[[2,2],[5,2],[9,2],[12,2],[3,4],[7,4],[11,4],[7,7]],[[2,2],[5,2],[8,2],[11,2],[14,2],[4,5],[8,5],[12,5],[6,8],[10,8]]];
-export const price=(shop,x)=>Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;
+for(const k in RE_.NAME)[MENU[k].n,MENU[k].s]=RE_.NAME[k];
+export const price=(shop,x)=>(RE_.REAL[shop]||{})[x]||Math.round((MENU[x]?MENU[x].p:0)*(SHOPDEF[shop]?.pm||1)/100)*100;
 
 // 재밌는 일(못 해도 손해 없음): at 처음 나오는 초, gap 사이 초, life 스스로 사라지는 초, pay 상금(음식값 배수는 가게 pm)
 export const FUN={at:34,gap:[30,50],spill:{life:40,tap:3,pay:600},cat:{life:16,pay:1500,spd:2.7},fuse:{life:40,tap:3,pay:1200},coin:{life:30,pay:500},sp:.2,buzz:24,granny:1500};
