@@ -644,7 +644,7 @@ body:has(#ui>.pmt) #tools{display:none!important}
 .mapv:not(.fndv) .mtop .mny{font-size:calc(var(--q)*5.6)}
 .mapv:not(.fndv) .mtop .stkb{order:0;margin:0 0 0 auto;font-size:calc(var(--q)*4.3);padding:calc(var(--q)*1.5) calc(var(--q)*3) calc(var(--q)*2)}
 .mapv:not(.fndv) .mtop .stkb+.stkb{margin-left:calc(var(--q)*4)}
-.mapv:not(.fndv) .tv,.mapv:not(.fndv) .tv.lf{position:relative;top:auto;right:auto;left:auto;margin:calc(var(--q)*6.5) auto 0;max-width:none;width:min(calc(100vw - 52px),52vh);flex:none}
+.mapv:not(.fndv) .tv,.mapv:not(.fndv) .tv.lf{position:relative;top:auto;right:auto;left:auto;margin:calc(var(--q)*6.5) auto 0;max-width:none;width:min(calc(100vw - 52px),49vh);flex:none}
 .mapv:not(.fndv) .mrow{padding:calc(var(--q)*5) 5vw calc(var(--q)*5);gap:calc(var(--q)*5);margin-top:auto;flex:none}
 .mapv:not(.fndv) .sgs{width:calc(var(--q)*25)!important;height:calc(var(--q)*28)}
 .mapv:not(.fndv) .sgs.cur{width:calc(var(--q)*30)!important;height:calc(var(--q)*34)}
