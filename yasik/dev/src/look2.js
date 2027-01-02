@@ -2,7 +2,7 @@ import * as RE_ from './room_real.js';
 import {price} from './shops.js';
 // 가게마다 다른 바닥·벽·조리대·소품. localStorage yasik_lk 가 1 이면 켜짐
 import * as T from 'three';
-import {Mk,blGeo,bl,VM,GLOW} from './models.js';
+import {Mk,blGeo,bl,VM,GLOW} from './models.js';import {TF,drop as DR_} from './thing_look.js';
 import {MENU,SHOPDEF} from './shops.js';import {DECO} from './sim.js';
 const PI=Math.PI;let on=1;try{on=localStorage.getItem('yasik_lk')==='0'?0:1}catch(e){}
 export const LK2=()=>on;export const setLK=v=>{on=v};
@@ -39,11 +39,11 @@ const over=(c,i)=>{const q=i&&DECO[c][i];return q?{tp:[q[2],q[3]],bd:q[4],dr:q[5
 // 아무 모형이나: 위쪽은 상판, 아래쪽은 몸통 색으로. 그늘은 그대로
 function repaint(n,key,t){const id='rp'+n+key;if(CC[id])return CC[id];const g=blGeo(n).clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,tu=g.attributes.tu,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),ap=C(t.ap);let mt=0,mb=0;
   for(let i=0;i<k.length;i++){const y=p[i*3+1],L=lum(c[i*3],c[i*3+1],c[i*3+2]);if(y>.40&&y<.56)mt=Math.max(mt,L);else if(y<=.40)mb=Math.max(mb,L)}
-  for(let i=0;i<k.length;i++){const y=p[i*3+1],r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));if(y>.56)continue;if(k[i]>7.5)continue;let q,f;if(y>.445){q=top;f=Math.max(.42,Math.min(1.05,L/(mt||1)*1.02));k[i]=t.tp[1]}else if(y>.395){q=ap;f=Math.max(.5,Math.min(1,L/(mt||1)*1.1));k[i]=7}else{q=ou>.47?dr:bd;f=Math.max(.34,Math.min(1.08,L/(mb||1)*1.15));k[i]=t.tp[1]===1?1:7}c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}return CC[id]=g}
+  for(let i=0;i<k.length;i++){const y=p[i*3+1],r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));if(y>.56)continue;if(k[i]>7.5)continue;let q,f;if(y>.445){q=top;f=Math.max(.42,Math.min(1.05,L/(mt||1)*1.02));k[i]=t.tp[1]+.25}else if(y>.395){q=ap;f=Math.max(.5,Math.min(1,L/(mt||1)*1.1));k[i]=7.25}else{q=ou>.47?dr:bd;f=Math.max(.34,Math.min(1.08,L/(mb||1)*1.15));k[i]=t.tp[1]===1?1.25:7.25}c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}return CC[id]=g}
 // 조리대 모형: 그늘(구워진 밝기)은 살리고 색만 가게 색으로
 const CC={};const lum=(r,g,b)=>.3*r+.59*g+.11*b;
 function recol(n,sp,o,ok=''){const key=n+sp+ok;if(CC[key])return CC[key];const g0=blGeo(n),t=o||TM[sp],g=g0.clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),hd=C(t.hd),ap=C(t.ap);
-  for(let i=0;i<k.length;i++){const r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),y=p[i*3+1],ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));let q=null,f=1;if(y>.44&&L>.45&&(k[i]>6.5||n==='kb_serve')){q=top;f=Math.min(1.06,L/.86);k[i]=t.tp[1]}else if(y<.445&&k[i]<.5&&y>.075){q=ou>.4865?dr:bd;f=Math.min(1.12,L/(n==='kb_serve'?.16:.56));f=Math.max(.30,f)}if(q){c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}}
+  for(let i=0;i<k.length;i++){const r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),y=p[i*3+1],ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));let q=null,f=1;if(y>.44&&L>.45&&(k[i]>6.5||n==='kb_serve')){q=top;f=Math.min(1.06,L/.86);k[i]=t.tp[1]+.25}else if(y<.445&&k[i]<.5&&y>.075){q=ou>.4865?dr:bd;f=Math.min(1.12,L/(n==='kb_serve'?.16:.56));f=Math.max(.30,f)}if(q){c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}}
   // 손잡이와 상판 아래 띠
   const m=new Mk;m.g.push(g);for(let a=0;a<4;a++){const s=Math.sin(a*PI/2),q=Math.cos(a*PI/2);for(const o of[-.055,.055])m.add(new T.SphereGeometry(.020,10,8),t.hd,s*.505+q*o*1,.300,q*.505-s*o*1,{kd:t.hd==='#d9a94a'?4:7});m.box(t.ap,.975,.022,.012,s*.494,.427,q*.494,{r:.004,ry:a*PI/2,kd:7})}return CC[key]=m.geo()}
 // 금고도 가게 색으로: 몸통은 가게 색, 다이얼과 경첩은 금속 그대로
@@ -72,7 +72,7 @@ PR.rest=[m=>plates(m,0,-.18,'#d9a94a'),m=>flower(m,0,-.2,['#f7f1e4','#f2c9c0','#
 PR.buffet=[m=>{plates(m,-.13,-.18,'#e0b04a',8);plates(m,.16,-.18,'#8f3443',5)},m=>{m.cyl('#d9dfe5',.15,.15,.06,0,.03,-.19,{seg:28,kd:4}).sph('#e9eef2',.145,0,.06,-.19,{s:[1,.85,1],seg:24,seg2:12,kd:4}).sph('#e0b04a',.022,0,.195,-.19,{seg:12,kd:4})},m=>flower(m,0,-.2,['#e0b04a','#c8352a','#fff0d8'])];
 PR.motel=[m=>towels(m,['#ffffff','#f7b6c9','#ffffff','#c9bdf0']),m=>{m.cyl('#fff0c8',.06,.11,.13,0,.25,-.2,{seg:24,kd:0}).cyl('#e0b04a',.012,.012,.18,0,.09,-.2,{seg:10,kd:4}).cyl('#e0b04a',.06,.07,.02,0,.01,-.2,{seg:20,kd:4})},m=>{for(let i=0;i<3;i++)m.cyl(['#bfe0f5','#f7b6c9','#d6c8f5'][i],.035,.038,.13,-.14+i*.11,.065,-.2,{seg:16,kd:7}).cyl('#ffffff',.018,.018,.035,-.14+i*.11,.145,-.2,{seg:12,kd:7})}];
 PR.hotel=[m=>flower(m,0,-.2,['#f7f1e4','#e7c66a','#ffffff']),m=>m.cyl('#1b2444',.10,.11,.03,-.06,.015,-.2,{seg:26,kd:7}).sph('#e0b04a',.085,-.06,.03,-.2,{s:[1,.8,1],seg:24,seg2:12,kd:4}).sph('#f2d489',.016,-.06,.105,-.2,{seg:10,kd:4}),m=>towels(m,['#ffffff','#f1e8d4'])];}
-const PC={};export function prop(sp,h){if(!on||!PR[sp])return undefined;const L=PR[sp],i=h%5;if(i>=L.length)return null;const k=sp+i;if(!PC[k]){const m=new Mk;L[i](m);PC[k]=m.geo()}const o=new T.Mesh(PC[k],VM);o.castShadow=o.receiveShadow=true;const g=new T.Group;g.add(o);g.position.y=.49;return g}
+const PC={};export function prop(sp,h){if(!on||!PR[sp])return undefined;const L=PR[sp],i=h%5;if(i>=L.length)return null;const k=sp+i;if(!PC[k]){const m=new Mk;TF.run(()=>L[i](m));PC[k]=m.geo()}const o=new T.Mesh(PC[k],VM);o.castShadow=o.receiveShadow=true;const g=new T.Group;g.add(o,DR_(PC[k]));g.position.y=.49;return g}
 // 벽: 아래는 타일이나 나무, 위는 칠. 대표 소품
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const won=n=>Math.round(n).toLocaleString('ko-KR');

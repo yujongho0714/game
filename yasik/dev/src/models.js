@@ -5,6 +5,7 @@ import {HAIR3,OUT3,hair3} from './look_add.js';
 import {HAIR4,OUT4,HAT4,EX4,SHOE,COVER4,LOW4,SHORT4,NOB4,LINE4,BOOT4,EXH,EXA,hair4,cut4,leg4,arm4,shoe4,hat4,ex4,exArm4} from './look_more.js';export {SHOE};
 import {foodLook as FL_} from './food_look.js';
 import {look2 as F2L_,tag as F2T_} from './food_look2.js';
+import {thingLook as TL_,TF,ground as GR_,bush as BU_} from './thing_look.js';
 import * as LB_ from './room_lab.js';import {labGeo as LG_} from './room_labui.js';
 import {oilCan,bottle} from './pubart.js';
 import * as T from 'three';
@@ -24,15 +25,16 @@ let blBuf0=null,vtBuf=null,fdBuf=null,fd2B=null,fd3B=null,fd4B=null,fd5B=null,fd
 // 블렌더로 만든 모형. pal 을 주면 붕어빵처럼 익은 정도(0~1)를 두 색 사이로 칠함
 export function ownGeo(n,f){(ownGeo.t||(ownGeo.t={}))[n]=f}
 export function blGeo(n,pal){if(LB_.isLab(n)&&LB_.labInfo(n))return LG_(n,blGeo);if(RB_.rbHas(n))return RB_.rbGeo(n);if(rfHas(n))return rfGeo(n);if(ownGeo.t&&ownGeo.t[n]&&!blG[n]){let g=ownGeo.t[n](new Mk).geo();if(!g.index){const c=g.attributes.position.count;g.setIndex([...Array(c).keys()])}return blG[n]=F2T_(n,g)}const f5=fd5x[n]&&fd5B,key=n+(pal||'')+(f5?'5':'');if(blG[key])return blG[key];const f6=fd6x[n]&&fd6B,d=f6?fd6x[n]:f5?fd5x[n]:blx[n]||fdx[n]||fd2x[n]||fd3x[n]||fd4x[n]||vtx[n],blBuf=f6?fd6B:f5?fd5B:blx[n]?blBuf0:fdx[n]?fdBuf:fd2x[n]?fd2B:fd3x[n]?fd3B:fd4x[n]?fd4B:vtBuf,g=new T.BufferGeometry,N=new Float32Array(d.v*3),C=new Float32Array(d.v*3),n8=new Int8Array(blBuf,d.n,d.v*3),q=new Uint8Array(blBuf,d.q,d.v*3),k=new Float32Array(d.v),k8=new Uint8Array(blBuf,d.k,d.v),c=new T.Color,a=pal&&new T.Color(pal[0]),b=pal&&new T.Color(pal[1]);
-  for(let i=0;i<d.v;i++){k[i]=k8[i];for(let j=0;j<3;j++)N[i*3+j]=n8[i*3+j]/127;if(pal)c.copy(a).lerp(b,q[i*3]/255);else c.setRGB(q[i*3]/255,q[i*3+1]/255,q[i*3+2]/255,T.SRGBColorSpace);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
+  for(let i=0;i<d.v;i++){k[i]=TF.kind(n,k8[i]);for(let j=0;j<3;j++)N[i*3+j]=n8[i*3+j]/127;if(pal)c.copy(a).lerp(b,q[i*3]/255);else c.setRGB(q[i*3]/255,q[i*3+1]/255,q[i*3+2]/255,T.SRGBColorSpace);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(blBuf.slice(d.p,d.p+d.v*12)),3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('k',new T.BufferAttribute(k,1));g.setIndex(new T.BufferAttribute(new Uint16Array(blBuf.slice(d.i,d.i+d.c*2)),1));return blG[key]=F2T_(n,skF&&!pal?skF(n,g):g)}
-export const hasIg=n=>!!(fd6x[n]&&fd6B);export const bl=(n,pal)=>{const m=new T.Mesh(blGeo(n,pal),VM);m.castShadow=m.receiveShadow=true;return m};
+export const hasIg=n=>!!(fd6x[n]&&fd6B);export const bl=(n,pal)=>{const m=new T.Mesh(blGeo(n,pal),VM);m.castShadow=m.receiveShadow=true;return GR_(n,m)};
 // 재질 하나로 찰흙·나무·쇠·천·무쇠·윤기 나는 음식을 표현(점마다 번호 k)
 export const VM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
 const U={tM:{value:null},tA:{value:null}};let skF=null;export const setSkin=f=>{skF=f};
 // 음식 결과 윤기: 느린 폰에서는 0 으로 꺼짐(world.js)
 export const fdQ={value:1};hlOn(fdQ);
-export const patchMat=m=>{m.onBeforeCompile=sh=>{sh.uniforms.tM=U.tM;sh.uniforms.tA=U.tA;sh.uniforms.tR=rfTex;sh.uniforms.tB=RB_.rbTex;sh.uniforms.uFT=rfT;
+export const patchMat=m=>{patch0(m);const f=m.onBeforeCompile;m.onBeforeCompile=sh=>{f(sh);TL_(sh,fdQ)};return m};
+const patch0=m=>{m.onBeforeCompile=sh=>{sh.uniforms.tM=U.tM;sh.uniforms.tA=U.tA;sh.uniforms.tR=rfTex;sh.uniforms.tB=RB_.rbTex;sh.uniforms.uFT=rfT;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float k;attribute vec2 tu;attribute vec3 mv;uniform float uFT;varying vec2 vT;varying float vK;varying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=k;vT=tu;vOP=position;vON=normal;\nif(mv.z>.5){vec2 c=mv.z<1.5||mv.z>2.5&&mv.z<3.5?position.xz*1.6:mv.xy;float f=sin(uFT*5.1+c.x*17.+c.y*9.)*.55+sin(uFT*7.7-c.x*11.+c.y*21.)*.45;transformed.y+=f*(mv.z<1.5?.004:.0085)*(1.-smoothstep(.19,.27,length(c)*(mv.z<1.5||mv.z>2.5&&mv.z<3.5?.62:1.)));transformed.x+=mv.z>1.5?.004*sin(uFT*4.+c.y*20.):0.;}');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D tM,tA,tR,tB;varying vec2 vT;varying float vK;varying vec3 vOP;varying vec3 vON;float gD;
@@ -70,7 +72,7 @@ export class Mk{constructor(){this.g=[];this.m=new T.Matrix4()}
     g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(e),new T.Vector3(...s)));
     const c=new T.Color(col),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}
     g.setAttribute('color',new T.BufferAttribute(a,3));let kd=o.kd??KIND[col]??0;if(kd===1){g.computeBoundingBox();const z=g.boundingBox.getSize(new T.Vector3);kd=z.x>=z.z&&z.x>=z.y?1:z.z>=z.y?2:3}
-    g.setAttribute('k',new T.BufferAttribute(new Float32Array(n).fill(kd),1));this.g.push(g);return this}
+    g.setAttribute('k',new T.BufferAttribute(new Float32Array(n).fill(kd+TF.v),1));this.g.push(g);return this}
   box(col,w,h,d,x,y,z,o={}){const r=Math.min(o.r??.03,w/2.01,h/2.01,d/2.01);return this.add(new RoundedBoxGeometry(w,h,d,2,r),col,x,y,z,o)}
   cyl(col,r1,r2,h,x,y,z,o={}){return this.add(new T.CylinderGeometry(r1,r2,h,o.seg||18),col,x,y,z,o)}
   sph(col,r,x,y,z,o={}){return this.add(new T.SphereGeometry(r,o.seg||16,o.seg2||12),col,x,y,z,o)}
@@ -81,7 +83,7 @@ export class Mk{constructor(){this.g=[];this.m=new T.Matrix4()}
     g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(o.rx||0,o.ry||0,o.rz||0)),new T.Vector3(s,s,s)));this.g.push(g);return this}
   geo(){if(this.g.some(g=>g.attributes.tu))for(const g of this.g)if(!g.attributes.tu)g.setAttribute('tu',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(this.g.some(g=>g.attributes.mv))for(const g of this.g)if(!g.attributes.mv)g.setAttribute('mv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3),3));return mergeGeometries(this.g.some(g=>!g.index)?this.g.map(g=>g.index?g.toNonIndexed():g):this.g)}
   mesh(mat=VM){if(!this.g.length)return new T.Group;const m=new T.Mesh(this.geo(),mat);m.castShadow=m.receiveShadow=mat===VM;return m}}
-const cache={};export function shared(k,f){if(!cache[k])cache[k]=f().geo();const m=new T.Mesh(cache[k],VM);m.castShadow=true;m.receiveShadow=true;return m}
+const cache={};export function shared(k,f){if(!cache[k])cache[k]=TF.make(k,f);const m=new T.Mesh(cache[k],VM);m.castShadow=true;m.receiveShadow=true;return m}
 
 // ── 붕어빵
 function fishShape(){const s=new T.Shape();s.moveTo(-.2,.0);s.bezierCurveTo(-.2,.1,-.1,.135,.0,.125);s.bezierCurveTo(.02,.17,.08,.165,.09,.115);s.bezierCurveTo(.13,.09,.15,.06,.165,.045);
@@ -157,7 +159,7 @@ export function wallMesh(sp,x,y,W,H){const room=sp==='hotel'||sp==='motel',bot=y
   g.add(shared('wall_'+sp+k,()=>{const m=new Mk,C={snack:['#2f8f6a','#fff3d6','#ffcf3a'],hotel:['#6a1f33','#f1e6d2','#c9a24a'],motel:['#3a6f8f','#cfe2ea','#f4f1ea'],pub:['#5a3626','#c98a4a','#ffb347'],rest:['#2b3147','#4a5876','#c9a24a'],buffet:['#a8323a','#f4e4c6','#f2c14e'],pizza:['#8a4a34','#f5e7cb','#2f7d4a'],chick:['#a8392a','#f2dcae','#ffb52e'],cafe:['#6b4a35','#ecd9ba','#c8553d'],truck:['#c3c9d2','#f4ead6','#e8472f'],tang:['#d9486e','#fff0f3','#ffd34d']}[sp]||['#6b4a35','#ecd9ba','#c8553d'];
     if(k==='part'){m.box(C[1],.12,1.25,1.0,0,.62,0,{r:.02,kd:0}).box(C[0],.16,.40,1.02,0,.22,0,{r:.02,kd:0}).box(C[2],.18,.06,1.04,0,1.26,0,{r:.02,kd:0});for(const o of[-1,1])m.box('#8f5328',.30,.40,.34,o*.24,.20,-.30,{r:.03}).cyl('#c9a24a',.02,.05,.14,o*.24,.47,-.30).cyl('#ffe9b8',.07,.12,.15,o*.24,.60,-.30,{kd:0});return m}
     if(k==='shut')return m.box(C[1],.96,1.0,.34,0,.50,-.12,{r:.02,kd:0}).box(C[0],.98,.34,.38,0,.18,-.12,{r:.02,kd:0}).box(C[2],1,.06,.42,0,1.0,-.12,{r:.02,kd:0}).box('#8f5328',.90,.30,.50,0,.16,.24,{r:.04}).box('#ffffff',.70,.10,.40,0,.36,.24,{r:.04,kd:5}).box(C[0],.70,.07,.40,0,.45,.24,{r:.03,kd:5});
-    if(k==='pot'){m.box(C[0],.94,.44,.94,0,.22,0,{r:.04,kd:0}).box(C[1],.98,.06,.98,0,.45,0,{r:.02,kd:0});for(let i=0;i<16;i++){const a=i*2.4,q=.09+.022*i;m.sph(['#3f8a4e','#5aa85f','#2f7341'][i%3],.17,Math.cos(a)*q,.62+(16-i)*.022,Math.sin(a)*q,{s:[1,.8,1],seg:9,seg2:7,kd:0})}return m}
+    if(k==='pot'){m.box(C[0],.94,.44,.94,0,.22,0,{r:.04,kd:0}).box(C[1],.98,.06,.98,0,.45,0,{r:.02,kd:0});const B=[];for(let i=0;i<16;i++){const a=i*2.4,q=.09+.022*i;B.push([['#3f8a4e','#5aa85f','#2f7341'][i%3],.17,Math.cos(a)*q,.62+(16-i)*.022,Math.sin(a)*q,.8])}return BU_(m,B)}
     if(k==='sofa')return m.box(C[0],.98,.26,.92,0,.16,0,{r:.05,kd:0}).box('#a8323a',.96,.20,.74,0,.36,.09,{r:.08,kd:5}).box('#8f2a32',.98,.62,.24,0,.60,-.34,{r:.09,kd:5}).box(C[2],.98,.05,.10,0,.93,-.36,{r:.02,kd:0});
     if(k==='crate'){const b=(Y,c,z)=>{m.box(c,.86,.34,.66,z,Y+.17,0,{r:.03,kd:0}).box('#fff6e2',.44,.14,.02,z,Y+.18,.335,{r:.01,kd:0})};b(0,'#d8432a',.02);b(.35,'#f2b91e',-.02);const K=['dk_b1','dk_s2','dk_b2','dk_s3'];for(let i=0;i<8;i++)bottle(m,K[(i+x+y)%4],-.31+(i%4)*.195,.52,i<4?-.15:.15,{s:.92});return m}
     if(k==='keg'){for(const o of[-1,1])m.cyl('#c9ced6',.215,.215,.60,o*.235,.31,0,{seg:22,kd:4}).tor('#9aa3b0',.217,.018,o*.235,.20,0,{rx:1.57,seg:22,kd:4}).tor('#9aa3b0',.217,.018,o*.235,.44,0,{rx:1.57,seg:22,kd:4}).cyl('#2b2f38',.06,.06,.06,o*.235,.64,0,{seg:12}).cyl('#ffb347',.219,.219,.09,o*.235,.32,0,{seg:22,kd:7});return m}

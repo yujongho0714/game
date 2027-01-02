@@ -12,7 +12,7 @@ import {eatOn,eatTick} from './eat.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {binMesh,binAt,binFor,hasCook,cookSync,cookAnim,onTable,onBoard,igMesh,igHold} from './cook.js';
 import {rfT} from './rf.js';import {tbkTick} from './room_tbk.js';import {panTick} from './room_pan.js';
-import {Hall} from './room_move.js';
+import {Hall} from './room_move.js';import {TF} from './thing_look.js';
 import {ChefOld,fireSpr,fireTick,gasRing,AREA,playProp,burnFood,wallMesh,ovenMesh,glassMesh,counterProp,ownFood,trayFood,tableFood,setTheme,isRoom,twoFood,mkFood,HP,staffTag,staffLook,bl,VMD,warmFood,coldFood,fryFood,flipKit,patchMat,kit,Mk,stationMesh,moldFood,moldCav,itemMesh,Chef,randLook,shared,VM,GLOW,fishMk,iconModel,catMk,TOP} from './models.js';
 import {bottle,emptyTable} from './pubart.js';
 import {moldN,pickable,isFry,OILN,seatSync,ovKey,isIg,NEED,CHK,beatOf,playOf,W,H,SLOTS,SPOS,SDIR,TWO,MENU,SHOPDEF,kindOf,flipOf,DIR,setSize,DECO,SIGN,DZ0} from './sim.js';
@@ -91,7 +91,8 @@ export class World{
     // 눈
     const n=240,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*26;a[i*3+1]=Math.random()*9;a[i*3+2]=(Math.random()-.5)*24}const sg2=new T.BufferGeometry;sg2.setAttribute('position',new T.BufferAttribute(a,3));this.snow=new T.Points(sg2,new T.PointsMaterial({color:'#fff',map:canvasTex(32,32,g=>{g.clearRect(0,0,32,32);const r=g.createRadialGradient(16,16,2,16,16,15);r.addColorStop(0,'#fff');r.addColorStop(.55,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32)}),size:.09,transparent:true,opacity:.8,depthWrite:false}));s.add(this.snow)}
   // 가게 크기에 맞춰 포장마차를 다시 세움(진짜 붕어빵 포장마차: 은색 파이프, 노랑 빨강 물결 차양, 초록 천막과 투명 비닐, 노란 현수막)
-  build(){const sp=this.shop||'bung';this.lauG=null;this.hall=new Hall(this);this.mg=MG[sp]||[0,0,0];this.seats=[];this.elev=null;this.cars=null;this.room=isRoom(sp);if(flipOf(sp))return this.buildFast(sp);if(this.room)return this.buildRoom(sp);if(sp==='truck')return this.buildTruck();if(this.site)this.S.remove(this.site);const s=this.site=new T.Group;this.S.add(s);const dx=(W-9)/2,dz=(H-7)/2,X=W/2+.3,Z0=-H/2-.18,Z1=H/2+.2;this.uH.value.set(W/2+.6,H/2+.6);this.sun.angle=.74+dx*.05;this.sun.intensity=235+dx*22;
+  build(){return TF.run(()=>this.build0())}
+  build0(){const sp=this.shop||'bung';this.lauG=null;this.hall=new Hall(this);this.mg=MG[sp]||[0,0,0];this.seats=[];this.elev=null;this.cars=null;this.room=isRoom(sp);if(flipOf(sp))return this.buildFast(sp);if(this.room)return this.buildRoom(sp);if(sp==='truck')return this.buildTruck();if(this.site)this.S.remove(this.site);const s=this.site=new T.Group;this.S.add(s);const dx=(W-9)/2,dz=(H-7)/2,X=W/2+.3,Z0=-H/2-.18,Z1=H/2+.2;this.uH.value.set(W/2+.6,H/2+.6);this.sun.angle=.74+dx*.05;this.sun.intensity=235+dx*22;
     const put=(n,x,z,sc,ry=0)=>{const m=kit(n,sc);m.position.set(x+Math.sign(x)*(1.3+dx),0,z+Math.sign(z)*dz);m.rotation.y=ry;s.add(m);this.hall.add(n,m);return n==='streetlight'?m:this.pxAdd(m)};
     put('streetlight',-6.3,-5.4,2.6,1.57);put('streetlight',6.3,-5.4,2.6,-1.57);put('bench',-7.6,-3.2,1.9,1.2);put('trash_A',6.3,-3.9,1.8);put('box_A',6,3.3,1.8,.4);put('box_B',6.9,2.7,1.8,-.3);put('car_hatchback',-8.6,-7.7,2.2,1.57);put('car_taxi',5.7,-8,2.2,-1.57);
     put('crate_onions',-5.9,1.3,.42,.2);put('crate',-5.95,2.4,.42,-.1);put('crate_potatoes',-5.95,2.35,.42).position.y=.34;
