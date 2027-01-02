@@ -1,3 +1,4 @@
+import {roomMesh} from './house_look.js';
 // 내 집 공사 화면: 바닥과 벽 그리기, 고치는 손길, 견적서, 인부 셋. 규칙과 값은 room_build.js
 import * as T from 'three';
 import * as M from './models.js';
@@ -39,7 +40,7 @@ function runMesh(h,V,r,hi){const m=new Mk,v=r.o==='v',x0=-h.w/2,z0=-h.h/2,at=(u,
     if(t==='w'||t==='l'){bar(c+(eb-ea)/2,H/2,1+ea+eb,H,.104,BODY);fw(0,H)}
     else{for(const s of[-1,1])at(c+s*.455+(s<0?-ea/2:eb/2),(hi?2.08:LOW)/2,.09+(s<0?ea:eb),hi?2.08:LOW,.15,CAP);if(hi){bar(c+(eb-ea)/2,2.39,1+ea+eb,.62,.104,BODY);if(t==='g'){for(const s of[-.056,.056])bar(c,2.39,1,.62,.012+Math.abs(s)*2,BODY)}else fw(2.08,HT);at(c,2.10,.98,.09,.16,CAP);if(t==='a')for(const s of[-1,1])at(c+s*.36,1.98,.20,.10,.12,CAP,v?{rx:s*.78}:{rz:-s*.78})}bar(c,.006,.9,.02,.12,t==='g'?'#c3c9d2':'#8f5328',t==='g'?4:1)}}
   let a=r.a;while(a<r.b){const T_=i=>V.wa[v?`v,${r.p},${i}`:`h,${i},${r.p}`],lo=T_(a)==='l',op=!hi&&!['w','l'].includes(T_(a));let b=a+1;while(b<r.b&&(T_(b)==='l')===lo&&(!hi&&!['w','l'].includes(T_(b)))===op)b++;if(!op){const H=lo?.9:hi?HT:LOW;at((a+b)/2,H+.02,b-a+.14,.08,.19,CAP,{r:.02})}a=b}
-  return m.mesh()}
+  return roomMesh(m)}
 const IC={};
 const CSS=`
 #ui>.hom.mdl{pointer-events:none!important;z-index:0}.hom.mdl>:not(.hdk){visibility:hidden;pointer-events:none!important}
@@ -70,7 +71,7 @@ export function makeBuild(B){const{c}=B,{el,AU,won,toast}=c;{const s=document.cr
   function clear(keep){if(!G)return;B.S.remove(G);if(keep)for(const r of runs)G.remove(r.hi,r.lo);G.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()});G=null;runs=[];doors=[]}
   function deco(){const k=keyOf();if(k!==key){key=k;return B.build()}const h=B.h,R=view(),old=new Map(runs.map(r=>[r.id,r.k])),od=new Map(doors.map(d=>[d.e,d.o])),om=new Map(runs.map(r=>[r.ky,r]));clear(1);G=new T.Group;B.S.add(G);const own=m=>{m.traverse(o=>o.userData.own=1);return m},m=new Mk;
     for(const q in R.tl||{}){const[x,y]=q.split(',').map(Number);if(x<h.w&&y<h.h)cellFloor(m,R.tl[q],x-h.w/2+.5,y-h.h/2+.5,x,y)}
-    for(const f of Q.faces(h,{wa:null})){const n=Q.wpAt(R,f);if(R.wp?.[f]!=null||n>5)face(m,h,f,n,0,HT-.06,.032)}if(m.g.length)G.add(own(m.mesh()));
+    for(const f of Q.faces(h,{wa:null})){const n=Q.wpAt(R,f);if(R.wp?.[f]!=null||n>5)face(m,h,f,n,0,HT-.06,.032)}if(m.g.length)G.add(own(roomMesh(m)));
     const E=Object.keys(R.wa||{}).filter(e=>Q.inner(h,e)&&Q.KINDS[R.wa[e]]).map(e=>{const[o,x,y]=e.split(',');return o==='v'?[o,+x,+y]:[o,+y,+x]}).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]||a[2]-b[2]);let r=null;for(const[o,p,i]of E){if(r&&r.o===o&&r.p===p&&r.b===i)r.b++;else runs.push(r={o,p,a:i,b:i+1})}
     for(const r of runs){r.id=[r.o,r.p,r.a,r.b].join();r.k=old.get(r.id)??(want(r)?0:1);r.ky=h.k+r.id+'|';for(let i=r.a;i<r.b;i++){const e=r.o==='v'?`v,${r.p},${i}`:`h,${i},${r.p}`;r.ky+=R.wa[e]+Q.wpAt(R,e+',0')+'.'+Q.wpAt(R,e+',1')+';'}const o=om.get(r.ky);om.delete(r.ky);r.hi=o?o.hi:own(runMesh(h,R,r,1));r.lo=o?o.lo:own(runMesh(h,R,r,0));G.add(r.hi,r.lo);
       for(let i=r.a;i<r.b;i++){const e=r.o==='v'?`v,${r.p},${i}`:`h,${i},${r.p}`,t=R.wa[e];if(t!=='d'&&t!=='g')continue;const g=new T.Group,q=new T.Group,x=(r.o==='v'?r.p:i+.5)-h.w/2,z=(r.o==='v'?i+.5:r.p)-h.h/2;g.position.set(x,0,z);g.rotation.y=r.o==='v'?PI/2:0;if(t==='d'){q.position.x=-.41;q.add(leafG())}else{const p=new T.Mesh(glassB,glassM);p.position.y=1.02;q.add(paneG(),p);q.position.z=.0}g.add(q);G.add(g);doors.push({e,t,q,r,x:r.o==='v'?r.p:i+.5,y:r.o==='v'?i+.5:r.p,o:od.get(e)||0})}}for(const o of om.values())for(const q of[o.hi,o.lo])q.geometry.dispose();pose(0)}

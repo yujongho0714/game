@@ -4,6 +4,7 @@ import {V,tube as t0,mixc,PI} from './avh.js';
 import {limb} from './avp.js';
 const S={kd:0},tb=(R,o={})=>t0(R[0][0]>R[R.length-1][0]?R.slice().reverse():R,{seg:24,sub:3,...o});
 const dk=(c,t=.16)=>mixc(c,'#1a1020',t),lt=(c,t=.12)=>mixc(c,'#ffffff',t);
+export const PAD={},LONG=[];
 export const CUT=['varsity','dress','chefcoat'];
 const BODY=[[.20,.188,.166],[.25,.194,.172],[.33,.184,.164],[.40,.162,.148],[.455,.124,.118],[.50,.085,.085]];
 const grow=(R,d,y0=0)=>R.map(([y,a,b,z])=>[y+y0,a+d,b+d,z||0]);
@@ -31,13 +32,13 @@ export function cut(b,k,oc,tc,sk){
   const A=[[.315,.196,.176],[.25,.212,.192],[.17,.222,.202],[.100,.226,.206]];b.add(tb(A,{a0:-1.25,a1:1.25}),B,0,0,0,S);for(const a of[-1.25,1.25])edge(b,dk(B),A,a,.007);
   band(b,dk(B),.312,.032,.190,.170);for(const s of[-1,1])b.sph(dk(B),.036,s*.038,.312,-.190,{kd:0,s:[1.25,.8,.5],rz:s*.25});
   return{pant:p,sleeve:W,cuff:dk(W,.07),shoe:'#3b3438',sole:'#26222a',roll:0,half:1}}
-export function cutLeg(m,q,sk,s){
+export function cutLeg(m,q,sk,s,only){if(!only){
   const P=q.wide?[[.045,.084,.092],[-.04,.092,.096],[-.105,.096,.100],[-.140,.090,.096],[-.146,.070,.076]]:q.sock?[[.03,.055,.055],[-.06,.052,.052],[-.14,.050,.052]]:[[.045,.080,.088],[-.03,.082,.086],[-.10,.078,.082],[-.135,.078,.083],[-.139,.068,.072]];
   m.add(tb(P,{seg:16,sub:2}),q.pant,s*-.006,0,0,S);
   if(q.sock)m.add(tb([[-.085,.0545,.0545],[-.092,.060,.060],[-.102,.057,.057],[-.16,.055,.057]],{seg:16,sub:2}),q.sock,s*-.006,0,0,S);
   if(q.roll)band({add:(g,c,x,y,z,o)=>m.add(g,c,s*-.006,0,0,o)},q.roll,-.118,.034,.078,.083);
   if(q.side)m.cap(q.side,.006,.12,s*.076,-.045,0,{kd:0});
-  if(q.bare){m.sph(q.shoe,.066,0,-.166,.024,{kd:0,s:[.95,.46,1.28],seg:20});return}
+  }if(q.nf)return;if(q.bare){m.sph(q.shoe,.066,0,-.166,.024,{kd:0,s:[.95,.46,1.28],seg:20});return}
   m.sph(q.shoe,.074,0,-.153,.022,{kd:0,s:[.95,.60,1.28],seg:14,seg2:9}).add(tb([[-.196,.060,.084,.024],[-.194,.071,.096,.024],[-.180,.073,.098,.024],[-.174,.066,.090,.024]],{seg:18,sub:1}),q.sole,0,0,0,S)}
 export function cutArm(m,q,sk,s){const L=(y0,y1,r0,r1,c)=>m.add(limb(V(0,y0,0),V(s*.004,(y0+y1)/2,0),V(s*.006,y1,.006),r0,(r0+r1)/2,r1,9),c,0,0,0,S);
   if(q.puff){L(-.03,-.165,.040,.038,sk);m.sph(q.sleeve,.070,0,-.022,0,{kd:0,s:[1,.95,1],seg:22}).add(tb([[-.088,.045,.045],[-.084,.053,.053],[-.072,.055,.055],[-.064,.046,.046]],{seg:14,sub:1}),q.cuff,s*.003,0,0,S);return}
@@ -82,10 +83,11 @@ export function cut2(b,k,oc,tc,sk){const W='#fffaf0',J='#4a5578',D='#353a4c',sn=
     b.add(tb(grow([[.335,.183,.163],[.345,.181,.161],[.378,.172,.155]],.014),{a0:-.26,a1:.26,seg:8}),dk(oc,.10),0,0,0,S);return{pant:oc,sleeve:W,cuff:W,half:1,roll:lt(oc,.35),...sn}}
   return cut(b,k,oc,tc,sk)}
 // 앞치마: 몸에 감기는 가슴판, 허리끈, 치마
-export function apron3(b,ap,out){const p={padding:.050,longpad:.054,kimjang:.046,trench:.026,santa:.034,dobok:.036,hanbok:.030,dino:.018,overall:.016,varsity:.024,dress:.010,chefcoat:.030,suit:.022,hood:.022,track:.012}[out]||.008,long=['longpad','trench','dress'].includes(out);
+export function apron3(b,ap,out){const p={padding:.050,longpad:.054,kimjang:.046,trench:.026,santa:.034,dobok:.036,hanbok:.030,dino:.018,overall:.016,varsity:.024,dress:.010,chefcoat:.030,suit:.022,hood:.022,track:.012}[out]||PAD[out]||.008,long=['longpad','trench','dress',...LONG].includes(out);
   const A=long?[[.325,.190,.170],[.25,.225,.208],[.17,.258,.246]]:[[.325,.188,.168],[.26,.200,.180],[.185,.205,.185],[.140,.206,.186]];
   b.add(tb(grow(A,p),{a0:-1.15,a1:1.15}),ap,0,0,0,S);for(const a of[-1.15,1.15])edge(b,dk(ap),grow(A,p),a,.006);
   b.add(tb(grow([[.31,.187,.167],[.36,.178,.160],[.412,.157,.145]],p+.002),{a0:-.58,a1:.58,seg:18}),ap,0,0,0,S);
   for(const s of[-1,1])b.add(new T.TubeGeometry(new T.CatmullRomCurve3([V(s*.088,.408,.128+p),V(s*.100,.448,.060+p*.5),V(s*.075,.475,-.040),V(0,.475,-.090)]),10,.008,5),dk(ap),0,0,0,S);
   band(b,dk(ap),.318,.026,.182+p,.162+p);bowB(b,dk(ap),.318,-.178-p);
   b.add(tb(grow(long?[[.215,.240,.225],[.265,.219,.201]]:[[.190,.205,.185],[.245,.201,.181]],p+.004),{a0:-.36,a1:.36,seg:10}),dk(ap,.12),0,0,0,S)}
+export {S,tb,dk,lt,BODY,grow,band,hip,edge,rad,ring,wrap,puffs,ball,bowB};

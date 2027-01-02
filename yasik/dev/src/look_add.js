@@ -14,7 +14,7 @@ const tip=(a=.55,e=.1)=>t=>Math.pow(Math.sin(PI*Math.min(.5,.14+.6*t)),.6)*(t>a?
 const L=(h,c,pts,w,th,o={})=>h.add(lock(pts.map(p=>V(...p)),w,th,{n:o.n||14,prof:o.prof||tip(o.a,o.e),sd:o.sd}),c);
 export const HAIR3=[['pomp','리젠트',900],['hush','허쉬컷',1200],['ribbon','왕리본 머리',1500]];
 export const OUT3=[['varsity','야구 점퍼',1300],['dress','프릴 원피스',1500],['chefcoat','셰프 코트',1600]];
-export function hair3(h,k,hc,tc,cover,hat){const flat=!cover&&['band','crown','fish','rabbit'].includes(hat);
+export function hair3(h,k,hc,tc,cover,hat){const flat=!cover&&['band','crown','fish','rabbit','catear','headp','visor','flower'].includes(hat);
   if(k==='pomp'){const d=sh(hc,-.18);
     // 옆은 짧게 넘기고
     h.sph(d,.29,0,-.03,-.075,{s:[1.085,.86,.9],seg:24});
@@ -42,7 +42,8 @@ export function hair3(h,k,hc,tc,cover,hat){const flat=!cover&&['band','crown','f
     for(const s of[-1,1])L(h,sh(hc,.06),[[s*.20,.20,.16],[s*.315,.05,.14],[s*.345,-.10,.12],[s*.30,-.21,.14],[s*.355,-.32,.13],[s*.31,-.44,.13]],.055,.042,{n:24,a:.7,sd:V(.4,0,-s*.9)});
     // 둥글게 자른 앞머리
     for(let i=0;i<7;i++){const x=(i-3)*.068;if(!cover)L(h,sh(hc,i%2?.07:.0),[[x*.45,.318,.07],[x*.8,.264,.205],[x*1.05,.19,.308-Math.abs(x)*.16],[x*1.12,.088-Math.abs(x)*.10,.322-Math.abs(x)*.38]],.052,.026,{n:18,sd:V(1,0,-x*1.5),prof:t=>Math.pow(Math.sin(PI*Math.min(.5,.18+.5*t)),.6)*(t>.86?1-.55*(t-.86)/.14:1)})}
-    if(!cover&&!['crown','fish'].includes(hat)){const r=tc,r2=sh(tc,-.16);// 왕리본
+    if(!cover&&!['crown','fish','catear','headp'].includes(hat)){const r=tc,r2=sh(tc,-.16);// 왕리본
       for(const s of[-1,1]){h.sph(r,.115,s*.135,.405,-.02,{s:[1.15,.80,.42],rz:s*.38}).sph(r2,.075,s*.115,.400,.018,{s:[1.0,.62,.30],rz:s*.38});L(h,r,[[s*.02,.37,-.06],[s*.09,.31,-.18],[s*.14,.17,-.305],[s*.18,.0,-.372]],.045,.014,{prof:t=>.55+.45*t})}
       h.sph(sh(tc,.12),.048,0,.385,.010,{s:[1,1.1,.8]})}}
 }
+export {lock,L,sh,tip};

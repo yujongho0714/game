@@ -1,3 +1,4 @@
+import {roomHole,isRoom} from './house_look.js';
 // 2층: 마당 있는 집에 돈을 내고 올림. 계단, 층 바꾸기, 2층에서 내려다보이는 아래층과 마당
 // 숫자와 말은 맨 위 표에만. 저장은 H.h[집+'2'] 하나(안 사면 안 생김). 저장 글자 속 H.at 은 늘 1층 열쇠
 import * as T from 'three';
@@ -77,8 +78,8 @@ export function makeUp(E,A){const{AU,el,toast}=E.c,cl=(v,a=0,b=1)=>Math.max(a,Ma
   // 2층에 놀러 온 사람은 계단으로 오고 감
   function visit(){if(!E.h.up)return;const q=stairOf(E.R);if(!q)return;for(const p of E.ppl){if(p.me!=null)continue;if(!p.s2){p.s2=1;if(!p.u&&!(p.P&&p.P.length)&&!p.it){const f=feet(E.h,E.R,q)[0];if(f){p.x=f[0]+.5;p.y=f[1]+.5}}}if(p.bye&&!p.dn){p.dn=1;p.life=25;p.P=null;if(p.u)E.leave(p);if(!E.go(p,0,0,q)&&!p.u)p.life=-9}}}
   // 바닥에 계단 구멍 내기: 바닥 그림만 그 네모 안에서 안 그림
-  function hole(){if(!E.h.up)return;const q=stairOf(E.R),e=q&&E.items.get(q);if(!e)return;if(!clip){const P=[0,1,2,3,4].map(()=>new T.Plane),m=M.patchMat(VM.clone());m.clippingPlanes=P;m.clipIntersection=true;clip={P,m}}E.W().R.localClippingEnabled=true;const c=Math.cos(e.r),s=Math.sin(e.r),[,z0,z1]=HOLE,a=hw(q.wd)+.02,set=(i,lx,lz,d)=>{const x=lx*c+lz*s,z=-lx*s+lz*c;clip.P[i].normal.set(x,0,z);clip.P[i].constant=-d-(x*e.x+z*e.z)};set(0,1,0,a);set(1,-1,0,a);set(2,0,1,z1);set(3,0,-1,-z0);clip.P[4].normal.set(0,1,0);clip.P[4].constant=-.03;
-    for(const g of E.S.children)for(const o of g.children)if(o.userData.own&&o.material===VM)o.material=clip.m;
+  function hole(){if(!E.h.up)return;const q=stairOf(E.R),e=q&&E.items.get(q);if(!e)return;if(!clip){const P=[0,1,2,3,4].map(()=>new T.Plane),m=roomHole()||M.patchMat(VM.clone());m.clippingPlanes=P;m.clipIntersection=true;clip={P,m}}E.W().R.localClippingEnabled=true;const c=Math.cos(e.r),s=Math.sin(e.r),[,z0,z1]=HOLE,a=hw(q.wd)+.02,set=(i,lx,lz,d)=>{const x=lx*c+lz*s,z=-lx*s+lz*c;clip.P[i].normal.set(x,0,z);clip.P[i].constant=-d-(x*e.x+z*e.z)};set(0,1,0,a);set(1,-1,0,a);set(2,0,1,z1);set(3,0,-1,-z0);clip.P[4].normal.set(0,1,0);clip.P[4].constant=-.03;
+    for(const g of E.S.children)for(const o of g.children)if(o.userData.own&&(o.material===VM||isRoom(o.material)))o.material=clip.m;
     if(!e.ry_){e.ry_=1;e.g.traverse(o=>{if(o.isMesh)o.raycast=function(r,L){const n=[];T.Mesh.prototype.raycast.call(this,r,n);for(const h of n)if(h.point.y>-.02)L.push(h)}})}}
   // ── 아래층 바깥벽과 마당
   const curve=L=>new T.CatmullRomCurve3(L.map(p=>new T.Vector3(...p)),false,'centripetal');

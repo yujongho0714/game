@@ -1,3 +1,4 @@
+import {outMesh} from './house_look.js';
 // 집 바깥: 지붕을 덮고 바깥에서 보며 지붕 모양, 지붕 색, 바깥벽을 고름. 숫자와 말은 맨 위 표에만
 // 저장은 E.R.ex={r,c,w,own} 하나. 처음 사기 전에는 안 생김
 import * as T from 'three';
@@ -127,7 +128,7 @@ function groundOf(h,sc,E,door,F){const m=new M.Mk,g=new M.Mk,hw=h.w/2,hh=h.h/2,x
   const lamp=(x,z)=>{m.cyl('#3b2f38',.05,.07,1.7,x,.82,z,{seg:8}).cyl('#3b2f38',.14,.16,.1,x,.02,z,{seg:10}).cyl('#3b2f38',.02,.19,.12,x,2.02,z,{seg:8});g.box('#fff0b8',.22,.3,.22,x,1.8,z,{r:.05})};lamp(dx-1.15*q,z1-.6);lamp(dx+1.15*q,z1-.6);lamp(x1-.6,z1-.6);{const x=dx+1.15*q+.75,z=z1-.95;bx(m,WD,.1,.85,.1,x,.42,z);m.box('#d8432c',.3,.26,.46,x,.95,z,{r:.05}).cyl('#d8432c',.15,.15,.46,x,1.06,z,{rx:PI/2,seg:12});bx(m,'#ffd23e',.03,.24,.08,x+.17,1.2,z)}
   const tree=(x,z,s)=>{m.cyl('#8f5328',.13*s,.2*s,1.5*s,x,.7*s,z,{seg:8});for(const[a,b,c,r]of[[0,2.1,0,.85],[.5,1.75,.2,.6],[-.5,1.8,.1,.62],[.1,1.7,.5,.58],[0,1.8,-.45,.6]])m.sph(r>.8?'#57a564':'#468f54',r*s,x+a*s,b*s,z+c*s,{seg:10,seg2:8,kd:5});for(let i=0;i<7;i++)m.sph('#ff8a5c',.08*s,x+Math.cos(i*2.1)*.75*s,(1.7+(i%3)*.35)*s,z+Math.abs(Math.sin(i*1.7))*.8*s,{seg:6,seg2:5})};tree(x0+1.1,z1-1.7,1.05*q);tree(x0+1.0,-hh*.1,1.25*q);tree(x0+1.3,z0+1.2,1.4*q);
   for(let i=0;i<60;i++){const x=lp(x0+.5,x1-.5,rn()),z=lp(hh+.7,z1-.6,rn());if(Math.abs(x-dx)<1.3*q)continue;m.cap('#7cbd6c',.02,.1,x,.02,z,{rz:(rn()-.5)*.6,kd:5})}
-  const G=new T.Group,H=new Tx;for(const[x,z]of[[dx-1.15*q,z1-.6],[dx+1.15*q,z1-.6],[x1-.6,z1-.6]]){const P=[V(x-1.5,.015,z+1.5),V(x+1.5,.015,z+1.5),V(x+1.5,.015,z-1.5),V(x-1.5,.015,z-1.5)];H.poly(P,p=>[p.x<x?0:1,p.z>z?0:1])}const o=H.mesh(haloM(),0);o.renderOrder=2;G.add(m.mesh(),g.mesh(M.GLOW),o);return{G,box:[x0,x1,z0,z1]}}
+  const G=new T.Group,H=new Tx;for(const[x,z]of[[dx-1.15*q,z1-.6],[dx+1.15*q,z1-.6],[x1-.6,z1-.6]]){const P=[V(x-1.5,.015,z+1.5),V(x+1.5,.015,z+1.5),V(x+1.5,.015,z-1.5),V(x-1.5,.015,z-1.5)];H.poly(P,p=>[p.x<x?0:1,p.z>z?0:1])}const o=H.mesh(haloM(),0);o.renderOrder=2;G.add(outMesh(m,E),g.mesh(M.GLOW),o);return{G,box:[x0,x1,z0,z1]}}
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}
 const kill=o=>{if(o){o.removeFromParent();o.traverse(q=>q.geometry&&q.geometry.dispose())}};
 export function makeOut(E,A){const{AU,el,toast,won}=E.c;
