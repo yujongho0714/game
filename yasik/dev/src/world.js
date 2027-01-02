@@ -1,3 +1,4 @@
+import {alive as AL_} from './models.js';
 import * as RE_ from './room_real.js';
 import * as WN_ from './room_won.js';
 import {labView as LV_} from './room_lab.js';
@@ -285,6 +286,8 @@ export class World{
     this.R.setSize(this.w,this.h,false)}
   igIcon(sp,g){return this.icon(igHold(sp,g,1),84,{dir:[.25,1.05,1]})}
   igTile(sp,g,x){const G=new T.Group;if(g==='cold'){const m=igMesh(sp,g);m.rotation.y=x===0?.62:x===W-1?-.62:0;G.add(m);G.userData={};return G}G.add(stationMesh('counter'),igMesh(sp,g));G.userData={};return G}
+  // 음식 모형이 새로 왔을 때: 기구와 손에 든 것을 다시 만듦
+  reFood(){for(const e of this.tiles.values())this.S.remove(e.g);this.tiles.clear();for(const c of this.people.values())if(c.h)c.h.userData.k=null;for(const e of this.cust.values())if(e.h)e.h.userData.k=null}
   tileMesh(k,a){let e=this.tiles.get(k);const oa=a.t==='decov'&&k===this.ovK;if(e&&e.t===a.t&&e.nb===!!a.nb&&!e.ov===!oa)return e;if(e)this.S.remove(e.g);const[x,y]=k.split(',').map(Number),sp=this.shop,g=a.t==='decow'?wallMesh(sp,x,y,W,H):a.t==='decov'?(oa?ovenMesh():new T.Group):a.t==='counter'&&y===0&&sp==='tang'?glassMesh():isIg(a.t)?this.igTile(sp,a.t.slice(3),x):stationMesh(a.t==='counter'&&y===H-1&&flipOf(sp)?'fcounter':a.t);L2.dress(g,sp||'bung');g.position.set(wx(x+.5),0,wz(y+.5));if(a.t==='decow'){if(!(y===H-1&&kindOf(sp)==='room'))g.rotation.y=y===0?0:x===0?PI/2:x===W-1?-PI/2:PI}else if(a.t==='decov'){g.position.x+=.5;g.position.z+=.5}else if(['lwash','ldry'].includes(a.t))g.rotation.y=x===0?PI/2-.45:x===W-1?-PI/2+.45:0;else if((a.t==='serve'||a.t==='tray')&&kindOf(sp)!=='table'){const fl=flipOf(sp);g.rotation.y=x===0?PI/2:x===W-1?-PI/2:y===H-1?PI:0;if(fl&&a.t==='serve')g.rotation.y+=PI}if(a.nb)g.add(new Mk().box('#2fc0a0',1.03,.11,.03,0,.31,.485,{r:.01}).box('#fff6e2',.34,.07,.02,0,.31,.503,{r:.01}).box('#2fc0a0',.03,.07,.94,.5,.42,0,{r:.01}).box('#2fc0a0',.03,.07,.94,-.5,.42,0,{r:.01}).mesh());this.S.add(g);e={t:a.t,nb:!!a.nb,ov:oa,g,it:new T.Group,pop:0};if(a.t==='counter'&&(this.shop||'bung')!=='bung'){e.cp=L2.prop(sp,(x*7+y*13)%11);if(e.cp===undefined)e.cp=counterProp((x*7+y*13)%11);if(e.cp){if(x===0)e.cp.rotation.y=PI/2;if(x===W-1)e.cp.rotation.y=-PI/2;if(y===H-1&&!flipOf(this.shop))e.cp.rotation.y=PI;g.add(e.cp)}}e.it.position.y=TOP;g.add(e.it);this.tiles.set(k,e);return e}
   shade(s){const k=Object.keys(s.tiles).sort().join();if(k===this.shK)return;this.shK=k;const Q=32,w=(W+2)*Q,h=(H+2)*Q;if(!this.shC){this.shC=document.createElement('canvas');this.shC.width=w;this.shC.height=h;this.shT=new T.CanvasTexture(this.shC);const m=new T.Mesh(new T.PlaneGeometry(W+2,H+2),new T.MeshBasicMaterial({map:this.shT,transparent:true,depthWrite:false,color:'#120608'}));m.rotation.x=-Math.PI/2;m.position.y=.036;this.S.add(m);this.shM=m}
     const c=this.shC.getContext('2d');c.clearRect(0,0,w,h);c.shadowColor='rgba(0,0,0,.95)';c.shadowBlur=Q*.55;c.shadowOffsetX=5000;c.fillStyle='#000';for(const t in s.tiles){const[x,y]=t.split(',').map(Number);c.fillRect((x+1)*Q-5000,(y+1)*Q,Q,Q)}this.shT.needsUpdate=true}
@@ -331,6 +334,7 @@ export class World{
           if(u.pd){const on=(a.st==='m'||q>0)&&((s.up||{}).au_tteok||0)<2;u.pd.visible=on;if(on){const ga=this.ga&&this.ga.k===k,r=ga?this.ga.a:q>0?(1-q)*Math.PI*2:0;if(ga)u.food.rotation.y=Math.sin(r)*.05;else u.food.rotation.y=0;u.pd.position.set(Math.cos(r)*.20,.58,Math.sin(r)*.16+.02);u.pd.rotation.set(-.35,-r,.45)}u.food.position.set(Math.sin(q*13)*.018*q,a.st==='m'?Math.sin(this.tm*19)*.005:0,Math.cos(q*13)*.018*q)}u.st=a.st;
           if(s.phase==='open'&&!'epq'.includes(a.st)&&Math.random()<dt*(a.st==='m'?7:3))this.puff(e.g.position.x,.72,e.g.position.z,{op:.32})}
         if(a.gd&&s.phase==='open'&&(a.st==='done'||a.st==='d')&&Math.random()<dt*6){const p=this.puff(e.g.position.x+(Math.random()-.5)*.6,.72,e.g.position.z+(Math.random()-.5)*.3,{op:.95,sz:.13,l:.8,v:.4,c:'#ffd84a'})}
+        if(s.shop==='bung')AL_(e,a,this.tm,dt,(x,y,z,o)=>this.puff(e.g.position.x+x,y,e.g.position.z+z,o));
         if(a.t==='oden'||a.t==='spicy'){e.g.userData.sk.forEach((m,i)=>m.visible=i<a.n);if(Math.random()<dt*2.4)this.puff(e.g.position.x,.85,e.g.position.z,{op:.28})}
         e.pop=Math.max(0,e.pop-dt*4);const q=1+Math.sin(e.pop*Math.PI)*.09;e.g.scale.set(q,2-q,q)}
     }

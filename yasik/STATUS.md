@@ -356,3 +356,4 @@
 - v73: 준비 화면을 상점·요리·운영·꾸미기 네 묶음과 옆 서랍으로(room_prep.js, fit.js prepFit, 시험 tools/try_prep.py), 화덕 입구 넓힘(models.js kb_ovenw)
 - v74: 내 집 크게 고침: 새 가구 41가지와 색 바꾸기, 벽·문·타일·벽지 공사와 인부, 욕실과 티비, 수영장 오리튜브와 미끄럼틀, 방방, 숨바꼭질, 마당 넓은 저택과 대저택
 - v75: 내 집에 식구가 살고(room_homelife), 집 바깥 지붕·벽 고르기(room_homeout), 2층 올리기(room_homeup)
+- v76: 붕어빵 포장마차 음식과 재료 43가지를 새 3D 그림으로(rb.js, a/rb.bin, a/rb.webp). 어묵 꼬치 흔들, 반죽 숨쉬기, 국물 거품. 못 받으면 옛 그림 그대로. 만든 법은 aaa handoff yasik/rooms/food4
