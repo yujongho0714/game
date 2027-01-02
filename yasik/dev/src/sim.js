@@ -1,7 +1,7 @@
 import {gbNeed,gbWi,gbMiss,gbGive,gbOn,isGb,GBSET} from './room_gimbap.js';
 import {SETM,ALCO,isAlc,GIM,isDk,IG,NEED,igName,CHK,MEMO2,NOMU,callOf,nth,MENU,SHOPDEF,LOCS,LOVE,TABLES,FUN,CALL,MEMO,TBN,TB0,planOf,PLV,LAU,PLAYS,beatOf,BURN,price as shPrice} from './shops.js';
 // 야식골목 규칙(화면과 분리). 밸런스 숫자는 모두 BAL 에 있음.
-import {B0,bankDay} from './bank.js';import * as LAB_ from './room_lab.js';import * as SH_ from './room_fireshow.js';
+import {B0,bankDay} from './bank.js';import * as STR from './room_star.js';export {STR};import * as LAB_ from './room_lab.js';import * as SH_ from './room_fireshow.js';
 import * as PP from './room_people.js';export {PP};
 import {qStep,qJoin,qN,qReset,wtSave,wtDo} from './room_wait.js';export const waitDo=(s,o,who)=>wtDo(s,o,who,emit);
 import {dues,tenPay} from './room_law.js';
@@ -84,8 +84,8 @@ export const TWO={
   tteok:{st:{e:['육수 붓기','pour'],p:['양념 풀기','sauce'],q:['떡 넣기','rice'],m:['젓기','stir',3],f:['대파 뿌리기','leek']},nx:{e:'p',p:'q',q:'a',a:'m',m:'b',b:'f',f:'d'}},
   hotteok:{st:{e:['반죽 펴기','dough'],p:['설탕 넣기','sugar'],q:['오므리기','pinch'],m:['꾹 누르기','press',3],f:['뒤집기','turn']},nx:{e:'p',p:'q',q:'a',a:'m',m:'b',b:'f',f:'c',c:'d'}}};
 for(const k in MENU){const S=MENU[k].S,L=(MENU[k].o||'epqambfc').split('').filter(q=>S[q]),nx={},st={};L.forEach((q,i)=>{nx[q]=L[i+1]||'d';if(Array.isArray(S[q]))st[q]=S[q]});TWO[k]={st,nx,L};BAL.two[k]={n:MENU[k].y};for(const q of'abc')if(S[q])BAL.two[k][q]=S[q];if(MENU[k].z){BAL.two[k].z=MENU[k].z;nx.z='e'}BAL.up['au_'+k]=[8000,18000,32000,50000]}
-export const sidesOf=s=>s.shop==='bung'?SIDES:Object.fromEntries(SHOPDEF[s.shop].menu.map(k=>[k,{t:MENU[k].n,d:shPrice(s.shop,k).toLocaleString('ko-KR')+'원',st:k,menu:[k]}]));
-export const priceIt=(s,x)=>s.shop==='bung'?BAL.price[x]:shPrice(s.shop,x);
+export const sidesOf=s=>s.shop==='bung'?SIDES:Object.fromEntries(SHOPDEF[s.shop].menu.map(k=>[k,{t:STR.nameOf(s,k,MENU[k].n),d:priceIt(s,k).toLocaleString('ko-KR')+'원',st:k,menu:[k]}]));
+export const priceIt=(s,x)=>STR.upPrice(s,x,s.shop==='bung'?BAL.price[x]:shPrice(s.shop,x));
 export const cnOf=s=>(SHOPDEF[s.shop]||{}).cn||'봉투';
 // 푸드트럭 장소
 export const locOK=(s,i)=>!!LOCS[i]&&(!LOCS[i].fest||s.day%3===0);

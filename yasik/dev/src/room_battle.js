@@ -2,7 +2,8 @@
 // 숫자, 사람, 대사는 맨 위 표에만. 저장은 가게마다 s.bt 하나(없으면 지금까지와 똑같음)
 import * as T from 'three';
 import * as M from './models.js';
-import {TWO,target} from './sim.js';
+import {TWO,target,priceIt} from './sim.js';
+import {SIG,STAR,starN,leftTo,nameOf} from './room_star.js';
 import {MENU} from './shops.js';
 import {cookSync,cookAnim,onBoard,onTable,hasCook} from './cook.js';
 const {Mk,GLOW,VM}=M,PI=Math.PI;
@@ -38,7 +39,7 @@ export const JUD=[
   {k:'정성',n:'꼼꼼 꼬마',look:{skin:1,hair:'twin',hc:1,out:'dino',oc:3,ap:-1,hat:'rabbit',tc:8,face:'round',ec:1,mo:'o',lc:1,mk:'none',ex:'none'}},
 ];
 // 가게마다 대표 음식
-export const SIG={bung:'fish',truck:'hotdog',snack:'gimbap',tang:'tang',cafe:'waffle',burger:'burger',chick:'ck_yang',pub:'samg',pizza:'pizza',rest:'steak',buffet:'bibimbap',motel:'ramen',hotel:'cake'};
+export {SIG};
 // 붕어빵 단계: [틀 모습(기다릴 때), 글자, 움직임, 누른 뒤 틀 모습, 불에 익는 중인가]
 const FISH=[['empty','반죽 붓기','pour','batter',0],['batter','팥 넣기','plop','fill',0],['fill','반죽 덮기','pour','a',0],['a','뒤집기','flip','b',1],['b','꺼내기','out','done',1]];
 // ── 규칙(화면 없음)
@@ -60,10 +61,13 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 export function judge(s,i,Q){const me=myScore(dish(s),Q),ri=rivScore(s,i),ok=sum(me)>=sum(ri),t=target(s),r=v=>Math.round(v/100)*100,rib=s.rib||0,b=btOf(s);let f=b.f,up=0;const ad=ok?BT.fame[i]:0;f+=ad;if(rib<BT.ribMax&&f>=BT.rib){f-=BT.rib;up=1}
   return{me,ri,ok,won:ok?Math.max(BT.min[0],r(t*(BT.win[0]+BT.win[1]*i))):Math.max(BT.min[1],r(t*BT.join)),ad,f,f0:b.f,up,rib:rib+up}}
 // 가게 주인 폰에서 한 번만 셈. 끝까지 한 대결만 횟수에 들어감
-export function battleCmd(s,o){const i=o.r|0;if(s.phase!=='prep'||leftOf(s)<=0||i<0||i>openTo(s)||!Array.isArray(o.q)||o.q.length!==stepsOf(dish(s)).length)return null;const z=judge(s,i,o.q),b=btOf(s),w=[...b.w];while(w.length<RIV.length)w.push(0);if(z.ok)w[i]++;s.money+=z.won;if(z.up)s.rib=z.rib;s.bt={d:s.day,n:b.n+1,w,f:z.f};return z}
+export function battleCmd(s,o){const i=o.r|0;if(s.phase!=='prep'||leftOf(s)<=0||i<0||i>openTo(s)||!Array.isArray(o.q)||o.q.length!==stepsOf(dish(s)).length)return null;const z=judge(s,i,o.q),b=btOf(s),w=[...b.w];while(w.length<RIV.length)w.push(0);if(z.ok)w[i]++;s.money+=z.won;if(z.up)s.rib=z.rib;const s0=starN(s),f=dish(s),it=f==='fish'?'fish:bean':f,p0=priceIt(s,it);s.bt={d:s.day,n:b.n+1,w,f:z.f,k:z.ok?z.me.indexOf(Math.max(...z.me)):(s.bt||{}).k|0};if(starN(s)>s0)z.st={n:starN(s),p0,p1:priceIt(s,it),t:nameOf(s,it,f==='fish'?'붕어빵':MENU[f].n)};return z}
 
 // ── 화면
+const stars=n=>`<span class="s3">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.600z"/></svg>`).join('')}</span>`;
 const CSS=`
+.s3 svg{width:20px;height:20px;vertical-align:-4px;margin-right:2px;fill:#d9c9a8;stroke:#a98f63;stroke-width:1.5;stroke-linejoin:round}.s3 svg.on{fill:#ffc22e;stroke:#c77a00}.rb.sr .s3 svg{width:30px;height:30px}.rb.sr .s3 svg.on{fill:#ff6a2b;stroke:#8a2a08}.rb.sr .s3 svg{fill:#fff3cf}
+@media (orientation:landscape) and (max-height:480px){.btr .qq{display:none}.btr .ln3{margin:0!important;padding:1px 0!important}.btr .rb.sr{padding:3px 10px 5px}.btr .rb.sr br:first-of-type{display:none}.btr .rb.sr .s3 svg{width:20px;height:20px}}
 body.btl>*:not(#cv):not(#ui):not(#toast){visibility:hidden!important}
 .btv{position:fixed;inset:0;pointer-events:none;font-family:Jua;color:#fff6e2;user-select:none;-webkit-user-select:none}
 .btv .bt_vs{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)));display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
@@ -181,7 +185,7 @@ export function makeBattle(c){const{el,ui,on:bind,AU,won,toast}=c;{const e=docum
   function pick(){ph='pick';const s=st();if(!s)return close();if(us){drop(us);drop(rv);us=rv=null}conf.visible=false;tw=c.two()?1:0;shot='wide';const k=dish(s),b=btOf(s),lf=leftOf(s),mx=openTo(s);sel=Math.min(sel,mx);if(stale){sel=mx;stale=0}
     for(const d of jd)for(const[i,p]of d.pd.entries()){p.up=0;paint(p,-1,i)}
     const n=el(`<div class="mid board btk"><h2>요리대결</h2><div class="rl">${RIV.map((r,i)=>`<button data-r="${i}" class="${i>mx?'lk':''} ${i===sel?'on':''}"><img alt="" src="${face(i)}"><b>${i>mx?'???':r.n}</b><span>${i>mx?'앞 사람을 이기면':r.t}</span><em>${i>mx?'':b.w[i]?b.w[i]+'번 이김':'새 상대'}</em></button>`).join('')}</div><div class="paper inf"></div><div class="row"><button class="btn g" id="go">${lf?'대결하기':'내일 또 해요'}</button><button class="btn w" id="n">가게로</button></div></div>`),d=el('<div class="dimbg" style="background:#0005"></div>');
-    const inf=()=>{const r=RIV[sel],z=judge(s,sel,stepsOf(k).map(()=>1));n.querySelector('.inf').innerHTML=`<img alt="" src="${c.IC()[k]||c.IC()[k==='fish'?'fish:bean':k]||''}"><div><p><b>${k==='fish'?'붕어빵':MENU[k].n}</b> 대결 · 오늘 ${lf}번 남음</p><p>${r.n}: ${r.hi}</p><p>이기면 ${won(z.won)}원, 명성 +${BT.fame[sel]}</p>${fame(s.rib||0,b.f,0)}</div>`;n.querySelectorAll('.rl button').forEach((q,i)=>q.classList.toggle('on',i===sel));foe()};
+    const inf=()=>{const r=RIV[sel],z=judge(s,sel,stepsOf(k).map(()=>1));n.querySelector('.inf').innerHTML=`<img alt="" src="${c.IC()[k]||c.IC()[k==='fish'?'fish:bean':k]||''}"><div><p><b>${nameOf(s,k,k==='fish'?'붕어빵':MENU[k].n)}</b> 대결 · 오늘 ${lf}번 남음</p><p class="sr">${stars(starN(s))} ${starN(s)<3?`${leftTo(s)}번 더 이기면 별 하나, 값 ${Math.round(STAR.up[starN(s)+1]*100-100)}% 더`:`최고의 맛, 값 ${Math.round(STAR.up[3]*100-100)}% 더`}</p><p>${r.n}: ${r.hi}</p><p>이기면 ${won(z.won)}원, 명성 +${BT.fame[sel]}</p>${fame(s.rib||0,b.f,0)}</div>`;n.querySelectorAll('.rl button').forEach((q,i)=>q.classList.toggle('on',i===sel));foe()};
     box.replaceChildren();ui([box,d,n]);inf();n.querySelector('#go').disabled=!lf;bind(n,'.rl button',q=>{const i=+q.dataset.r;if(i>mx)return toast('앞 사람을 먼저 이기면 만나요');sel=i;inf()});bind(n,'#go',()=>{if(leftOf(st()))start()});bind(n,'#n',close)}
   let fo=null,foI=-1;function foe(){if(foI===sel&&fo)return;if(fo)S.remove(fo.root);foI=sel;fo=new M.Chef(RIV[sel].look);fo.root.scale.setScalar(SC);fo.root.position.set(.98,.2,-.74);W().foot(fo.root);S.add(fo.root)}
   const fame=(r,f,ad)=>r>=BT.ribMax&&!ad?`<div class="fm">리본 ${BT.ribMax}개 · 명성 ${f}</div>`:`<div class="fm">리본 ${r}개 · 명성 ${Array.from({length:BT.rib},(_,i)=>`<i class="${i<f?'on':''} ${i<f&&i>=f-ad?'nw':''}" style="--d:${i-f+ad}"></i>`).join('')}</div>`;
@@ -193,7 +197,7 @@ export function makeBattle(c){const{el,ui,on:bind,AU,won,toast}=c;{const e=docum
     const e=box.querySelectorAll('.bt_tot b');if(e[0]){e[0].textContent=a;e[1].textContent=b}
     if(t>BEAT*3+.2&&ph==='judge'){ph='end';pt=0;const ok=res.ok,s=st();shot=ok?'win':'jud';const z=s&&c.cmd({k:'cookbt',r:sel,q:us.Q.map(x=>Math.round(x*1000)/1000)});if(z)res={...res,...z};stale=ok&&s?!btOf(s).w[sel+1]:0;box.append(el(`<div class="bt_big2">${ok?'우리가 이겼다!':'좋은 대결이었어요'}</div>`));if(ok){AU.p('el_win3',.8);AU.p('el_spark1',.6,1.2,.2);conf.visible=true;cf=Array.from({length:90},()=>[(Math.random()-.5)*5,2.6+Math.random()*2.4,-1.4+Math.random()*2.4,Math.random()*6,1+Math.random()*.8]);buzz(.8,260)}else AU.p('ding',.8,.9);say(ok?.98:0,ok?1.85:1.95,ok?-.74:-2.6,ok?RIV[sel].lose:RIV[sel].win,2600)}}
   let cf=[],tags=[];
-  function result(){ph='res';const s=st();if(!s)return close();const z=res,lf=leftOf(s),n=el(`<div class="mid board btk btr" style="width:min(440px,94vw)"><h2>${z.ok?'요리대결 승리':'다음엔 이길 수 있어요'}</h2><div class="paper"><div class="qq">${RIV[sel].n}<br>${z.ok?RIV[sel].lose:RIV[sel].win}</div><div class="ln3"><span>${z.me.reduce((a,b)=>a+b)} 대 ${z.ri.reduce((a,b)=>a+b)}</span><span>오늘 ${lf}번 남음</span></div><div class="ln3"><span>${z.ok?'상금':'참가 상금'}</span><b>+<span class="w">0</span>원</b></div>${z.ok?`<div class="ln3"><span>명성 +${z.ad}</span></div>`:''}${fame(z.up?z.rib-1:z.rib,z.up?BT.rib:z.f,z.up?BT.rib-z.f0:z.ad)}${z.up?`<div class="rb">골목 리본을 하나 받았어요! 손님이 더 와요</div>`:''}</div><div class="row">${lf?'<button class="btn y" id="ag">한 판 더</button>':''}<button class="btn g" id="n">가게로</button></div></div>`);ui([box,n]);box.replaceChildren();c.roll(n.querySelector('.w'),z.won,250,900);setTimeout(()=>n.isConnected&&AU.k('cash',.8),1150);if(z.up)setTimeout(()=>n.isConnected&&AU.p('el_lvup1',.7),1900);bind(n,'#ag',pick);bind(n,'#n',close)}
+  function result(){ph='res';const s=st();if(!s)return close();const z=res,lf=leftOf(s),n=el(`<div class="mid board btk btr" style="width:min(440px,94vw)"><h2>${z.ok?'요리대결 승리':'다음엔 이길 수 있어요'}</h2><div class="paper"><div class="qq">${RIV[sel].n}<br>${z.ok?RIV[sel].lose:RIV[sel].win}</div><div class="ln3"><span>${z.me.reduce((a,b)=>a+b)} 대 ${z.ri.reduce((a,b)=>a+b)}</span><span>오늘 ${lf}번 남음</span></div><div class="ln3"><span>${z.ok?'상금':'참가 상금'}</span><b>+<span class="w">0</span>원</b></div>${z.ok?`<div class="ln3"><span>명성 +${z.ad}</span></div>`:''}${fame(z.up?z.rib-1:z.rib,z.up?BT.rib:z.f,z.up?BT.rib-z.f0:z.ad)}${z.st?`<div class="rb sr">${stars(z.st.n)}<br>이제 '${z.st.t}'<br>${won(z.st.p0)}원에서 ${won(z.st.p1)}원</div>`:z.ok&&leftTo(s)?`<div class="ln3"><span>별까지 ${leftTo(s)}번</span></div>`:''}${z.up?`<div class="rb">골목 리본을 하나 받았어요! 손님이 더 와요</div>`:''}</div><div class="row">${lf?'<button class="btn y" id="ag">한 판 더</button>':''}<button class="btn g" id="n">가게로</button></div></div>`);ui([box,n]);box.replaceChildren();c.roll(n.querySelector('.w'),z.won,250,900);setTimeout(()=>n.isConnected&&AU.k('cash',.8),1150);if(z.up)setTimeout(()=>n.isConnected&&AU.p('el_lvup1',.7),1900);bind(n,'#ag',pick);bind(n,'#n',close)}
   function open(){const s=st();if(on||!s||s.phase!=='prep')return;on=1;tm=0;sel=openTo(s);box=el('<div class="btv"></div>');document.body.classList.add('btl');c.hold(1);puffs=[];tags=[];build();pick();frame_(0)}
   function close(){if(!on)return;on=0;ph='';document.body.classList.remove('btl');S=null;us=rv=fo=null;foI=-1;jd=[];const b=box;box=null;if(b&&b.isConnected)ui();c.hold(0)}
   // ── 카메라: 정한 점들이 다 들어오게 물러남
