@@ -3,9 +3,11 @@ import {initializeApp} from 'firebase/app';
 import {getDatabase,ref,set,get,onValue,onDisconnect,remove,push,onChildAdded,runTransaction,serverTimestamp} from 'firebase/database';
 import cfg from './fb.json';
 export class Net{
-  constructor(){this.id=Math.random().toString(36).slice(2,10);this.off=0;this.subs=[]}
+  constructor(w){this.w=w?1:0;this.id=Math.random().toString(36).slice(2,10);this.off=0;this.subs=[]}
   init(){if(this.db)return;this.db=getDatabase(initializeApp(cfg,'yasik'));onValue(ref(this.db,'.info/serverTimeOffset'),s=>this.off=s.val()||0);onValue(ref(this.db,'.info/connected'),s=>{this.on=!!s.val();this.onConn&&this.onConn(this.on)})}
-  p(x){return ref(this.db,'yasik/shops/'+this.code+(x?'/'+x:''))}
+  // w: 둘이 하기 세계. 혼자 하기 저장과 자리가 아예 다름
+  p(x,w=this.w){return ref(this.db,'yasik/shops/'+this.code+(w?'/duo':'')+(x?'/'+x:''))}
+  get bk(){return'bak_'+this.code+(this.w?'_duo':'')}
   now(){return Date.now()+this.off}
   async exists(code){this.init();return(await get(ref(this.db,'yasik/shops/'+code+'/made'))).exists()}
   async create(){this.init();for(let i=0;i<30;i++){const c=String(1000+Math.floor(Math.random()*9000));const r=await runTransaction(ref(this.db,'yasik/shops/'+c+'/made'),v=>v?undefined:Date.now());if(r.committed)return c}throw Error('full')}
@@ -16,7 +18,7 @@ export class Net{
     const take=async k=>{const r=await runTransaction(this.p(k),v=>v&&v.id!==me&&now-(v.at||0)<14000?undefined:{id:me,at:now});return r.committed&&r.snapshot.val()?.id===me};
     for(const k of['host','guest'])if(await take(k)){this.role=k;await onDisconnect(this.p(k)).remove();this.beat=setInterval(()=>set(this.p(k),{id:me,at:serverTimestamp()}).catch(()=>{}),4000);return k}
     return null}
-  async load(){return(await get(this.p('save'))).val()}
+  async load(w=this.w){return(await get(this.p('save',w))).val()}
   picks(o){set(ref(this.db,'yasik/sfxpick/'+this.id),o).catch(()=>{})}
   save(s){return set(this.p('save'),JSON.stringify(s)).catch(()=>{})}
   send(k,v){set(this.p(k),v).catch(()=>{})}
