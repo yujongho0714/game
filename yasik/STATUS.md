@@ -352,3 +352,4 @@
 - v69: 골목증권 폰을 화면에 꽉 차게(room_stockphone.js FIT), 글씨와 단추도 같이 크게
 - v70: 음식 값을 요즘 진짜 값처럼(room_real.js 표 하나), 치킨은 한 사람 한 마리, 벽 메뉴판 값이 파는 값과 다르던 것 고침. 전후 비교는 aaa handoff yasik/rooms/price
 - v71: 번호판을 누르는 순간 바로 눌리고 빛남(room_press.js). 번호판이 떠 있는 동안 뒤 그림은 쉬엄쉬엄 그림
+- v72: 김밥 재료통을 9칸 하나로(종호 님이 비교 영상 보고 고름). 누를 때마다 쟁반에 담고 도마 한 번에 다 올림. room_gimbox.js, 되돌리기는 room_gimbap.js GBSET.box=0. 십자키로 창을 고를 때 뒤 단추가 눌리던 것 고침

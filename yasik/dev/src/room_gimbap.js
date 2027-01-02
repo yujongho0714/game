@@ -1,20 +1,22 @@
 // 김밥 재료 직접 집기: 단무지, 당근 같은 속 재료를 가게 안 재료통에서 집어 와 하나씩 올림(순서는 아무렇게나)
 // 숫자와 이름은 맨 위 표에만 있음. 통이 하나도 없으면(자리가 모자라거나 재료 들기를 끄면) 옛 창에서 고름
 import {GIM,NEED,IG} from './shops.js';
-export const GBSET={on:1,spare:3,more:1,plus:2}; // on 0 이면 옛 방식, spare 통을 놓고도 남겨 둘 빈 조리대 수, more 속 재료는 이만큼 더 들 수 있음, plus 손으로 집어 만들면 더 나오는 줄 수
+export const GBSET={box:1,on:1,spare:3,more:1,plus:0}; // box 1 이면 9칸 김밥 재료통 하나(눌러서 쟁반에 담고 한 번에 챙김), 0 이면 재료마다 통 하나. on 0 이면 옛 방식, spare 통을 놓고도 남겨 둘 빈 조리대 수, more 속 재료는 이만큼 더 들 수 있음, plus 손으로 집어 만들면 더 나오는 줄 수
 export const GBK={'단무지':'gdan','당근':'gcar','시금치':'gspi','우엉':'gbur','계란 지단':'gegg','햄':'gham','치즈':'gche','깻잎':'gper','참치':'gtun','마요네즈':'gmay'};
 // 통에서 집는 소리: [소리, 높이, 크기]
 export const GBS={gdan:['i_veg',.9,1],gcar:['i_veg',1.1,1],gspi:['i_veg',1.3,.8],gbur:['i_bean',1.1,.7],gegg:['i_egg',1,.8],gham:['i_meat',1.2,.8],gche:['i_dough',1.3,.7],gper:['i_gim',1.1,.8],gtun:['i_tin',1.1,.5],gmay:['i_sauce',1,.9]};
-if(GBSET.on){for(const n in GBK)IG[GBK[n]]=n;for(const k in GIM)NEED[k]={...NEED[k],q:GIM[k].map(n=>GBK[n])}}
+if(GBSET.on){for(const n in GBK)IG[GBK[n]]=n;IG.gset='김밥 재료';for(const k in GIM)NEED[k]={...NEED[k],q:GIM[k].map(n=>GBSET.box?'gset':GBK[n])}}
 const KS=new Set(Object.values(GBK)),has=(s,g)=>{for(const k in s.tiles)if(s.tiles[k].t==='ig_'+g)return true;return false};
 export const isGb=g=>KS.has(g);
 const left=a=>{const ms=a.ms||[...Array(a.rp||0).keys()];return GIM[a.t].map((n,i)=>i).filter(i=>!ms.includes(i))};
 // 속 재료를 집어 오는 가게인지(통이 하나라도 있나)
-export const gbOn=(s,a)=>!!(GBSET.on&&s.ing&&GIM[a.t].some(n=>has(s,GBK[n])));
+export const gbOn=(s,a)=>!!(GBSET.on&&s.ing&&(GBSET.box?has(s,'gset'):GIM[a.t].some(n=>has(s,GBK[n]))));
+// 쟁반에 지금 올릴 것이 있나
+export const gbTray=(a,h)=>h&&h.g==='gset'&&a&&GIM[a.t]?left(a).filter(i=>(h.c||[]).includes(GBK[GIM[a.t][i]])):[];
 // 지금 필요한 것: 들고 있는 재료가 아직 안 올린 것이면 그것, 아니면 통이 있는 첫 번째. 통 없는 것만 남으면 맨손으로 올림
-export function gbNeed(s,a,h){if(!gbOn(s,a))return'';const L=left(a).map(i=>GBK[GIM[a.t][i]]);if(h&&h.k==='ing'&&L.includes(h.g))return h.g;return L.find(g=>has(s,g))||''}
+export function gbNeed(s,a,h){if(!gbOn(s,a))return'';if(GBSET.box)return left(a).length?'gset':'';const L=left(a).map(i=>GBK[GIM[a.t][i]]);if(h&&h.k==='ing'&&L.includes(h.g))return h.g;return L.find(g=>has(s,g))||''}
 // 올릴 칸 번호: 들고 있는 재료의 칸. 맨손이면 통이 없는 칸
-export function gbWi(s,a,h){const L=left(a);if(h&&h.k==='ing'){const i=L.find(i=>GBK[GIM[a.t][i]]===h.g);if(i!=null)return i}return gbOn(s,a)?L.find(i=>!has(s,GBK[GIM[a.t][i]]))??null:null}
+export function gbWi(s,a,h){const L=left(a);if(GBSET.box&&gbOn(s,a)){const T=gbTray(a,h);if(!T.length)return null;a.ms=a.ms||[...Array(a.rp||0).keys()];a.ms.push(...T.slice(0,-1));a.rp=a.ms.length;return T[T.length-1]}if(h&&h.k==='ing'){const i=L.find(i=>GBK[GIM[a.t][i]]===h.g);if(i!=null)return i}return gbOn(s,a)?L.find(i=>!has(s,GBK[GIM[a.t][i]]))??null:null}
 // 통 놓는 차례: 밥, 면 같은 것을 먼저 놓고 속 재료는 남는 조리대에만
 export function gbMiss(s,miss){const T=s.tiles,fr_=()=>Object.values(T).filter(a=>a.t==='counter'&&!a.i&&!a.fix).length;for(let n=fr_();n<GBSET.spare;n++)if(!gbGive(s,[]))break;const A=miss.filter(g=>!isGb(g)),B=miss.filter(isGb);if(!B.length)return miss;const fr=fr_();return[...A,...B.slice(0,Math.max(0,fr-A.length-GBSET.spare))]}
 // 새 기구 놓을 조리대가 없으면 속 재료통 하나를 비워 줌(그 재료는 맨손으로 올리게 됨)
