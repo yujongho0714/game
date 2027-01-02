@@ -535,7 +535,7 @@ export const RIB=[.50,.62,.74];export const ribK=s=>1+.05*(s.rib||0);
 export function critScore(s,r,h){const w=(s.staff||[]).filter(w=>w.on),kind=w.length?w.reduce((n,q)=>n+moodOf(q)/100*.6+((q.ed||{}).kind||0)/3*.4,0)/w.length:.6;const P=[['fast',Math.min(1,r*1.15),.4],['care',Math.min(1,.45+.55*Math.min(1,(h.gd||0)+(h.fm?1:0)+mod(s,'crisp')*.5)),.2],['deco',Math.min(1,decoN(s)/8),.22],['kind',kind,.18]];return{v:P.reduce((n,q)=>n+q[1]*q[2],0),low:[...P].sort((a,b)=>a[1]-b[1])[0][0]}}
 function critic(s,c,h,r,x,y,ad=0){const q=critScore(s,r,h),n=s.rib||0;q.v+=ad;if(n<3&&q.v>=RIB[n]){s.rib=n+1;emit(s,'rib',{x,y,n:s.rib,v:c.v,cid:c.id})}else emit(s,'crit',{x,y,low:q.low,v:c.v,c:c.id})}
 function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.pm;
-  let v=c.o.reduce((a,k)=>a+priceIt(s,k)*loveK(s,k),0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s)*ribK(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
+  let v=(c.o.reduce((a,k)=>a+priceIt(s,k)*loveK(s,k),0)+(RE_.SEATFEE[s.shop]||0))*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s)*ribK(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
   if(c.sp==='rider')v*=CALL.pay;if(s.gb>0)v*=1.5;if(s.shop==='snack'){const G=c.got||c.o,[X,Y]=SPOS[c.slot];if(SETM.every(m=>G.includes(m)))gift(s,SNK.set*pmOf(s),X+.5,Y+.5,id,'set');if(c.sp==='stu'&&++s.schN===s.schT)gift(s,SNK.bonus*pmOf(s),X+.5,Y+.5,id,'sch')}if(c.gp&&++s.tmn===PUB.team){const[X,Y]=SPOS[c.slot];gift(s,PUB.bonus*pmOf(s),X+.5,Y+.5,id,'team')}
   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);v*=1+BAL.combo*Math.min(BAL.comboMax,s.combo-1);
   const hum=Object.keys(s.players).filter(isHum),team=hum.length>1&&Object.keys(h.by||{}).filter(k=>hum.includes(k)).length>1;
@@ -985,3 +985,5 @@ export function hallSet(s,o){if(s.phase!=='prep')return;const h=s.hp=s.hp||{};if
 BAL.up.tch=SH_.SHOW.up;UPN.tch=SH_.TCH;LAB_.labInit({TWO,BAL,AUN,NM,SIDES,GOODS});SH_.showInit(critic);
 export const labDo=(s,o)=>LAB_.labRun(s,o,emit,sideSet),labReg=LAB_.labReg,labSI=LAB_.labSI,showGo=(s,id)=>SH_.go(s,id,emit);
 RE_.install({BAL,SIDES,CARDS}); // 진짜 같은 값(room_real.js)
+
+export const MOREOF=k=>RE_.MORE[k]||0;

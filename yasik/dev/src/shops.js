@@ -101,7 +101,7 @@ export const SHOPDEF={
   pub:{name:'술집',ic:'karaage',kind:'table',open:4500000,pm:1.9,tg:7.5,cn:'쟁반',menu:['samg','cheolu','chicken','karaage','gopch','pinesh','cheesest','tomsl','ramenjp','beer',...Object.keys(ALCO),'dk_cola'],st:['samg','karaage'],dk:[...Object.keys(ALCO),'dk_cola'],d:'안주와 술, 회식과 골든벨',sg:['달밤 포차','오늘도 한잔','안주 맛집']},
   pizza:{name:'피자',ic:'pizza',kind:'oven',open:5000000,pm:2.1,tg:6.5,cn:'쟁반',menu:['pizza','pasta','chicken','cola'],st:['pizza','cola'],d:'화덕에 굽기',sg:['화덕 피자','치즈가 쭉','도우부터 직접']},
   rest:{name:'레스토랑',ic:'steak',open:8000000,pm:2.6,tg:10,cn:'쟁반',kind:'table',menu:['steak','pasta','omurice','cake','cafe'],st:['steak','pasta'],d:'테이블 손님 모시기',sg:['레스토랑','셰프의 요리','어서 오세요']},
-  buffet:{name:'뷔페',ic:'sushi',open:10000000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','bibimbap','jeon','mandu','steak','pasta','karaage','shrimp','cheolu','gopch','pinesh','cake'],st:['sushi','bibimbap','mandu'],d:'음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
+  buffet:{name:'뷔페',ic:'sushi',open:10000000,pm:1.1,tg:13,cn:'쟁반',kind:'buffet',menu:['sushi','bibimbap','jeon','mandu','steak','pasta','karaage','shrimp','cheolu','gopch','pinesh','cake'],st:['sushi','bibimbap','mandu'],d:'한 사람 상차림 5,000원, 음식 칸 채우기',sg:['한마당 뷔페','마음껏 드세요','갓 만든 음식']},
   motel:{name:'모텔',ic:'room',open:20000000,pm:2,tg:12,cn:'바구니',kind:'room',rooms:3,menu:['room','towel','ramen','cola'],st:['room','cola'],d:'이불 빨고 방 꾸며 열쇠 주기',sg:['골목 모텔','푹 쉬다 가세요','따뜻한 방']},
   hotel:{name:'호텔',ic:'suite',open:43000000,pm:3,tg:20,cn:'바구니',kind:'room',rooms:3,menu:['suite','towel','steak','cake','cafe'],st:['suite','cafe'],d:'이불 빨래, 스위트룸, 룸서비스',sg:['그랜드 호텔','별 다섯 개','룸서비스']},
 };

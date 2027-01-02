@@ -9,7 +9,7 @@ export const BIG=[
 export const DIG={cell:1e7,w:[3,18],h:[3,14],w0:5,h0:4,sw:5,sh:4,two:9}; // 한 칸 값, 가로 세로 끝, 처음 크기, 미끄럼틀이 생기는 크기, 둘이 되는 세로
 export const DIGF=['dig','내 맘대로 수영장',DIG.cell*DIG.w0*DIG.h0,DIG.w0,DIG.h0,'yard','slide','y','꾸미기에서 가로 세로를 늘려요'];
 // 처음 이사할 때 마당에 놓여 있는 것. g 는 공짜로 받은 칸 수(되팔아도 0원)
-export const GIVE={manor:[{t:'dig',x:14,y:5,r:0,w:10,h:7,g:70}],world:[{t:'dig',x:21,y:10,r:0,w:16,h:10,g:160},{t:'tramp',x:20,y:2,r:0,f:1},{t:'tramp',x:23,y:2,r:0,f:1}]};
+export const GIVE={manor:[{t:'dig',x:16,y:5,r:0,w:10,h:7,g:70}],world:[{t:'dig',x:21,y:10,r:0,w:16,h:10,g:160},{t:'tramp',x:20,y:2,r:0,f:1},{t:'tramp',x:23,y:2,r:0,f:1}]};
 export const costOf=(FU,i)=>i.t==='dig'?Math.max(0,(i.w||DIG.w0)*(i.h||DIG.h0)-(i.g||0))*DIG.cell:i.f?0:FU[i.t].c;
 export const size=i=>[i.w||DIG.w0,i.h||DIG.h0];
 // 추천 벽(공사 방 PLANS 꼴)
@@ -32,7 +32,7 @@ export function digModel(m,P,curve){const{w,h,water:y}=P,[W,D]=P.size,ax=P.at[0]
   P.slides.forEach((S,j)=>{const[A,B,Q]=S.steps,s=S.sc,n=Math.round(9*(1+(s-1)*.7)),C=curve(S.slide),N=Math.round(46*s),c0=['#ff6f8a','#4f9fe0'][j%2],c1=['#ff8aa2','#6fb6ee'][j%2];
     for(let i=0;i<n;i++){const k=(i+.6)/n;m.box(i%2?'#ffd23e':'#ff8f5a',.56*s,.07,.25*s,A[0],A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k,{r:.02,kd:7})}
     const len=Math.hypot(B[1]-A[1],B[2]-A[2]),rx=-Math.atan2(A[2]-B[2],B[1]-A[1]);for(const q of[-.3,.3])m.cyl('#c3c9d2',.03,.03,len,A[0]+q*s,(A[1]+B[1])/2+.42,(A[2]+B[2])/2,{rx,seg:8,kd:4});
-    m.box('#fff3df',.74*s,.08,.72*s,Q[0],Q[1]-.05,Q[2],{r:.03,kd:7});for(const a of[-.32,.32])for(const b of[-.3,.3])m.cyl('#c3c9d2',.04,.04,Q[1],Q[0]+a*s,Q[1]/2,Q[2]+b*s,{seg:10,kd:4});
+    m.box('#fff3df',.74*s,.08,.72*s,Q[0],Q[1]-.05,Q[2],{r:.03,kd:7});{const c='#4f9fe0',x0=Q[0]-.34*s,x1=Q[0]+.34*s,z0=Q[2]-.32*s,z1=Q[2]+.32*s,H=.62*s,y=Q[1];for(const[x,z]of[[x0,z0],[x1,z0],[x0,z1],[x1,z1]])m.cyl(c,.035,.035,H,x,y+H/2,z,{seg:10,kd:4}).sph('#ffd23e',.05,x,y+H+.02,z,{seg:10,seg2:7,kd:7});for(const h of[.5,1]){m.cyl(c,.028,.028,z1-z0,x0,y+H*h,Q[2],{rx:Math.PI/2,seg:8,kd:4}).cyl(c,.028,.028,x1-x0,Q[0],y+H*h,z0,{rz:Math.PI/2,seg:8,kd:4})}}for(const a of[-.32,.32])for(const b of[-.3,.3])m.cyl('#c3c9d2',.04,.04,Q[1],Q[0]+a*s,Q[1]/2,Q[2]+b*s,{seg:10,kd:4});
     for(let i=0;i<N;i++){const u=(i+.5)/N,p=C.getPointAt(u),t=C.getTangentAt(u),L=C.getLength()/N*1.35,ry=Math.atan2(t.x,t.z),q=-Math.asin(Math.max(-1,Math.min(1,t.y))),sx=Math.cos(ry),sz=-Math.sin(ry),wd=.44+(s-1)*.16;m.box(Math.floor(i/4)%2?c0:c1,wd,.05,L,p.x,p.y-.05,p.z,{r:.02,rx:q,ry,kd:7});for(const e of[-1,1])m.box('#fff3df',.07,.17,L,p.x+sx*e*(wd/2+.02),p.y+.02,p.z+sz*e*(wd/2+.02),{r:.03,rx:q,ry,kd:7});if(i%9===5)m.cyl('#c3c9d2',.035,.035,p.y-.1,p.x,p.y/2-.05,p.z,{seg:8,kd:4})}});return m}
 // 한 칸 늘리거나 줄이기. 값은 늘린 칸만큼, 줄이면 돌려받음
 export function resize(a,h,R,i,dx,dy,fits,FU){const[w0,d0]=size(i),w=Math.max(DIG.w[0],Math.min(DIG.w[1],w0+dx)),d=Math.max(DIG.h[0],Math.min(DIG.h[1],d0+dy));if(w===w0&&d===d0)return{m:dx+dy>0?'제일 큰 크기예요':'더는 못 줄여요'};let q=null;for(const[x,y]of[[0,0],[w0-w,0],[0,d0-d],[w0-w,d0-d]]){const t={...i,w,h:d,x:i.x+x,y:i.y+y};if(fits(h,R,t,i)){q=t;break}}if(!q)return{m:'옆에 자리가 없어요'};const c=costOf(FU,q)-costOf(FU,i);if(a.money<c)return{m:'돈이 모자라요'};a.money-=c;Object.assign(i,{w,h:d,x:q.x,y:q.y});return{c}}

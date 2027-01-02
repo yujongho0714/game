@@ -41,12 +41,12 @@ export const UPMD={
     for(const s of[-1,1]){const x=s*.42;bx(m,'#e8cfa4',.03,.95,.62,s*.402,.52,-.98,{kd:0});bx(m,WD,.035,.86,.52,s*.408,.50,-.98,{kd:3});m.sph('#f2c14e',.035,s*.44,.52,-.78,{seg:10,seg2:8});for(let i=1;i<N;i+=2)m.cyl(CR,.02,.02,.50,x,(i+1)*rs+.25,1.43-(i+.5)*rn,{seg:8,kd:7});rail(m,x,1.36,.72,-1.40,HIN+.46);post(m,x,1.36,rs,.54);post(m,x,-1.40,HIN,.46)}},
   stairdn:m=>{const[a,z0,z1]=HOLE,N=9,rn=(z1-z0)/N,rs=.235,bt=-N*rs-.02;
     // 구멍 안: 벽 넷과 아래층 바닥, 계단
-    for(const s of[-1,1])bx(m,'#f0cf96',.03,-bt+.3,z1-z0,s*(a+.015),bt/2-.13,(z0+z1)/2,{kd:0});bx(m,'#e3b877',a*2,-bt+.3,.03,0,bt/2-.13,z0-.015,{kd:0});bx(m,'#b98a55',a*2,-bt+.3,.03,0,bt/2-.13,z1+.015,{kd:0});bx(m,'#a8703a',a*2,.04,z1-z0,0,bt-.24,(z0+z1)/2,{kd:1});
-    for(let i=0;i<N;i++){const y=-(i+1)*rs,z=z1-(i+.5)*rn;bx(m,WD,a*2,.05,rn+.03,0,y-.025,z,{kd:1});bx(m,RD,.44,.012,rn+.034,0,y+.006,z,{kd:5});bx(m,CR,a*2,rs-.05,.02,0,y-rs/2-.03,z-rn/2,{kd:0})}
+    for(const s of[-1,1])bx(m,'#6b4426',.03,-bt+.3,z1-z0,s*(a+.015),bt/2-.13,(z0+z1)/2,{kd:0});bx(m,'#4a2c18',a*2,-bt+.3,.03,0,bt/2-.13,z0-.015,{kd:0});bx(m,'#b98a55',a*2,-bt+.3,.03,0,bt/2-.13,z1+.015,{kd:0});bx(m,'#1f1109',a*2,.04,z1-z0,0,bt-.24,(z0+z1)/2,{kd:1});
+    const sh=(c,i)=>'#'+new T.Color(c).lerp(new T.Color('#1a0d07'),Math.min(.86,i/N*1.05)).getHexString();for(let i=0;i<N;i++){const y=-(i+1)*rs,z=z1-(i+.5)*rn;bx(m,sh(WD,i),a*2,.05,rn+.03,0,y-.025,z,{kd:1});bx(m,sh(RD,i),.44,.012,rn+.034,0,y+.006,z,{kd:5});bx(m,sh('#8a5228',i),a*2,rs-.05,.02,0,y-rs/2-.03,z-rn/2,{kd:0})}
     // 구멍 둘레 테두리와 첫 계단 앞 깔개
     for(const s of[-1,1])bx(m,WD,.08,.07,z1-z0+.1,s*(a+.035),.03,(z0+z1)/2,{kd:2});bx(m,WD,a*2+.14,.07,.08,0,.03,z0-.02,{kd:1});bx(m,'#f2c14e',a*2,.02,.05,0,.012,z1+.02,{kd:4});bx(m,RD,.46,.016,.62,0,.014,z1+.40,{kd:5});
-    for(const s of[-1,1]){const x=s*(a+.035);rail(m,x,z1,.82,z0-.02,.82);post(m,x,z1,0,.84);post(m,x,z0-.02,0,.84);for(let i=1;i<9;i++)m.cyl(CR,.018,.018,.76,x,.43,z1+(z0-z1)*i/9,{seg:7,kd:7})}
-    m.cyl(DK,.035,.035,a*2,0,.82,z0-.02,{rz:PI/2,seg:10,kd:3});for(let i=1;i<4;i++)m.cyl(CR,.018,.018,.76,-a+a*2*i/4,.43,z0-.02,{seg:7,kd:7})},
+    for(const s of[-1,1]){const x=s*(a+.035);rail(m,x,z1,.82,z0-.02,.82);post(m,x,z1,0,.84);post(m,x,z0-.02,0,.84);bx(m,DK,.09,.05,z1-z0+.06,x,.82,(z0+z1)/2,{kd:2});for(let i=1;i<6;i++)m.cyl(CR,.022,.022,.76,x,.43,z1+(z0-z1)*i/6,{seg:7,kd:7})}
+    bx(m,DK,a*2+.1,.05,.09,0,.82,z0-.02,{kd:1});for(let i=1;i<4;i++)m.cyl(CR,.018,.018,.76,-a+a*2*i/4,.43,z0-.02,{seg:7,kd:7})},
 };
 // ── 화면
 export function makeUp(E,A){const{AU,el,toast}=E.c,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lp=(a,b,k)=>a+(b-a)*k;
