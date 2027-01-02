@@ -529,3 +529,5 @@ body:not(.kpad) #crbar .crk button{min-height:46px;padding:5px 14px 7px!importan
 @media(orientation:portrait) and (max-height:560px){.deco{height:62%}}
 @media(orientation:portrait) and (max-height:600px){body.crane #stick{visibility:hidden}}
 @media(orientation:landscape) and (min-height:521px){.deco>.row:last-child{background:none}}
+.nmk.wy>div{background:#d8432a!important;color:#fff6e2!important}
+.nmk.wy>div{white-space:pre-line!important;text-align:center;line-height:1.15}
