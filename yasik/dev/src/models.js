@@ -396,7 +396,7 @@ class ChefOld{
 // 캐릭터 모습: 새 모습(chef2.js)과 예전 모습을 바꿔 낌
 export let Chef=ChefOld;export {ChefOld};export const setChef=c=>{Chef=c};
 // 알바: 담당마다 앞치마 색이 다름
-export const staffLook=(v,r)=>({...randLook(v*31+7),ap:{serve:0,cook:3,side:5}[r]??0,out:['sweat','stripe','hood','overall','track'][v%5],hat:['cap','none','beanie','none','beret'][(v>>3)%5]});
+export const staffLook=(v,r)=>({...randLook(v*31+7),ap:{serve:0,cook:3,side:5,clean:8}[r]??0,out:['sweat','stripe','hood','overall','track'][v%5],hat:['cap','none','beanie','none','beret'][(v>>3)%5]});
 export function randLook(v){let a=v>>>0;const r=n=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return Math.floor(a/4294967296*n)};
   const g=k=>k[r(k.length)][0],w=a=>a[r(a.length)];return{skin:w([0,1,2,3,5,6,7,8,0,1,4,9]),hair:g(HAIR.filter(h=>h[0]!=='afro'&&h[0]!=='sangtu')),hc:w([0,0,1,1,2,3,4,5,6,7,14]),out:w(['sweat','padding','stripe','padding','longpad','longpad','dobok','overall','hood','track','kimjang','trench','suit']),oc:r(16),ap:-1,hat:w(['none','none','none','none','beanie','cap','muffs','gunbam','beret','bucket','santa']),tc:r(16),face:w(['smile','round','smile','sleepy','proud','star','moon','cat','puppy','cool']),ec:w([0,0,0,1,1,2,3,4]),mo:w(['base','base','base','omega','lips','flat','fang']),lc:r(3),mk:w(['none','none','snow','snow','blush','freck','mole']),ex:w(['none','none','none','glass','scarf','scarf','mitt','must'])}}
 
@@ -416,3 +416,7 @@ export function iconModel(g){if(g==='oilc')return oilCan(new Mk()).mesh();if(g==
     case'snow':for(let i=0;i<3;i++){const a=i*Math.PI/3;m.cap('#8fd0f0',.022,.42,0,0,0,{rz:a});for(const d of[-1,1])for(const e of[-1,1]){const l=.15*d;m.cap('#8fd0f0',.016,.08,-Math.sin(a)*l-Math.sin(a+e*.9*d)*.045*d,Math.cos(a)*l+Math.cos(a+e*.9*d)*.045*d,0,{rz:a+e*.9*d})}}m.sph('#e4f6ff',.05,0,0,.01);break;
     case'jar':m.cyl('#d8ecf2',.15,.15,.28,0,0,0).cyl('#ef5a2c',.16,.16,.07,0,.17,0);for(let i=0;i<5;i++)m.cyl('#f5b93b',.07,.07,.025,Math.cos(i*2)*.06,-.1+i*.03,.1,{rx:.5+i*.4});break;
     default:m.box('#888',.2,.2,.2,0,0,0)}return m})}
+
+// 직원 명찰: 이름과 등급 색
+const tagT={},TAGC=['#6f8a4a','#2f7fb5','#c0452f'];export function staffTag(name,g){const k=name+g;if(!tagT[k]){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.beginPath();x.roundRect(4,4,248,120,20);x.fill();x.fillStyle=TAGC[g];x.beginPath();x.roundRect(4,4,248,38,[20,20,0,0]);x.fill();x.lineWidth=7;x.strokeStyle=TAGC[g];x.beginPath();x.roundRect(5,5,246,118,20);x.stroke();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='26px Jua';x.fillText(['견습','100일','매니저'][g],128,25);x.fillStyle='#33231f';x.font=(name.length>3?46:60)+'px Jua';x.fillText(name,128,86);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;tagT[k]=new T.MeshStandardMaterial({map:t,roughness:.5,transparent:true})}
+  const m=new T.Mesh(new T.PlaneGeometry(.25,.125),tagT[k]);m.position.set(.05,.43,.262);m.rotation.set(-.16,.06,0);m.renderOrder=2;return m}

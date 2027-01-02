@@ -531,3 +531,17 @@ body:not(.kpad) #crbar .crk button{min-height:46px;padding:5px 14px 7px!importan
 @media(orientation:landscape) and (min-height:521px){.deco>.row:last-child{background:none}}
 .nmk.wy>div{background:#d8432a!important;color:#fff6e2!important}
 .nmk.wy>div{white-space:pre-line!important;text-align:center;line-height:1.15}
+/* v52 직원 등급 */
+.grs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.grs div{border-radius:9px;padding:6px 4px 8px;text-align:center;color:#fff6e2}.grs b{display:block;font-weight:400;font-size:clamp(13px,3.6vw,16px);white-space:nowrap}.grs small{font-size:13px;opacity:.95}
+.grs .g0,.gr.g0{background:#7a8a5c}.grs .g1,.gr.g1{background:#2f7fb5}.grs .g2,.gr.g2{background:#b5452f}
+.gr{display:inline-block;font-style:normal;color:#fff6e2;border-radius:7px;padding:1px 8px 3px;font-size:13px;margin:0 0 2px 6px;vertical-align:3px;white-space:nowrap}
+.crw{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important}.jn{display:block;margin:0 0 3px}.jn b{color:var(--or2)}
+.it2.hr .hj{margin-top:6px}.hj .no{opacity:.45}.it2 .rl{display:flex;flex-wrap:wrap;gap:6px}
+.fpk p.two{margin:0 0 7px;gap:8px}.fpk p.two span{width:42px;height:42px;border-radius:50%;border:3px dashed #c9a878;color:#b08a5c;justify-content:center;align-items:center;font-size:19px;box-sizing:border-box}.fpk p.two .ok{border:3px solid #e39a1a;background:#ffe9b0}.fpk p.two img{width:32px!important;height:32px!important}
+.it2 em.gr{color:#fff6e2!important;font-size:13px!important;text-align:center;min-width:0}
+.it2.al .rl,.it2.hr .rl{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.it2.al .rl button,.it2.hr .rl button{min-height:42px;font-size:15px;padding:4px 2px 6px;white-space:nowrap}.it2.hr .rl button{background:#ffc43a;color:#4a2c22;box-shadow:0 3px 0 #c98a1a}.it2.al .rl .of{grid-column:1/-1;min-height:34px}
+.it2.al .jn b{display:inline!important;font-size:15px}
+.it2.hr{grid-column:1/-1}
+@media(max-width:420px){.it2.al .rl,.it2.hr .rl{grid-template-columns:1fr 1fr}}
+.nm.al.g0 span{background:#5d7a3c!important}.nm.al.g1 span{background:#2f7fb5!important}.nm.al.g2 span{background:#b5452f!important}
+.pvi2 img{object-fit:contain}
