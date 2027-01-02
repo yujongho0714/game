@@ -1,7 +1,7 @@
 // 가게마다 다른 바닥·벽·조리대·소품. localStorage yasik_lk 가 1 이면 켜짐
 import * as T from 'three';
 import {Mk,blGeo,bl,VM,GLOW} from './models.js';
-import {MENU,SHOPDEF} from './shops.js';
+import {MENU,SHOPDEF} from './shops.js';import {DECO} from './sim.js';
 const PI=Math.PI;let on=1;try{on=localStorage.getItem('yasik_lk')==='0'?0:1}catch(e){}
 export const LK2=()=>on;export const setLK=v=>{on=v};
 // fl 바닥, fs 한 무늬 크기(칸), ro 거칠기, wl 벽 아래 재질, up 벽 위 색, bd 몸통, dr 문짝, hd 손잡이, tp 상판 [색, 재질], sun 빛, hemi
@@ -31,16 +31,23 @@ const DC={};export function decal(sp){const t=TM[sp];if(!on||!t)return new T.Gro
     g.lineWidth=6;g.beginPath();g.arc(0,0,222,0,7);g.stroke();for(let i=0;i<12;i++){g.save();g.rotate(i/12*PI*2);if(i%2)leaf(200,40);else{leaf(150,24);g.beginPath();g.arc(0,-180,11,0,7);g.fill()}g.restore()}})),
   l=DC.l||(DC.l=mk(g=>{const q=g.createRadialGradient(384,384,20,384,384,380);q.addColorStop(0,'rgba(255,205,130,1)');q.addColorStop(.5,'rgba(255,190,110,.45)');q.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=q;g.fillRect(0,0,768,768)}));
   const p=(tx,w,y,m)=>{const q=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,...m}));q.rotation.x=-PI/2;q.position.y=y;q.renderOrder=1;G.add(q)};p(o,3.1,.032,{opacity:.17});p(l,4.6,.034,{opacity:.13,blending:T.AdditiveBlending});return G}
+// 공사로 고른 조리대(ct), 음식 받는 곳(sv), 벽(wl)
+let SK={ct:0,sv:0,wl:0};export const setBuild=d=>{SK={ct:d.ct||0,sv:d.sv||0,wl:d.wl||0}};
+const over=(c,i)=>{const q=i&&DECO[c][i];return q?{tp:[q[2],q[3]],bd:q[4],dr:q[5],hd:q[6],ap:q[7]}:null};
+// 아무 모형이나: 위쪽은 상판, 아래쪽은 몸통 색으로. 그늘은 그대로
+function repaint(n,key,t){const id='rp'+n+key;if(CC[id])return CC[id];const g=blGeo(n).clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,tu=g.attributes.tu,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),ap=C(t.ap);let mt=0,mb=0;
+  for(let i=0;i<k.length;i++){const y=p[i*3+1],L=lum(c[i*3],c[i*3+1],c[i*3+2]);if(y>.40&&y<.56)mt=Math.max(mt,L);else if(y<=.40)mb=Math.max(mb,L)}
+  for(let i=0;i<k.length;i++){const y=p[i*3+1],r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));if(y>.56)continue;if(k[i]>7.5)continue;let q,f;if(y>.445){q=top;f=Math.max(.42,Math.min(1.05,L/(mt||1)*1.02));k[i]=t.tp[1]}else if(y>.395){q=ap;f=Math.max(.5,Math.min(1,L/(mt||1)*1.1));k[i]=7}else{q=ou>.47?dr:bd;f=Math.max(.34,Math.min(1.08,L/(mb||1)*1.15));k[i]=t.tp[1]===1?1:7}c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}return CC[id]=g}
 // 조리대 모형: 그늘(구워진 밝기)은 살리고 색만 가게 색으로
 const CC={};const lum=(r,g,b)=>.3*r+.59*g+.11*b;
-function recol(n,sp){const key=n+sp;if(CC[key])return CC[key];const g0=blGeo(n),t=TM[sp],g=g0.clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),hd=C(t.hd),ap=C(t.ap);
+function recol(n,sp,o,ok=''){const key=n+sp+ok;if(CC[key])return CC[key];const g0=blGeo(n),t=o||TM[sp],g=g0.clone(),c=g.attributes.color.array,k=g.attributes.k.array,p=g.attributes.position.array,C=q=>new T.Color(q),top=C(t.tp[0]),bd=C(t.bd),dr=C(t.dr),hd=C(t.hd),ap=C(t.ap);
   for(let i=0;i<k.length;i++){const r=c[i*3],G=c[i*3+1],b=c[i*3+2],L=lum(r,G,b),y=p[i*3+1],ou=Math.max(Math.abs(p[i*3]),Math.abs(p[i*3+2]));let q=null,f=1;if(y>.44&&L>.45&&(k[i]>6.5||n==='kb_serve')){q=top;f=Math.min(1.06,L/.86);k[i]=t.tp[1]}else if(y<.445&&k[i]<.5&&y>.075){q=ou>.4865?dr:bd;f=Math.min(1.12,L/(n==='kb_serve'?.16:.56));f=Math.max(.30,f)}if(q){c[i*3]=q.r*f;c[i*3+1]=q.g*f;c[i*3+2]=q.b*f}}
   // 손잡이와 상판 아래 띠
   const m=new Mk;m.g.push(g);for(let a=0;a<4;a++){const s=Math.sin(a*PI/2),q=Math.cos(a*PI/2);for(const o of[-.055,.055])m.add(new T.SphereGeometry(.020,10,8),t.hd,s*.505+q*o*1,.300,q*.505-s*o*1,{kd:t.hd==='#d9a94a'?4:7});m.box(t.ap,.975,.022,.012,s*.494,.427,q*.494,{r:.004,ry:a*PI/2,kd:7})}return CC[key]=m.geo()}
 // 금고도 가게 색으로: 몸통은 가게 색, 다이얼과 경첩은 금속 그대로
 const SAFE={snack:'#2f7a68',burger:'#b9322a',cafe:'#6b4630',bung:'#8a3a2a',truck:'#2a66ad',tang:'#f2a5b6',pizza:'#2c6a48',rest:'#35574d',buffet:'#8f3443',chick:'#c98a1e',pub:'#5a3a26',motel:'#6a5b9c',hotel:'#31457a'};
 function safeCol(sp){const key='safe'+sp;if(CC[key])return CC[key];const g=blGeo('st_deco0').clone(),c=g.attributes.color.array,q=new T.Color(SAFE[sp]||'#3a4450');let mx=0;const p=g.attributes.position.array,dk=(r,G,b)=>Math.max(r,G,b)<.20;for(let i=0;i<c.length;i+=3)if(p[i+1]>.47&&dk(c[i],c[i+1],c[i+2]))mx=Math.max(mx,lum(c[i],c[i+1],c[i+2]));for(let i=0;i<c.length;i+=3)if(p[i+1]>.47&&dk(c[i],c[i+1],c[i+2])){const f=.42+.62*lum(c[i],c[i+1],c[i+2])/(mx||1);c[i]=q.r*f;c[i+1]=q.g*f;c[i+2]=q.b*f}return CC[key]=g}
-export function dress(g,sp){if(!on||!TM[sp])return g;const R={};let sf=null;try{sf=blGeo('st_deco0')}catch(e){}for(const n of['kb_counter','kb_serve','st_counter'])try{R[n]=blGeo(n)}catch(e){}g.traverse(o=>{if(!o.isMesh)return;if(sf&&o.geometry===sf){o.geometry=safeCol(sp);return}for(const n in R)if(o.geometry===R[n]&&(n!=='st_counter'||sp==='bung')){if(n==='st_counter')return;o.geometry=recol(n,sp)}});return g}
+export function dress(g,sp){if(!on||!TM[sp])return g;const R={};let sf=null;try{sf=blGeo('st_deco0')}catch(e){}for(const n of['kb_counter','kb_serve','st_counter','kb_wood','kb_fastc','kb_fast','kb_desk','st_serve'])try{R[n]=blGeo(n)}catch(e){}g.traverse(o=>{if(!o.isMesh)return;if(sf&&o.geometry===sf){o.geometry=safeCol(sp);return}const oc=over('ct',SK.ct),os=over('sv',SK.sv);for(const n in R)if(o.geometry===R[n]){if(n==='st_counter'){if(oc)o.geometry=repaint(n,'c'+SK.ct,oc);return}if(n==='kb_counter'){o.geometry=recol(n,sp,oc,oc?'c'+SK.ct:'');return}if(n==='kb_serve'){o.geometry=recol(n,sp,os,os?'s'+SK.sv:'');return}if(n==='kb_wood'||n==='kb_fastc'){if(oc)o.geometry=repaint(n,'c'+SK.ct,oc);return}if(os)o.geometry=repaint(n,'s'+SK.sv,os);return}});return g}
 // 조리대 위 살림살이: 가게마다
 const PR={
  snack:[m=>{for(let i=0;i<5;i++)m.cyl('#4aa583',.135,.105,.020,-.12,.012+i*.024,-.18,{seg:26,kd:7});m.cyl('#3b8a6c',.10,.10,.004,-.12,.124,-.18,{seg:24,kd:7});m.box('#c8cfd6',.20,.10,.13,.20,.05,-.20,{r:.02,kd:4}).box('#ffffff',.13,.05,.03,.20,.115,-.20,{r:.006,kd:5})},
@@ -67,7 +74,7 @@ const PC={};export function prop(sp,h){if(!on||!PR[sp])return undefined;const L=
 // 벽: 아래는 타일이나 나무, 위는 칠. 대표 소품
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const won=n=>Math.round(n).toLocaleString('ko-KR');
-export function wall(W3,sp,st,r){const t=TM[sp];if(!on||!t||!t.wl)return;const{XL,XR,ZB,TW,cx,HW,gx}=r,lo=surf(t.wl,TW,1.30,t.ws,.45,{ev:1.1});lo.position.set(cx,.66,ZB+.045);lo.receiveShadow=true;const up=new T.Mesh(new T.PlaneGeometry(TW,HW-1.30),new T.MeshStandardMaterial({color:t.up,roughness:.9}));up.position.set(cx,1.30+(HW-1.30)/2,ZB+.043);up.receiveShadow=true;st.add(lo,up);const m=new Mk;m.box(t.ap,TW,.05,.07,cx,1.31,ZB+.06,{r:.01,kd:0});st.add(m.mesh())}
+export function wall(W3,sp,st,r){const wo=SK.wl&&DECO.wl[SK.wl],t=wo&&TM[sp]?{...TM[sp],wl:wo[2],up:wo[3],ws:wo[4],wc:wo[5]}:TM[sp];if(!on||!t||!t.wl)return;const{XL,XR,ZB,TW,cx,HW,gx}=r,lo=surf(t.wl,TW,1.30,t.ws,wo?.22:.45,{ev:wo?1.6:1.1,c:t.wc});lo.position.set(cx,.66,ZB+.045);lo.receiveShadow=true;const up=new T.Mesh(new T.PlaneGeometry(TW,HW-1.30),new T.MeshStandardMaterial({color:t.up,roughness:.9}));up.position.set(cx,1.30+(HW-1.30)/2,ZB+.043);up.receiveShadow=true;st.add(lo,up);const m=new Mk;m.box(t.ap,TW,.05,.07,cx,1.31,ZB+.06,{r:.01,kd:0});st.add(m.mesh())}
 // 옛날 벽 메뉴판
 export function priceBoard(sp,w,h){const L=SHOPDEF[sp].menu.slice(0,10),t=cv(1400,Math.round(1400*h/w),(g,W,H)=>{g.fillStyle='#7a4a28';g.fillRect(0,0,W,H);g.fillStyle='#fffbef';g.fillRect(18,18,W-36,H-36);const n=Math.ceil(L.length/2),cw=(W-70)/n,ch=(H-60)/2;g.textAlign='center';g.textBaseline='middle';L.forEach((k,i)=>{const x=35+(i%n+.5)*cw,y=30+(Math.floor(i/n)+.5)*ch;g.fillStyle='#d8281c';let z=54;g.font=`${z}px "Bagel Fat One",Jua`;while(g.measureText(MENU[k].n).width>cw-26&&z>24)g.font=`${z-=3}px "Bagel Fat One",Jua`;g.fillText(MENU[k].n,x,y-26);g.fillStyle='#2b2b2b';g.font='40px Jua';g.fillText(won(MENU[k].p),x,y+32)});g.strokeStyle='#e6d9bd';g.lineWidth=3;for(let i=1;i<n;i++){g.beginPath();g.moveTo(35+i*cw,34);g.lineTo(35+i*cw,H-34);g.stroke()}g.beginPath();g.moveTo(34,H/2);g.lineTo(W-34,H/2);g.stroke()});return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,roughness:.6}))}
 // 불 켜진 사진 메뉴판 한 칸

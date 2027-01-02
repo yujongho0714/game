@@ -41,10 +41,14 @@ export {MENU,SHOPDEF,LOCS,FUN,CALL,TBN,callOf};
 export const flipOf=sh=>kindOf(sh)==='fast';const topY=sh=>flipOf(sh)?H-1:0,botY=sh=>flipOf(sh)?0:H-1;
 export const UPN={shoes:['빠른 신발','넓은 곳에서 +12% · 기구 앞에선 걸음','shoe'],fire:['센 불','굽는 속도 +20%','fire'],thick:['두꺼운 불판','타기까지 +12초','pan'],regular:['손님 의자','참을성 +15%','stool']};
 // 가게 꾸미기: [이름, 값, 색...]. 산 것 하나마다 팁 +2%
+const CTP=[['원래 모습',0],['스테인리스',12000,'#dfe5ea',4,'#aab3bd','#c9d1d8','#f4f6f8','#8b95a1'],['흰 대리석',22000,'#fbf8f3',7,'#e9dfd0','#f7f0e4','#d9a94a','#d9a94a'],['검정 화강암',25000,'#34343c',7,'#1f1f26','#2e2e37','#e0b04a','#e0b04a'],['통원목',16000,'#c98b4a',1,'#7a4a28','#96602f','#2b2f38','#f0d9a4'],['민트 타일',16000,'#eafaf3',7,'#3f9c84','#6fc4a8','#ffffff','#fff3dc'],['딸기 우유',16000,'#fff2f4',7,'#d9748f','#f5a3b6','#ffffff','#fff3dc'],['파랑 법랑',18000,'#eef5ff',7,'#274f8f','#3b6fbd','#ffffff','#ffd23e'],['순금',120000,'#ffe07a',7,'#d9982a','#f5bf45','#fff3c4','#fff3c4']],
+ WLP=[['원래 벽',0],['흰 타일',12000,'wwhite','#fff6e6',1.8],['빨간 벽돌',15000,'wbrick','#f3dfb6',2],['원목 벽',15000,'wslat','#f1e3c8',2.2],['민트 벽',12000,'wwhite','#9fd8c4',1.8,'#d8f5ea'],['분홍 벽',12000,'wwhite','#f7b9c8',1.8,'#ffe6ec'],['밤하늘 벽',20000,'wslat','#22315a',2.2,'#7f8fc4'],['검정 금 벽',40000,'wslat','#2a2630',2.2,'#6b6068']];
 export const DECO={
   aw:[['빨간 천막',0,'#e8391f','#c9240f','#d42c14'],['하늘',4000,'#fff6e0','#2f8fd0','#2b6f9e'],['딸기 우유',4000,'#fff1f0','#f07a9c','#d95c7f'],['민트',4000,'#f6fff2','#37b08f','#23806a'],['밤하늘',7000,'#ffd97a','#6a4fb8','#46358a'],['검정 금',12000,'#f2c14e','#2b2730','#2b2730'],['노랑 빨강',4000,'#ffd23e','#e23b22','#2f8a4b']],
   lt:[['노란 전구',0,['#ffe08a'],'#ff9c3a'],['알록달록',2000,['#ff7b6b','#ffd34d','#7be08c','#76b8ff'],'#ffb45a'],['벚꽃',3000,['#ffc4d8','#ff9dbd'],'#ff7aa5'],['눈꽃',3000,['#e8f6ff','#9fd8ff'],'#5ab0ff']],
-  fl:[['보도블럭',0],['나무 마루',6000],['체크 타일',6000],['잔디밭',6000],['눈길',9000],['베이지 타일',5000],['짜맞춘 마루',7000],['빨간 카펫',9000],['대리석',12000]],
+  fl:[['보도블럭',0],['나무 마루',6000],['체크 타일',6000],['잔디밭',6000],['눈길',9000],['베이지 타일',5000],['짜맞춘 마루',7000],['빨간 카펫',9000],['대리석',12000],['반짝 흰 타일',15000],['체스 대리석',25000],['검정 대리석',35000],['분홍 대리석',35000],['광택 원목',20000],['민트 육각 타일',18000],['황금 무늬 타일',90000]],
+  // 공사: 조리대, 음식 받는 곳, 벽. [이름, 값, 상판 색, 상판 재질, 몸통, 문짝, 손잡이, 띠]
+  ct:CTP,sv:CTP,wl:WLP,
   pr:[['화분',2000,'d_pot'],['곰 인형',4000,'d_bear'],['풍선',3000,'d_balloon'],['눈사람',5000,'d_snowman'],['트리',8000,'d_tree'],['드럼통 난로',9000,'d_stove']],
   tb:TBN.map((n,i)=>[n,i===0||i===1||i===2||i===5||i===4?[6000,3000,3000,0,9000,9000][i]:[0,0,0,5000,0,0,4000,7000][i],'tb'+i]),
   ht:[['열풍기',10000,'d_blower'],['야외 히터',18000,'d_heater']]};export const HEAT=[.15,.25]; // 난로마다 손님 참을성(열풍기, 히터)
@@ -60,7 +64,7 @@ export function decoSet(s,o){if(s.phase!=='prep')return;const d=s.dz=s.dz||DZ0()
   if(o.np!=null){d.np=o.np?1:0;return}
   if(o.sg!=null){if(SIGN[o.sg]&&(o.sg<6||s.mst||o.fr))d.sg=o.sg;return}
   const L=DECO[o.c],q=L&&L[o.i];if(!q)return;const k=o.c+o.i;
-  if(q[1]&&!s.own[k]&&!(o.c==='tb'&&o.i===(TB0[s.shop]??1))){const pr=o.fr?0:q[1];if(s.money<pr)return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=pr;s.own[k]=1;emit(s,'deco',{});if(o.c==='pr'||o.c==='ht'){const l=d[o.c]=d[o.c]||[];if(!l.includes(o.i))l.push(o.i)}else d[o.c]=o.i;return}
+  if(q[1]&&!s.own[k]&&!(o.c==='tb'&&o.i===(TB0[s.shop]??1))){const pr=o.fr?0:q[1];if(s.money<pr)return emit(s,'msg',{m:'가게 돈이 모자람'});s.money-=pr;s.own[k]=1;emit(s,'deco',{c:o.c,o:d[o.c]||0});if(o.c==='pr'||o.c==='ht'){const l=d[o.c]=d[o.c]||[];if(!l.includes(o.i))l.push(o.i)}else d[o.c]=o.i;return}
   if(o.c==='pr'||o.c==='ht'){const l=d[o.c]||[];d[o.c]=l.includes(o.i)?l.filter(x=>x!==o.i):[...l,o.i]}else d[o.c]=o.i}
 export const SHOPS={
   bung:{name:'붕어빵 포장마차',menu:['fish:bean'],map:{
@@ -230,7 +234,7 @@ export function newGame(shop,save){setSize(save&&save.lv,shop);
 const slim=a=>{const o={t:a.t};if(a.d!=null)o.d=a.d;if(a.ry)o.ry=a.ry;if(a.fx)o.fx=1;if(a.nb)o.nb=1;if(a.so!=null)o.so=a.so;if(a.slot!=null)o.slot=a.slot;if(a.w)o.w=1;if(a.t==='freezer'&&a.c&&a.c.length)o.c=[...a.c];return o};
 export const recOf=s=>s.phase!=='open'?s.rec:{rev:Math.max(s.rec.rev,s.rev),served:Math.max(s.rec.served,s.served),combo:Math.max(s.rec.combo,s.bestCombo),day:s.rec.day,tot:(s.rec.tot||0)+s.served};
 export const saveOf=s=>{const tiles={};for(const k in s.tiles){const a=s.tiles[k];tiles[k]=slim(a);if(a.fix)tiles[k].fix=1;if(a.slot!=null)tiles[k].slot=a.slot}
-  return{w:'11',mx:s.mx||[],nopc:s.nopc||0,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,slow:s.slow,ing:s.ing,igm:s.igm,igf:s.igf,dkv:s.dkv,up:s.up,...(s.fly?{fly:s.fly}:{}),dz:s.dz,own:s.own,staff:(s.staff||[]).map(({id,name,v,role,on,lv,xp,jobs,md,wk,tr,ed,edd,mn})=>({id,name,v,role,on,lv,xp,md:Math.round(md??70),wk:wk||0,tr:tr||0,...(jobs?{jobs}:{}),...(ed?{ed}:{}),...(mn&&mn.length?{mn}:{}),...(edd!=null?{edd}:{})})),bank:s.bank,rv:s.rv||[],mst:s.mst,mb:s.mb,loc:s.loc||0,pl:PLV,rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
+  return{w:'11',mx:s.mx||[],nopc:s.nopc||0,shop:s.shop,day:s.day,money:s.money,cards:s.cards,menu:s.menu,tiles,best:s.best,lv:s.lv,dm:s.dm,ez:s.ez,hard:s.hard,slow:s.slow,ing:s.ing,igm:s.igm,igf:s.igf,dkv:s.dkv,up:s.up,...(s.fly?{fly:s.fly}:{}),...(s.rib?{rib:s.rib}:{}),...(s.crd?{crd:s.crd}:{}),dz:s.dz,own:s.own,staff:(s.staff||[]).map(({id,name,v,role,on,lv,xp,jobs,md,wk,tr,ed,edd,mn})=>({id,name,v,role,on,lv,xp,md:Math.round(md??70),wk:wk||0,tr:tr||0,...(jobs?{jobs}:{}),...(ed?{ed}:{}),...(mn&&mn.length?{mn}:{}),...(edd!=null?{edd}:{})})),bank:s.bank,rv:s.rv||[],mst:s.mst,mb:s.mb,loc:s.loc||0,pl:PLV,rec:recOf(s),safe:s.safe||null,vp:s.vp||{},vl:s.vl||[],lifts:Object.values(s.players).filter(p=>p.lift).map(p=>slim(p.lift)),pick:s.phase==='pick'?s.pick:null}};
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function resetDay(s){
   s.cust=[];s.floor=[];s.time=0;s.rev=0;s.tips=0;s.served=0;s.lost=0;s.combo=0;s.bestCombo=0;s.team=0;s.love=0;s.loveT=0;s.spawnT=2;s.ready={};s.dirtyQ=[];s.rush=0;s.fs=(s.seed^0x5bd1e995)|0;s.fx=[];s.funT=FUN.at;s.dark=0;s.buzz=0;s.sch=0;s.schN=0;s.tmd=0;s.tmn=0;s.gb=0;s.gbd=0;s.calls=[];s.dlv=[];s.callT=callOf(s).at;s.cid=1;for(const i in s.players){s.players[i].pc=0;s.players[i].fy=null}s.sold={};if(!s.ms||s.ms.day!==s.day||(s.ms.f&&!s.menu.includes(s.ms.f)))s.ms=mission(s);s.ms.ok=0;s.stat={burnt:0,wrong:0,noplate:0};
@@ -294,7 +298,7 @@ export function dayCfg(s){const L=LV(s),i=Math.min(s.day,7)-1;let[g,p,z]=BAL.day
   g*=Math.pow(.87,mod(s,'rumor'))*BAL.size[Math.min(s.dm??0,s.lv||0)][4];p*=1.2*(1+.15*mod(s,'regular')+.2*mod(s,'radio')+heatN(s));{const e=s.ez||0;g*=1+.14*e;p*=1+.12*e}
   {const q=locNow(s);if(q)g*=q.gap}g*=(SHOPDEF[s.shop]||{}).gap||1;
   if(Object.keys(s.players).length<2){g*=BAL.solo.gap;p*=BAL.solo.pat}
-  g/=s.fly?Math.sqrt(BAL.fly[s.fly][1]):1;g*=L.gap;p*=L.pat;z=Math.min(z,L.size);return{gap:Math.max(2,g),pat:Math.max(28,p),size:z}}
+  g/=s.fly?Math.sqrt(BAL.fly[s.fly][1]):1;g/=1+.07*(s.rib||0);g*=L.gap;p*=L.pat;z=Math.min(z,L.size);return{gap:Math.max(2,g),pat:Math.max(28,p),size:z}}
 export const estCust=s=>Math.min(Math.round(dayLen(s)/dayCfg(s).gap*(s.fly?Math.sqrt(BAL.fly[s.fly][1]):1))+1,Math.round(SLOTS.length*dayLen(s)/16)); // 오늘 올 손님 어림
 export function target(s){const i=Math.min(s.day,7)-1;let t=BAL.target[i];t*=BAL.size[Math.min(s.dm??0,s.lv||0)][5];t*=(SHOPDEF[s.shop]||{tg:1}).tg;if(Object.keys(s.players).length<2)t*=.6;t*=LV(s).tgt;return Math.max(1000,Math.round(t/500)*500)}
 export function solid(s,x,y){return x<0||y<0||x>=W||y>=H||!!s.tiles[key(x,y)]}
@@ -497,15 +501,19 @@ function nearServe(s,p){let b=null,bd=2.15;for(const k in s.tiles){const a=s.til
 function give(s,id,c,q,h,E){const p=s.players[id],rest=q.r.length&&h.k==='bag'?{...h,c:q.r,gd:0,fr:0,nm:0}:null,G=c.gh||(c.gh={by:{},gd:0,fr:0,nm:0});merge(G,h);G.gd+=h.gd||0;G.fr+=h.fr||0;G.nm+=h.nm||0;if(h.fm)G.fm=h.fm;c.got=[...(c.got||[]),...q.g];
   if(q.o.length){c.o=q.o;c.p=Math.min(c.pm,c.p+c.pm*.4);if(p)p.hold=rest;return E('part',{n:q.o.length})}
   c.o=c.got;serve(s,id,c,{k:'bag',c:c.got,...G},E);if(p)p.hold=rest}
+// 맛 평론가: 빠르기, 정성(황금·손맛), 가게 꾸미기, 직원 친절. 못 받아도 손해 없음
+export const RIB=[.50,.62,.74];export const ribK=s=>1+.05*(s.rib||0);
+export function critScore(s,r,h){const w=(s.staff||[]).filter(w=>w.on),kind=w.length?w.reduce((n,q)=>n+moodOf(q)/100*.6+((q.ed||{}).kind||0)/3*.4,0)/w.length:.6;const P=[['fast',Math.min(1,r*1.15),.4],['care',Math.min(1,.45+.55*Math.min(1,(h.gd||0)+(h.fm?1:0)+mod(s,'crisp')*.5)),.2],['deco',Math.min(1,decoN(s)/8),.22],['kind',kind,.18]];return{v:P.reduce((n,q)=>n+q[1]*q[2],0),low:[...P].sort((a,b)=>a[1]-b[1])[0][0]}}
+function critic(s,c,h,r,x,y){const q=critScore(s,r,h),n=s.rib||0;if(n<3&&q.v>=RIB[n]){s.rib=n+1;emit(s,'rib',{x,y,n:s.rib,v:c.v,cid:c.id})}else emit(s,'crit',{x,y,low:q.low,v:c.v,c:c.id})}
 function serve(s,id,c,h,E){const p=s.players[id];if(p)p.hold=null;const r=c.p/c.pm;
-  let v=c.o.reduce((a,k)=>a+priceIt(s,k)*loveK(s,k),0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
+  let v=c.o.reduce((a,k)=>a+priceIt(s,k)*loveK(s,k),0)*(1+.2*mod(s,'rumor'))*(1+.3*mod(s,'snow'))*payX(s)*ribK(s);const fr=mod(s,'crisp')?Math.min(h.fr||0,c.o.length):0;v+=fr*BAL.price.crisp*mod(s,'crisp')*payX(s);for(const k of c.o)s.sold[k]=(s.sold[k]||0)+1;
   if(c.sp==='rider')v*=CALL.pay;if(s.gb>0)v*=1.5;if(s.shop==='snack'){const G=c.got||c.o,[X,Y]=SPOS[c.slot];if(SETM.every(m=>G.includes(m)))gift(s,SNK.set*pmOf(s),X+.5,Y+.5,id,'set');if(c.sp==='stu'&&++s.schN===s.schT)gift(s,SNK.bonus*pmOf(s),X+.5,Y+.5,id,'sch')}if(c.gp&&++s.tmn===PUB.team){const[X,Y]=SPOS[c.slot];gift(s,PUB.bonus*pmOf(s),X+.5,Y+.5,id,'team')}
   s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);v*=1+BAL.combo*Math.min(BAL.comboMax,s.combo-1);
   const hum=Object.keys(s.players).filter(isHum),team=hum.length>1&&Object.keys(h.by||{}).filter(k=>hum.includes(k)).length>1;
   let tip=(r>.35||c.dk)?v*BAL.tip*(c.dk?1.6:r)*(1+.4*mod(s,'jar')+decoTip(s)):0;{const w=(s.staff||[]).find(w=>w.id===id);if(w)tip*=1+.08*((w.ed||{}).kind||0)+(moodOf(w)>=80?.05:0)}if(team){tip+=v*BAL.teamBonus;s.team++;if(!s.loveT)s.love=Math.min(100,s.love+BAL.loveServe)}
   const gd=Math.min(h.gd||0,c.o.length);tip+=gd*BAL.gold.tip*payX(s);const nm=c.nm&&h.nm?1:0;if(nm)tip+=NOMU.tip*payX(s);
   const bn=mod(s,'bonus')&&(s.served+1)%(5-mod(s,'bonus'))===0;if(bn)tip=tip*2+300*payX(s);
-  v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st=kindOf(s.shop)==='table'&&c.sp!=='rider'?'eat':'happy';c.t=0;{const[X,Y]=SPOS[c.slot];if(c.sp==='granny')gift(s,FUN.granny*pmOf(s),X+.5,Y+.5,id,'granny');if(c.sp==='tuber'&&r>.4){s.buzz=FUN.buzz;emit(s,'buzz',{x:X+.5,y:Y+.5})}if(c.sp==='rider')emit(s,'ridego',{})}
+  v=Math.round(v/100)*100;tip=Math.round(tip/100)*100;s.rev+=v+tip;s.tips+=tip;s.served++;c.st=kindOf(s.shop)==='table'&&c.sp!=='rider'?'eat':'happy';c.t=0;{const[X,Y]=SPOS[c.slot];if(c.sp==='granny')gift(s,FUN.granny*pmOf(s),X+.5,Y+.5,id,'granny');if(c.sp==='tuber'&&r>.4){s.buzz=FUN.buzz;emit(s,'buzz',{x:X+.5,y:Y+.5})}if(c.sp==='rider')emit(s,'ridego',{});else if(c.sp==='critic')critic(s,c,h,r,X+.5,Y+.5);else if(rf(s)<(r>.55?.55:.25))emit(s,'yum',{x:X+.5,y:Y+.5,c:c.id,w:gd?'gold':r>.7?'fast':r>.4?'good':'slow',f:c.o[Math.floor(rf(s)*c.o.length)],v:c.v})}
   if(h.k==='plate')s.dirtyQ.push(5);
   E('serve',{v:v+tip,tip,team,combo:s.combo,...(bn?{bn:1}:{}),...(gd?{gd}:{}),...(fr?{fr}:{}),...(nm?{nm}:{}),...(h.fm?{fm:h.fm}:{})});
   if(s.love>=100){s.love=0;s.loveT=BAL.loveTime;emit(s,'love',{})}
@@ -619,7 +627,7 @@ export function dropCard(s,c){if(s.phase!=='prep'||!s.cards[c])return;const d=CA
   if(d.st)dropSt(s,d.st);
   emit(s,'cdrop',{c})}
 export const autoOn=(s,k,t)=>{const[x,y]=k.split(',').map(Number);return DIR.some(([a,b])=>s.tiles[key(x+a,y+b)]?.t===t)};
-export function nextDay(s){if(s.phase!=='result')return;s.day++;s.fly=0;s.phase='pick';if(!s.pick)rollCards(s)}
+export function nextDay(s){if(s.phase!=='result')return;s.day++;s.fly=0;s.crt=0;s.phase='pick';if(!s.pick)rollCards(s)}
 function rollCards(s){const all=Object.keys(CARDS).filter(c=>{const d=CARDS[c];return(!d.shop||d.shop===s.shop)&&(s.cards[c]||0)<(d.max||1)});
   const menu=all.filter(c=>CARDS[c].menu),rest=all.filter(c=>!CARDS[c].menu),out=[];
   if(menu.length)out.push(menu[Math.floor(rnd(s)*menu.length)]);
@@ -674,7 +682,7 @@ export function step(s,dt){
   if(s.time>=dayLen(s)&&s.time-dt<dayLen(s)){for(const c of s.cust)c.p=Math.max(LV(s).end,Math.min(LV(s).end+30,c.p));emit(s,'closing',{n:s.cust.filter(c=>c.st==='wait'||c.st==='come').length})}
   const free=()=>{const u=new Set(s.cust.filter(c=>c.st!=='happy'&&c.st!=='angry').map(c=>c.slot));for(const k in s.tiles)if(s.tiles[k].dt)u.add(s.tiles[k].slot);const V=new Set(Object.values(s.tiles).filter(a=>a.t==='serve').map(a=>a.slot));return SLOTS.map((_,i)=>i).filter(i=>!u.has(i)&&V.has(i))};
   const come=sl=>{const o=order(s,cfg),pm=cfg.pat+(o.length-1)*6+BAL.wait.hand*new Set(o.filter(handy)).size;s.cust.push({id:s.nid++,slot:sl,o,p:pm,pm,st:'come',t:0,v:Math.floor(rnd(s)*1e6)});
-    const c=s.cust[s.cust.length-1];if(s.shop==='pub')return pubCome(s,c);if(s.day>1&&kindOf(s.shop)!=='buffet'&&!s.cust.some(q=>q.sp&&q.sp!=='rider')&&rf(s)<FUN.sp){c.sp=['tuber','granny','kid'][Math.floor(rf(s)*3)];if(c.sp==='granny')c.p=c.pm=c.pm*1.6;if(c.sp==='kid'){c.o=c.o.slice(0,1);if(c.o[0]==='beer'){const q=s.menu.filter(m=>m!=='beer');if(q.length)c.o=[q[0]];else delete c.sp}}emit(s,'spc',{w:c.sp,slot:c.slot})}};
+    const c=s.cust[s.cust.length-1];if(s.shop==='pub')return pubCome(s,c);if(s.day>1&&kindOf(s.shop)!=='buffet'&&!s.cust.some(q=>q.sp&&q.sp!=='rider')&&rf(s)<((s.rib||0)<3&&!s.crt&&s.day>=3&&(s.day-(s.crd||0))>=2&&s.time>dayLen(s)*.25?.34:FUN.sp)){c.sp=(s.rib||0)<3&&!s.crt&&s.time>dayLen(s)*.25&&s.day>=3&&(s.day-(s.crd||0))>=2?'critic':['tuber','granny','kid'][Math.floor(rf(s)*3)];if(c.sp==='critic'){s.crt=1;s.crd=s.day;c.p=c.pm=c.pm*1.5}if(c.sp==='granny')c.p=c.pm=c.pm*1.6;if(c.sp==='kid'){c.o=c.o.slice(0,1);if(c.o[0]==='beer'){const q=s.menu.filter(m=>m!=='beer');if(q.length)c.o=[q[0]];else delete c.sp}}c.sp!=='critic'&&emit(s,'spc',{w:c.sp,slot:c.slot})}};
   if(s.day>=3&&s.rush<4&&LV(s).rush){const at=BAL.rush[s.rush>>1]*dayLen(s);if(!(s.rush&1)&&s.time>at-5){s.rush++;emit(s,'rush',{})}else if((s.rush&1)&&s.time>at){s.rush++;for(let i=0;i<2+Math.min(s.dm||0,s.lv||0);i++){const f=free();if(f.length)come(f[Math.floor(rnd(s)*f.length)])}s.spawnT=Math.max(s.spawnT,0)+cfg.gap}}
   if(s.shop==='pub')pubStep(s,dt,free,come);if(s.shop==='snack')snackStep(s,free,come);
   if(s.time<dayLen(s)&&!(s.shop==='pub'&&!s.tmd&&s.time>dayLen(s)*.3&&free().length<5)){s.spawnT-=dt*(s.buzz>0?1.9:1);if(s.spawnT<=0){const fr=free();
