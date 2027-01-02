@@ -26,7 +26,8 @@ export const rmOf=a=>a.rm=a.rm||{v:1,at:0,sh:{},tx:[]};
 export const rec=(a,k)=>{const r=rmOf(a);return r.sh[k]=r.sh[k]||{}};
 export const ctOf=(a,k)=>((a.rm||{}).sh||{})[k]?.c||{t:'own'};
 export const shut=a=>Object.keys((a.rm||{}).sh||{}).filter(k=>a.rm.sh[k].shut);
-export const listOf=(a,live,now)=>Object.keys(a.rm?.sh||{}).filter(k=>a.open.includes(k)).map(k=>{const q=a.rm.sh[k],s=now&&now[k]||a.shops[k];return{id:k,net:(q.a||{}).net||0,on:isAuto(q.a,s),live:k===live,since:q.since||0,c:q.c}});
+export const listOf=(a,live,now,cut)=>Object.keys(a.rm?.sh||{}).filter(k=>a.open.includes(k)).map(k=>{const q=a.rm.sh[k],s=now&&now[k]||a.shops[k];return{id:k,net:((q.a||{}).net||0)*(cut?cut(k):1),on:isAuto(q.a,s),live:k===live,since:q.since||0,c:q.c}});
 // 정산: 같은 거래번호는 두 번 안 들어감. 시각은 늘 지금으로
-export function settle(a,to,live){const r=rmOf(a);if(!(to>0))return null;const z=offline(listOf(a,live),r.at,to);r.at=to;if(live)rec(a,live).since=to;if(!z.rows.length||r.tx.includes(z.tx))return null;r.tx=[...r.tx,z.tx].slice(-60);a.money+=z.sum;for(const q of z.rows){const c=r.sh[q.id].c;if(c)pass(c,q.part,q.used)}return z}
+export function settle(a,to,live,cut){const r=rmOf(a);if(!(to>0))return null;const z=offline(listOf(a,live,null,cut),r.at,to);r.at=to;if(live)rec(a,live).since=to;if(!z.rows.length||r.tx.includes(z.tx))return null;r.tx=[...r.tx,z.tx].slice(-60);a.money+=z.sum;a.tx=a.tx||{};a.tx[z.tx]=[z.sum,to,0]; // 방1 정산 장부에도 적음(두 폰이 갈라져도 한 번만 들어감)
+  for(const q of z.rows){const c=r.sh[q.id].c;if(c)pass(c,q.part,q.used)}return z}
 export{LAW,canRaise};

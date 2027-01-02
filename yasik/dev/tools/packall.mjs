@@ -1,0 +1,19 @@
+// 구운 음식(/tmp/rf/*.glb, .png) → dist/a/rf.bin + src/rf.json (그림판은 atlas.py)
+import fs from 'fs';import {MeshoptSimplifier as S} from 'meshoptimizer';
+// 세워 들거나 눕혀 드는 음식은 아래를 보는 면도 남김
+const KEEP={tang:1,tang_grape:1,softcone:1,croissant:1,gimari:1,sundae_s:1,donut:1,bearkas:1};
+// 음식마다 줄이는 정도(작을수록 덜 줄임). 둘이면 [그릇, 음식]. 안 적힌 음식은 본래 값
+const ER={tang:.0026,tang_grape:.0009,softcone:.0035,bingsu:[.0042,.0085],waffle:.0036,croissant:.0022,donut:.0028,cake:.0022,gimari:.0045,sundae_s:.0030,liver:.0025,mandu:.0036,donkas:[.0030,.0045],bearkas:.0028,
+ // 음식방 3
+ pizza:[.0011,.0026],pasta:[.0011,.0026],steak:[.0011,.0026],omurice:[.0011,.0026],sushi:[.0011,.0026],bibimbap:[.0011,.0026],jeon:[.0011,.0026],karaage:[.0011,.0032],gopch:[.0011,.0026],cheolu:[.0011,.0026],samg:[.0011,.0026],ramenjp:[.0011,.0026],pinesh:[.0011,.0026],tomsl:[.0011,.0026]};
+const F1=Object.fromEntries('ig_meat ig_milk ck_half ig_pota ig_fish ck_soy cheesest ig_shrimp ig_hbun ck_yang ig_salt ig_rice bk_to ig_powder ig_veg chicken fries ig_yang ig_ice ig_sweet ig_dough tornado hotdog ig_cream ig_ptop bk_le ig_saus ig_bread ig_syrup bk_on ig_top ig_ckn ig_gim shrimp ck_fri'.split(' ').map(n=>[n,1])); // 음식방 1
+const L=process.argv[2].split(','),HOT={tbk:1,ramen:1,ramen_cheese:1,gopch:1,ramenjp:1},TRI=+process.argv[3]||6500,R='/home/claude/foodstreet/';await S.ready;const J={},B=[],TM=JSON.parse(process.env.TILE||'{}');let off=0;const put=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),p=(4-b.length%4)%4,o=off;B.push(b,Buffer.alloc(p));off+=b.length+p;return o};
+L.forEach((n,ti)=>{const b=fs.readFileSync(`/tmp/rf/${n}.glb`),jl=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+jl)),bin=b.subarray(28+jl),pr=j.meshes[0].primitives[0],rd=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],C={SCALAR:1,VEC2:2,VEC3:3}[a.type],X={5126:Float32Array,5125:Uint32Array,5123:Uint16Array}[a.componentType],o=(v.byteOffset||0)+(a.byteOffset||0);return new X(bin.buffer.slice(bin.byteOffset+o,bin.byteOffset+o+a.count*C*X.BYTES_PER_ELEMENT))};
+ const P=rd(pr.attributes.POSITION),N=rd(pr.attributes.NORMAL),id=rd(pr.attributes.TEXCOORD_0),uv=rd(pr.attributes.TEXCOORD_1),I=Uint32Array.from(rd(pr.indices)),V=P.length/3,A=new Float32Array(V*5);for(let i=0;i<V;i++)A.set([N[i*3],N[i*3+1],N[i*3+2],uv[i*2],uv[i*2+1]],i*5);
+ // 위에서만 보니 아래를 보는 면은 버리고, 종류마다 따로 줄임(면은 모양이 망가져서 안 줄임)
+ const K={};for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2],ny=(N[a*3+1]+N[b*3+1]+N[c*3+1])/3,kd=Math.floor((id[a*2]+5)/10);if(ny<(F1[n]?-.9:-.4)&&kd&&!KEEP[n])continue;(K[kd]=K[kd]||[]).push(a,b,c)}
+ const o=[];let er=0;for(const kd in K){const q=Uint32Array.from(K[kd]);if(+kd===3||+kd===4){o.push(...q);continue}const[r,e]=S.simplifyWithAttributes(q,P,3,A,5,[.25,.25,.25,.9,.9],null,0,(ER[n]?.length?ER[n][+kd?1:0]:ER[n])||(+kd===2?.0045:F1[n]?.0012:.005),[]);er=Math.max(er,e);o.push(...r)}
+ const m=new Map,idx=new Uint16Array(o.length);o.forEach((v,i)=>{if(!m.has(v))m.set(v,m.size);idx[i]=m.get(v)});const c=m.size;if(c>65535)throw n;const p=new Int16Array(c*3),nn=new Int8Array(c*3),t=new Uint16Array(c*2),q=new Int16Array(c*2),k=new Int8Array(c);
+ for(const[v,i]of m){for(let a=0;a<3;a++){p[i*3+a]=Math.round(P[v*3+a]*60000);nn[i*3+a]=Math.round(N[v*3+a]*127)}t[i*2]=Math.round(Math.max(0,Math.min(1,uv[v*2]))*65535);t[i*2+1]=Math.round(Math.max(0,Math.min(1,uv[v*2+1]))*65535);const kd=Math.floor((id[v*2]+5)/10);q[i*2]=Math.round((id[v*2]-kd*10)*60000);q[i*2+1]=Math.round(-(1-id[v*2+1])*60000);k[i]=HOT[n]?kd:-kd}
+ J[n]={v:c,c:idx.length,t:TM[n]??ti,p:put(p),n:put(nn),u:put(t),q:put(q),k:put(k),i:put(idx)};console.log(n,'세모',I.length/3,'→',o.length/3,'점',c,'오차',er.toFixed(4))});
+fs.writeFileSync(R+'dist/a/rf.bin',Buffer.concat(B));fs.writeFileSync(R+'src/rf.json',JSON.stringify(J));console.log((off/1024|0)+'KB');

@@ -1,0 +1,6 @@
+import * as S from './src/sim.js';import * as L from './src/room_law.js';const PP=S.PP;let bad=0;
+['bung',...Object.keys(S.SHOPDEF)].forEach((shop,i)=>{const s=S.newGame(shop,null);S.addPlayer(s,'h',{},'a');s.money=3e6;s.seed=3+i;s.mb=0;s.ph=PP.phOK(null);s.ph.mg=i%2?{i:0,on:1,d:0}:null;const op=S.SHOPDEF[shop]?.open||30000;s.ct=i%4===3?L.buyB(shop,op,null):i%4===2?L.sign(shop,op,'jeon'):L.sign(shop,op,'wol');s.br=i%3+1;S.hire(s,'serve');let out=[];
+ for(let d=0;d<2;d++){s.mb=0;S.setReady(s,'h');const p=s.players.h;p.auto=1;const m0=s.money;let g=0,gone=0;s.callT=2;let prev=s.money;
+  while(s.phase==='open'&&g++<30000){const b=s.money;S.step(s,1/30);if(s.phase==='open')gone+=s.money-b;if(s.calls.length)S.callTake(s,s.calls[0].id,'h');if(g%6===0){const q=S.guide(s,'h');if(q&&q.k){const[x,y]=q.k.split(',').map(Number);p.x=x+.5;p.y=y+.5;S.grab(s,'h',q.k);p.pc=0}}}
+  const a=S.ledger({...s,led:s.led.filter(r=>r[0]===s.day)},1);if(a.net!==s.money-m0-gone){bad++;out.push(`안맞음 ${a.net} ${s.money-m0-gone}`)}else out.push(`매출 ${a.inc} 월세 ${a.rent} 점장 ${a.boss} 세입자 ${a.ten} 남음 ${a.net}`);S.nextDay(s);if(s.phase==='pick')S.pickCard(s,null)}
+ const z=S.newGame(shop,JSON.parse(JSON.stringify(S.saveOf(s))));if(S.ledger(z,1).days!==2){bad++;out.push('저장 안됨')}console.log(shop,out.join(' | '))});console.log('틀린 곳',bad);

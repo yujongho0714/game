@@ -3,8 +3,9 @@
 export const LAW={
   fee:.03,                 // 관리비 = 영업이익의 3%. 적자면 월세도 관리비도 0원
   // 보증금을 많이 맡길수록 월세가 쌈: [창업비의 몇 배를 맡기나, 월세 비율]. 접으면 전액 돌려받음
-  plan:{wol:[.1,.08],w30:[.3,.06],w50:[.5,.04],jeon:[.8,0]},
-  buy:30,ten:.005,back:.9, // 건물 값 = 창업비의 30배, 2층 세입자 월세 = 건물 값의 0.5%(한 달), 되팔면 산 값의 90%
+  plan:{wol:[1,.2],w30:[2,.15],w50:[3,.1],jeon:[8,0]},
+  top:1.5,                 // 오래 살아도 처음 월세(보증금)의 1.5배까지만 오름
+  buy:20,ten:.002,back:.9, // 건물 값 = 창업비의 20배, 2층 세입자 월세 = 건물 값의 0.2%(한 달. v61 때 산 건물은 0.5% 그대로), 되팔면 산 값의 90%
   base:{bung:30000},       // 창업비가 0원인 포장마차의 기준값
   year:12,                 // 한 해 = 12달(장사 12일). 법 제9조: 짧게 정해도 1년으로 봄
   cap:.05,                 // 한 번에 5%까지만(법 제11조 제1항, 시행령 제4조)
@@ -32,7 +33,7 @@ const KEYS=['truck','snack','tang','cafe','burger','chick','pub','pizza','rest',
 export const lordOf=k=>{const i=KEYS.indexOf(String(k).split(/[:@#]/)[0]);return LORD[i<0?Math.floor(hash(k)*LORD.length):i%LORD.length]};
 // 계약 종류: own 내 가게(원래 가진 가게. 월세·관리비 없음), wol 월세, jeon 전세
 export const cost=(open,t,again)=>{const fee=r100(open*(again?LAW.again:1)),dep=r100(open*LAW.plan[t][0]);return{fee,dep,sum:fee+dep}};
-export const sign=(k,open,t,again)=>{const q=cost(open,t,again);return{t:t==='jeon'?t:'wol',open,dep:q.dep,r:LAW.plan[t][1],m:0,last:0,seen:0,free:0,who:lordOf(k).id}};
+export const sign=(k,open,t,again)=>{const q=cost(open,t,again);return{t:t==='jeon'?t:'wol',p0:LAW.plan[t][1],d0:q.dep,open,dep:q.dep,r:LAW.plan[t][1],m:0,last:0,seen:0,free:0,who:lordOf(k).id}};
 // ── 건물 사기: 월세·관리비가 없어지고 2층 세입자가 월세를 냄
 export const TEN=[
   {n:'금동이',job:'2층 만화방',look:{skin:0,hair:'spiky',hc:2,out:'hood',oc:5,ap:-1,hat:'none',tc:0,face:'sleepy',ex:'glass',mo:'base'},say:'새 건물주님이 1층 사장님이라고요? 간식은 걱정 없겠다'},
@@ -45,8 +46,8 @@ export const isBldg=c=>!!c&&c.t==='buy';
 export const priceB=(k,open)=>r100((open||LAW.base[String(k).split(/[:@#]/)[0]]||50000)*LAW.buy);
 // 살 때: 맡겨 둔 보증금은 돌려받아서 그만큼 덜 냄
 export const buyCost=(k,open,c)=>{const p=priceB(k,open),d=isRent(c)?c.dep:0;return{price:p,dep:d,sum:p-d}};
-export const buyB=(k,open,c)=>({t:'buy',open,price:priceB(k,open),was:isRent(c)?c:null,m:0,last:0,seen:0,free:0,who:c&&c.who});
-export const tenPay=(c,part=1)=>isBldg(c)?Math.floor(c.price*LAW.ten*part/10)*10:0;
+export const buyB=(k,open,c)=>({t:'buy',open,price:priceB(k,open),ten:LAW.ten,was:isRent(c)?c:null,m:0,last:0,seen:0,free:0,who:c&&c.who});
+export const tenPay=(c,part=1)=>isBldg(c)?Math.floor(c.price*(c.ten||.005)*part/10)*10:0;
 // 되팔기: 산 값의 90%. 사기 전 계약으로 돌아가고, 그때 보증금은 다시 맡김
 export const sellB=c=>{const v=f100(c.price*LAW.back),d=c.was?c.was.dep:0;return{price:v,dep:d,sum:v-d,to:c.was||null}};
 export const isRent=c=>!!c&&(c.t==='wol'||c.t==='jeon');
@@ -60,15 +61,15 @@ export const raised=(now,pct)=>now*(1+Math.min(LAW.cap,Math.max(0,pct)));
 export const yearOf=c=>Math.floor(c.m/LAW.year)+1;
 export const due=c=>isRent(c)&&Math.floor(c.m/LAW.year)>(c.seen||0);
 // 건물주가 찾아옴. 같은 해에는 몇 번을 물어도 같은 말을 함(새로고침해도 안 바뀜)
-export function visit(k,c){if(!due(c))return null;const L=LORD.find(l=>l.id===c.who)||lordOf(k),y=Math.floor(c.m/LAW.year),h=hash(k+'/'+y),ask=canRaise(c)&&h<L.ask,pct=ask?Math.min(LAW.cap*100,1+Math.floor(hash(k+'*'+y)*L.hi)):0;
-  const low=Math.floor(pct*L.soft*10)/10,jeon=c.t==='jeon',now=jeon?c.dep:c.r,to=p=>jeon?f100(raised(now,p/100)):Math.floor(raised(now,p/100)*1e5)/1e5;
+export function visit(k,c){if(!due(c))return null;const L=LORD.find(l=>l.id===c.who)||lordOf(k),y=Math.floor(c.m/LAW.year),h=hash(k+'/'+y),ask=canRaise(c)&&h<L.ask&&(c.t==='jeon'?c.dep<(c.d0||c.dep)*LAW.top:c.r<(c.p0||c.r)*LAW.top),pct=ask?Math.min(LAW.cap*100,1+Math.floor(hash(k+'*'+y)*L.hi)):0;
+  const low=Math.floor(pct*L.soft*10)/10,jeon=c.t==='jeon',now=jeon?c.dep:c.r,to=p=>jeon?f100(Math.min(raised(now,p/100),(c.d0||now)*LAW.top)):Math.floor(Math.min(raised(now,p/100),(c.p0||now)*LAW.top)*1e5)/1e5;
   return{k,y,L,ask:pct>0,pct,low,jeon,now,yes:to(pct),cut:to(low),renew:y%LAW.term===0}}
 // 고르기: yes 받아들이기(고마워서 한 달 공짜), cut 깎아 달라고 하기(덜 오르거나 그대로). 둘 다 벌 없음
-export function answer(k,c,a,money=0){const v=visit(k,c);if(!v)return null;c.seen=v.y;let pay=0,p=0,gift=0;if(v.ask){p=a==='yes'?v.pct:v.low;let to=a==='yes'?v.yes:v.cut;if(v.jeon){pay=to-c.dep;if(pay>money){pay=0;to=c.dep;p=0}c.dep=to}else c.r=to;if(p>0)c.last=c.m;if(a==='yes'){c.free=1;gift=1}}
+export function answer(k,c,a,money=0){const v=visit(k,c);if(!v)return null;c.seen=v.y;if(c.t==='jeon')c.d0=c.d0||c.dep;else c.p0=c.p0||c.r;let pay=0,p=0,gift=0;if(v.ask){p=a==='yes'?v.pct:v.low;let to=a==='yes'?v.yes:v.cut;if(v.jeon){pay=to-c.dep;if(pay>money){pay=0;to=c.dep;p=0}c.dep=to}else c.r=to;if(p>0)c.last=c.m;if(a==='yes'){c.free=1;gift=1}}
   return{pct:p,pay,gift,say:!v.ask?v.L.no:a==='yes'?v.L.ok:v.L.cut,v}}
 // 월세를 전세로: 보증금 차이만 더 냄
 export const toJeon=c=>c&&c.t==='wol'?Math.max(0,r100(c.open*LAW.plan.jeon[0])-c.dep):0;
-export function doJeon(c){const d=toJeon(c);if(!c||c.t!=='wol')return 0;c.t='jeon';c.dep+=d;c.r=0;c.last=c.m;return d}
+export function doJeon(c){const d=toJeon(c);if(!c||c.t!=='wol')return 0;c.t='jeon';c.dep+=d;c.d0=c.dep;c.r=0;c.last=c.m;return d}
 // 접기: 보증금 전액 + 다음 사장님이 주는 권리금. 건물주는 권리금을 막을 수 없음(법 제10조의4)
 export const keyMoney=(c,day,net)=>!isRent(c)||day<LAW.keyDay?0:f100(Math.min(c.open*LAW.key,Math.max(0,net||0)*LAW.keyN));
 export const leave=(c,day,net)=>{const key=keyMoney(c,day,net);return{dep:isRent(c)?c.dep:0,key,sum:(isRent(c)?c.dep:0)+key}};
