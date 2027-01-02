@@ -552,10 +552,12 @@ export function layoutBad(s){ // 모든 기구에 손이 닿는지
   if(!q.length){q.push('3,2');seen['3,2']=1}
   while(q.length){const[x,y]=q.pop().split(',').map(Number);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=key(x+a,y+b);if(x+a<0||y+b<0||x+a>=W||y+b>=H||seen[k]||s.tiles[k])continue;seen[k]=1;q.push(k)}}
   for(const id in s.players){const p=s.players[id];if(!seen[key(Math.floor(p.x),Math.floor(p.y))])return'둘이 서로 막혀 있음'}
-  for(const k in s.tiles){if(['counter','warmer','freezer','belt','picker','pourer','filler','serve'].includes(s.tiles[k].t)||s.tiles[k].fix)continue;const[x,y]=k.split(',').map(Number);if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>seen[key(x+a,y+b)]))return'손이 안 닿는 기구가 있음'}
+  for(const k in s.tiles){if(s.tiles[k].t.startsWith('deco')||['counter','warmer','freezer','belt','picker','pourer','filler','serve'].includes(s.tiles[k].t)||s.tiles[k].fix)continue;const[x,y]=k.split(',').map(Number);if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>seen[key(x+a,y+b)])){s._bad=k;return'손이 안 닿는 기구가 있음'}}
   return null}
+// 정말 구석에 박힌 기구는 막지 않고 손 닿는 빈 조리대와 자리를 바꿔 줌
+function freeBad(s){for(let n=0;n<12;n++){const b=layoutBad(s);if(!b||b[0]!=='손')return b;const k=s._bad,a=s.tiles[k],[x,y]=k.split(',').map(Number);let ok=0;const C=Object.keys(s.tiles).filter(q=>s.tiles[q].t==='counter'&&!s.tiles[q].i&&!s.tiles[q].w&&!s.tiles[q].fix).sort((p,q)=>{const d=z=>{const[u,v]=z.split(',').map(Number);return Math.hypot(u-x,v-y)};return d(p)-d(q)});for(const q of C){const o=s.tiles[q];s.tiles[q]=a;s.tiles[k]=o;const z=layoutBad(s);if(!z||(z[0]==='손'&&s._bad!==q)){ok=1;break}s.tiles[q]=o;s.tiles[k]=a}if(!ok)return null;const g=GOODS[s.shop].find(g=>g[0]===a.t);emit(s,'msg',{m:(g?g[2]+' : ':'')+'구석이라 손 닿는 자리로 옮겨 뒀어요'})}return null}
 export function setReady(s,id){if(s.phase!=='prep')return;if(!Object.values(s.players).some(p=>p.lift)){ensureIng(s);oilPut(s)}if(Object.values(s.players).some(p=>p.lift))return emit(s,'msg',{m:'든 기구를 먼저 내려놓기'});
-  const b=layoutBad(s);if(b)return emit(s,'msg',{m:b});s.ready[id]=!s.ready[id];
+  const b=freeBad(s);delete s._bad;if(b)return emit(s,'msg',{m:b});s.ready[id]=!s.ready[id];
   if(Object.keys(s.players).every(k=>s.ready[k])){resetDay(s);s.phase='open';emit(s,'open',{})}}
 const blank=t=>{if(t==='mold2')return{...blank('mold'),nb:1};if(t==='fryer2')return{...blank('fryer'),so:1};const a={t,i:null,p:0,n:0};if(t==='mold')a.st='empty';if(TWO[t])a.st='e';if(HOT[t]||t==='fryer')a.c=[];if(t==='fryer')a.so=0;if(POT[t])a.n=BAL.oden.max;if(t==='belt')a.d=1;if(t==='filler')a.d=0;return a};
 export function buy(s,t,id='h'){if(s.phase!=='prep')return;const g=GOODS[s.shop].find(g=>g[0]===t),p=s.players[id];if(!g||!p)return;if(s.money<g[1])return emit(s,'msg',{m:'가게 돈이 모자람'});
