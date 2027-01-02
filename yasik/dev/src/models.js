@@ -23,18 +23,25 @@ export const hasIg=n=>!!(fd6x[n]&&fd6B);export const bl=(n,pal)=>{const m=new T.
 // 재질 하나로 찰흙·나무·쇠·천·무쇠·윤기 나는 음식을 표현(점마다 번호 k)
 export const VM=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
 const U={tM:{value:null},tA:{value:null}};let skF=null;export const setSkin=f=>{skF=f};
-export const patchMat=m=>{m.onBeforeCompile=sh=>{sh.uniforms.tM=U.tM;sh.uniforms.tA=U.tA;sh.uniforms.tR=rfTex;sh.uniforms.tB=RB_.rbTex;sh.uniforms.uFT=rfT;
+// 음식 결과 윤기: 느린 폰에서는 0 으로 꺼짐(world.js)
+export const fdQ={value:1};
+export const patchMat=m=>{m.onBeforeCompile=sh=>{sh.uniforms.tM=U.tM;sh.uniforms.tA=U.tA;sh.uniforms.tR=rfTex;sh.uniforms.tB=RB_.rbTex;sh.uniforms.uFT=rfT;sh.uniforms.uFQ=fdQ;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float k;attribute vec2 tu;attribute vec3 mv;uniform float uFT;varying vec2 vT;varying float vK;varying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=k;vT=tu;vOP=position;vON=normal;\nif(mv.z>.5){vec2 c=mv.z<1.5||mv.z>2.5&&mv.z<3.5?position.xz*1.6:mv.xy;float f=sin(uFT*5.1+c.x*17.+c.y*9.)*.55+sin(uFT*7.7-c.x*11.+c.y*21.)*.45;transformed.y+=f*(mv.z<1.5?.004:.0085)*(1.-smoothstep(.19,.27,length(c)*(mv.z<1.5||mv.z>2.5&&mv.z<3.5?.62:1.)));transformed.x+=mv.z>1.5?.004*sin(uFT*4.+c.y*20.):0.;}');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D tM,tA,tR,tB;varying vec2 vT;varying float vK;varying vec3 vOP;varying vec3 vON;float gD;
+uniform sampler2D tM,tA,tR,tB;varying vec2 vT;varying float vK;varying vec3 vOP;varying vec3 vON;uniform float uFQ;float gD,gC,gS;vec2 gB;
+float fdL(vec2 u,float k){vec3 q=k>10.5?texture2D(tB,u).rgb:texture2D(tR,u).rgb;return sqrt(dot(q,vec3(.34,.5,.16)));}
 float tri(int c,float sc){vec3 a=pow(abs(vON),vec3(4.));a/=a.x+a.y+a.z;vec3 X=texture2D(tM,vOP.zy*sc).rgb,Y=texture2D(tM,vOP.xz*sc).rgb,Z=texture2D(tM,vOP.xy*sc).rgb;vec3 q=X*a.x+Y*a.y+Z*a.z;return c==0?q.r:q.b;}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
- float kd=floor(vK+.5);if(kd>9.5){vec3 q=kd>10.5?texture2D(tB,vT).rgb:texture2D(tR,vT).rgb;gD=dot(q,vec3(.34,.5,.16));diffuseColor.rgb*=q;}else if(kd>7.5){vec3 q=texture2D(tA,vT).rgb;gD=dot(q,vec3(.34,.5,.16));diffuseColor.rgb*=q*1.06;}else if(kd>.5&&kd<3.5){vec3 p=vOP;vec3 a=abs(vON);float g=kd<1.5?p.x:kd<2.5?p.z:p.y;float c=kd<1.5?(a.y>.5?p.z:p.y):kd<2.5?(a.y>.5?p.x:p.y):p.x+p.z;gD=texture2D(tM,vec2(g*.38+c*.05,c*.95)).g;diffuseColor.rgb*=.46+1.0*gD;}
+ float kd=floor(vK+.5);if(kd>9.5){vec3 q=kd>10.5?texture2D(tB,vT).rgb:texture2D(tR,vT).rgb;gD=sqrt(dot(q,vec3(.34,.5,.16)));diffuseColor.rgb*=q;
+  gC=gS=0.;gB=vec2(0.);if(uFQ>.5){float rg=q.g/max(q.r,.02),rb=q.b/max(q.r,.02);gC=smoothstep(.10,.22,rg)*(1.-smoothstep(.62,.78,rg))*(1.-smoothstep(.30,.50,rb));gS=(1.-smoothstep(.12,.26,rg))*smoothstep(.16,.34,q.r);
+  gB=vec2(fdL(vT+dFdx(vT),kd),fdL(vT+dFdy(vT),kd))-gD;}}else if(kd>7.5){vec3 q=texture2D(tA,vT).rgb;gD=dot(q,vec3(.34,.5,.16));diffuseColor.rgb*=q*1.06;}else if(kd>.5&&kd<3.5){vec3 p=vOP;vec3 a=abs(vON);float g=kd<1.5?p.x:kd<2.5?p.z:p.y;float c=kd<1.5?(a.y>.5?p.z:p.y):kd<2.5?(a.y>.5?p.x:p.y):p.x+p.z;gD=texture2D(tM,vec2(g*.38+c*.05,c*.95)).g;diffuseColor.rgb*=.46+1.0*gD;}
  else if(kd>4.5&&kd<5.5){gD=tri(1,.9);diffuseColor.rgb*=.84+.32*gD;}else if(kd<.5||kd>6.5){gD=tri(0,1.3);diffuseColor.rgb*=.95+.10*gD;}else{gD=tri(0,2.2);diffuseColor.rgb*=.8+.4*gD;}`)
-  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=kd>9.5?.38:kd>8.5?.72:kd>7.5?.44-.10*gD:kd<.5?.78:kd<3.5?.62+.2*(1.-gD):kd<4.5?.3+.18*gD:kd<5.5?.92:kd<6.5?.42+.25*gD:.34+.12*gD;`)
+  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=kd>9.5&&uFQ<.5?.38:kd>9.5?mix(mix(.34,.30+.34*smoothstep(.45,.85,gD),gC),.17,gS):kd>8.5?.72:kd>7.5?.44-.10*gD:kd<.5?.78:kd<3.5?.62+.2*(1.-gD):kd<4.5?.3+.18*gD:kd<5.5?.92:kd<6.5?.42+.25*gD:.34+.12*gD;`)
+  .replace('#include <opaque_fragment>',`if(kd>9.5&&uFQ>.5){vec3 rv=reflect(-normalize(vViewPosition),normal);float a1=max(dot(rv,normalize((viewMatrix*vec4(-.45,1.,.35,0.)).xyz)),0.),a2=max(dot(rv,normalize((viewMatrix*vec4(.6,1.,-.5,0.)).xyz)),0.);outgoingLight+=vec3(1.,.94,.84)*(gS*(.42*pow(a1,42.)+.20*pow(a2,24.))+gC*(.16*pow(a1,26.)));}
+#include <opaque_fragment>`)
   .replace('#include <metalnessmap_fragment>',`float metalnessFactor=kd>7.5?0.:kd>3.5&&kd<4.5?.75:kd>5.5&&kd<6.5?.45:0.;`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {float hh=gD*(kd>9.5?.0:kd>7.5?.0035:kd<.5?.0012:kd<3.5?.012:kd<4.5?.001:kd<5.5?.005:.004);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr);}`)};return m};patchMat(VM);
+ {float hh=gD*(kd>7.5?.0035:kd<.5?.0012:kd<3.5?.012:kd<4.5?.001:kd<5.5?.005:.004);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec2 dh=vec2(dFdx(hh),dFdy(hh));if(kd>9.5&&uFQ<.5)dh=vec2(0.);else if(kd>9.5){float pp=tri(0,7.)*gC*.0026+(sin(vOP.x*58.+sin(vOP.z*41.)*1.7)*sin(vOP.z*66.+sin(vOP.x*37.)*1.5))*gS*.0016;dh=clamp(gB,-.35,.35)*mix(mix(.004,.019,gC),.009,gS)+vec2(dFdx(pp),dFdy(pp));}vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-gr);}`)};return m};patchMat(VM);
 // 거품 결: 거울처럼 이어 붙임
 let fmT=null;export const foamTex=()=>{if(fmT)return fmT;const c=document.createElement('canvas');c.width=c.height=256;const r=foamTex.r||[0,0,10,10];c.getContext('2d').drawImage(U.tA.value.image,...r,0,0,256,256);fmT=new T.CanvasTexture(c);fmT.colorSpace=T.SRGBColorSpace;fmT.wrapS=fmT.wrapT=T.MirroredRepeatWrapping;fmT.repeat.set(2,1);return fmT};
 export const VMD=patchMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,color:'#8a8a92'}));
