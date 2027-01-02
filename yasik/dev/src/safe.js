@@ -1,3 +1,4 @@
+import * as WN_ from './room_won.js';
 // 금고 화면: 번호판, 여닫이문, 안쪽 선반
 import * as V from './vault.js';
 import {VaultRoom,TL} from './vaultroom.js';
@@ -67,7 +68,7 @@ export function makeSafe(c){const{el,ui,on,AU,IC,won,toast,LS,me,S,Net}=c;let vn
   let tb=0,tk='';const send=o=>{const k=JSON.stringify(o);if(!Z||(k===tk&&performance.now()-tb<(o.i?2500:260)))return;tb=performance.now();tk=k;c.cmd({k:'safe',no:Z.no,h:Z.h,...o})};
   function outBtn(){Q('.vtout')?.remove();if(!Z||!R.sel||Z.mode!=='open')return;if(duo()){R.sel=null;return}const a=(Z.v.it||{})[R.sel];if(!a){R.sel=null;return}const n=el(`<button class="vtout btn g s">${nm(a.t+(a.fx?'+':''))} 꺼내기</button>`);Q('.vt').append(n);n.onclick=()=>{AU.p('ui',.8);if(!S.isGood(c.st(),a.t))return toast('이 가게에서는 못 쓰는 기구예요');if(c.st().players[c.id()]?.lift)return toast('든 기구를 먼저 내려놓기');send({d:'out',i:R.sel})}}
   function inside(){const s=c.st(),z=Z,M=s.money,B=(z.v&&z.v.m)||0,mine=S.safeList(s),n0=Object.keys((z.v&&z.v.it)||{}).length,v=Q('.vt');if(!v)return;const old=Q('.vtin .vtg'),sx=old?old.scrollLeft:0;v.querySelectorAll('.vtin,.vtp,.vtx').forEach(e=>e.remove());
-    const A=[[1000,'1천'],[10000,'1만'],[50000,'5만'],[0,'전부']],ks=Object.keys(mine);
+    const A=[[1000,WN_.btn(1000)+'1천'],[10000,WN_.btn(10000)+'1만'],[50000,WN_.btn(50000)+'5만'],[0,'전부']],ks=Object.keys(mine);
     const n=el(`<div class="vtin"><div class="vthd"><span class="sfpl">No. ${fmt(z.no)}</span><em>기구 ${n0}/40</em><i></i><button id="cp">비밀번호 바꾸기</button><button id="lk">문 닫고 나가기</button></div>
       <div class="vtdk"><div class="vtm"><div class="vtc"><small>${duo()?'둘이 가게 돈':'혼자 가게 돈'}</small><b data-r="a">${won(z.ra??M)}</b></div><div class="vtc g"><small>금고 돈</small><b data-r="b">${won(z.rb??B)}</b></div><div class="vta">${A.map(([a,t])=>`<button data-a="${a}" class="${z.amt===a?'on':''}">${t}</button>`).join('')}</div><button class="btn y s" id="pi" ${M<=0?'disabled':''}>금고에 넣기</button><button class="btn g s" id="po" ${B<=0?'disabled':''}>가게로 꺼내기</button></div>
       ${n0&&!duo()?`<div class="vte vto"><h4>금고 안 기구<small>누르면 꺼내기</small></h4><div class="vtg">${Object.entries(z.v.it).map(([i,a])=>`<button class="sfi" data-out="${i}"><img alt="" src="${IC[a.t]||''}"><b>${nm(a.t+(a.fx?'+':''))}</b></button>`).join('')}</div></div>`:''}${duo()?'<div class="vte"><p>둘이 하기에서는 돈만 옮겨요</p></div>':`<div class="vte"><h4>가게 기구<small>누르면 금고 선반으로</small></h4><div class="vtg">${ks.map(k=>`<button class="sfi" data-in="${k}"><img alt="" src="${IC[k.replace('+','')]||''}"><b>${nm(k)}</b>${mine[k]>1?`<u>${mine[k]}</u>`:''}</button>`).join('')||'<p>옮길 기구가 없어요. 틀 하나는 가게에 남겨요</p>'}</div></div>`}</div></div>`);

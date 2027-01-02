@@ -57,7 +57,7 @@ export function showStep(s,w,dt,X){const p=soul(s,w),h=w.sh;if(!h){p.sT=(p.sT??r
 export const REG={
   man:{n:'만득 아저씨',look:{skin:2,hair:'short',hc:0,out:'kimjang',oc:3,hat:'gunbam',face:'proud',ex:'must',mk:'none',mo:'base',ap:-1},first:'허허, 이 집 냄새에 끌려왔구먼',hi:f=>`사장님, 지난번 ${f} 그거 또 주게!`,eat:f=>`크으, 역시 ${f}! 이 맛이야`,gift:'이건 내가 주는 정일세',d:'두부 가게를 삼십 년 하신 분'},
   eun:{n:'은서 씨',look:{skin:0,hair:'pony',hc:1,out:'trench',oc:12,hat:'none',face:'sleepy',ex:'glass',mk:'none',mo:'base',ap:-1},first:'야근 끝나고 처음 와 봐요',hi:f=>`퇴근하면서 ${f} 생각만 했어요`,eat:()=>'이제야 하루가 끝난 것 같아요',gift:'맨날 고마워서요. 작은 거예요',d:'병원에서 밤에 일하는 간호사'},
-  chun:{n:'춘배 기사님',look:{skin:5,hair:'perm',hc:2,out:'track',oc:9,hat:'cap',face:'smile',ex:'none',mk:'none',mo:'grin',ap:-1},first:'손님이 여기 맛있다길래 차 세웠지요',hi:f=>`어이쿠, 오늘도 ${f} 하나 싣고 갑시다`,eat:()=>'기름값보다 이게 더 힘이 나요',gift:'오늘 손님이 많았어요. 나눠야지',d:'골목을 제일 잘 아는 택시 기사'},
+  chun:{n:'춘배 기사님',look:{skin:5,hair:'perm',hc:2,out:'track',oc:9,hat:'cap',face:'smile',ex:'none',mk:'none',mo:'grin',ap:-1},first:'손님이 여기 좋다길래 차 세웠지요',hi:f=>`어이쿠, 오늘도 ${f} 하나 싣고 갑시다`,eat:()=>'기름값보다 이게 더 힘이 나요',gift:'오늘 손님이 많았어요. 나눠야지',d:'골목을 제일 잘 아는 택시 기사'},
   ok:{n:'옥분 여사님',look:{skin:1,hair:'bun',hc:9,out:'hanbok',oc:5,hat:'none',face:'moon',ex:'glass',mk:'blush',mo:'lips',ap:-1},first:'어머, 젊은 사장님들이 하는 가게네',hi:f=>`그때 그 ${f}, 우리 영감도 좋아하더라`,eat:()=>'옛날 생각나는 맛이야',gift:'둘이서 맛난 거 사 먹어요',d:'노래 교실 반장님'},
   jun:{n:'준이 씨',look:{skin:0,hair:'spiky',hc:3,out:'hood',oc:6,hat:'none',face:'round',ex:'scarf',mk:'freck',mo:'base',ap:-1},first:'공부하다 배고파서 나왔어요',hi:f=>`저 또 왔어요. ${f} 먹으면 외운 게 안 날아가요`,eat:()=>'이거 먹고 한 장 더 볼게요',gift:'저 시험 붙었어요! 한턱낼게요',d:'자격증 시험을 준비하는 청년'}};
 export const regLook=c=>REG[c.rg]&&REG[c.rg].look;

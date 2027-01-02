@@ -1,3 +1,4 @@
+import * as WN_ from './room_won.js';
 // 대형 창고 금고: 둥근 철문 앞 → 빗장·핸들·문 → 선반이 줄지어 있는 창고 안
 import * as T from 'three';
 import {bl,stationMesh,loadVault,itemMesh} from './models.js';
@@ -31,7 +32,7 @@ export class VaultRoom{
     // 창고 안: 선반, 돈 받침, 지게차, 천장 등
     for(const x of[-2.55,0,2.55])add('vt_rack',x,0,-10.9);for(const[x,r]of[[-4.72,1],[4.72,-1]])for(const z of[-8.55,-6.0]){const m=add('vt_rack',x,0,z);m.rotation.y=r*Math.PI/2}
     add('vt_pallet',-1.05,0,-8.5).rotation.y=.05;add('vt_pallet',1.05,0,-8.6).rotation.y=-.07;const lf=add('vt_lift',2.95,0,-5.0);lf.rotation.y=-2.3;
-    const c0=bl('vt_cash'),g0=bl('vt_gold');this.cash=new T.InstancedMesh(c0.geometry,c0.material,400);this.gold=new T.InstancedMesh(g0.geometry,g0.material,72);for(const m of[this.cash,this.gold]){m.castShadow=m.receiveShadow=true;m.count=0;m.frustumCulled=false;s.add(m)}
+    const c0=WN_.bundle(bl('vt_cash')),g0=bl('vt_gold');this.cash=new T.InstancedMesh(c0.geometry,c0.material,400);this.gold=new T.InstancedMesh(g0.geometry,g0.material,72);for(const m of[this.cash,this.gold]){m.castShadow=m.receiveShadow=true;m.count=0;m.frustumCulled=false;s.add(m)}
     this.cash.position.set(-1.05,.163,-8.5);this.cash.rotation.y=.05;this.gold.position.set(1.05,.163,-8.6);this.gold.rotation.y=-.07;
     this.jit=Array.from({length:400},(_,i)=>{const a=Math.sin(i*91.7)*43758.5,b=Math.sin(i*37.3)*24634.6;return[a-Math.floor(a)-.5,b-Math.floor(b)-.5]});
     this.lamps=[];for(let i=0;i<4;i++){const z=-2.6-i*2.75,m=new T.Mesh(new T.BoxGeometry(2.3,.07,.34),new T.MeshBasicMaterial({color:'#fff3da',toneMapped:false}));m.position.set(0,4.12,z);const h=new T.Mesh(new T.BoxGeometry(2.5,.12,.5),new T.MeshStandardMaterial({color:'#39444d',roughness:.6}));h.position.set(0,4.20,z);s.add(m,h);this.lamps.push(m)}
