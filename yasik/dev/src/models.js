@@ -197,6 +197,7 @@ ownGeo('kb_ovenw',m=>{const g=blGeo('kb_oven'),P=g.attributes.position,I=g.index
   for(let r=0;r<4;r++){const e=.22+r*.33,c=Math.cos(e),n=[15,13,10,6][r];for(let i=0;i<n;i++){const b=(i+(r%2)*.5)/n*Math.PI*2,x=Math.cos(b)*c*.465,z=-.10+Math.sin(b)*c*.39,y=.55+Math.sin(e)*.40;if(z>.06&&Math.abs(x)<.37&&y<.86)continue;m.box(['#a8553a','#c47450','#b5613f','#98492f'][(i*3+r)%4],.155*(r===3?1.1:1),.105,.06,x,y,z,{ry:Math.PI/2-b,rx:-e*.9,r:.016,kd:0})}}
   m.cyl('#7a3c28',.075,.09,.20,0,.99,-.16,{seg:18,kd:0}).cyl('#5e2c1e',.10,.10,.045,0,1.09,-.16,{seg:18,kd:0});
   m.sph('#1c0d0a',.335,0,.56,.17,{s:[1,.80,.40],seg:26,seg2:14,kd:0});
+  for(let i=0;i<9;i++){const x=-.24+i*.06,q=Math.sqrt(Math.max(0,1-(x/.335)**2-.03));m.sph(['#ff5a1e','#ffb52e','#e8401a'][i%3],.030+(i%2)*.008,x,.585+(i%3)*.012,.155+.134*q,{seg:8,seg2:6,kd:0})}
   for(let i=0;i<13;i++){const t=Math.PI*i/12;m.box(i%2?'#d08a62':'#b96a47',.115,.085,.15,Math.cos(t)*.375,.565+Math.sin(t)*.305,.20,{rz:t,r:.014,kd:0})}
   m.box('#d9cdb8',.74,.018,.30,0,.553,.26,{r:.006,kd:0});
   m.g.push(o.toNonIndexed());return m});
