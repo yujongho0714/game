@@ -32,7 +32,7 @@ export const faceCell=f=>cellsOf(f.slice(0,-2))[+f.slice(-1)];
 // ── 방 나누기: 벽, 문, 유리로 둘러싸인 칸 묶음(낮은 벽은 안 나눔)
 export function rooms(h,R){const id={},L=[];for(let x=0;x<h.w;x++)for(let y=0;y<h.h;y++){if(id[x+','+y]!=null)continue;const n=L.length,q=[[x,y]];id[x+','+y]=n;for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+u,Y=b+v,k=X+','+Y;if(X<0||Y<0||X>=h.w||Y>=h.h||id[k]!=null)continue;const t=R.wa?.[eKey(a,b,X,Y)];if(t&&t!=='l'||h.y&&(a<h.y)!==(X<h.y))continue;id[k]=n;q.push([X,Y])}}L.push(q)}return{id,L}}
 // ── 현관에서 걸어갈 수 있는 칸
-export function reach(h,R){const S=solidSet(R),q=[[0,h.h-1]],s=new Set(['0,'+(h.h-1)]);for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+u,Y=b+v,k=X+','+Y;if(X<0||Y<0||X>=h.w||Y>=h.h||s.has(k)||S.has(k)||shutE(h,R.wa,a,b,X,Y))continue;s.add(k);q.push([X,Y])}}return{s,S}}
+export function reach(h,R){const S=solidSet(R),q=[h.s0||[0,h.h-1]],s=new Set([q[0]+'']);for(let i=0;i<q.length;i++){const[a,b]=q[i];for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+u,Y=b+v,k=X+','+Y;if(X<0||Y<0||X>=h.w||Y>=h.h||s.has(k)||S.has(k)||shutE(h,R.wa,a,b,X,Y))continue;s.add(k);q.push([X,Y])}}return{s,S}}
 // 못 들어가는 방 목록(빈칸이 하나도 없는 방은 셈하지 않음)
 export function blocked(h,R){const{s,S}=reach(h,R);return rooms(h,R).L.filter(L=>L.some(c=>!S.has(c+''))&&!L.some(c=>s.has(c+'')&&!S.has(c+'')))}
 // 막힌 방에 문을 하나씩 내 줌
